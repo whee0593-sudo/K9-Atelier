@@ -772,7 +772,7 @@ export function AdminMessageComposer({
                   setPhone(next?.phone ?? "");
                 }}
                 disabled={loading || recipients.length === 0}
-                className="w-full rounded-xl border border-lavender/40 bg-cream px-4 py-2.5 text-sm"
+                className="w-full min-w-0 rounded-xl border border-lavender/40 bg-cream px-4 py-2.5 text-sm"
               >
                 {loading ? (
                   <option value="">Loading customers…</option>
@@ -959,7 +959,9 @@ export function AdminMessageComposer({
           <SmsInboxCalendar selected={inboxDate} today={today}
             markedDays={new Set(inboxDays)} onSelect={setInboxDate} />
         )}
-        {visibleInbox.length === 0 ? (
+        {loading ? (
+          <p className="mt-3 text-sm text-text-muted" role="status">Loading texts…</p>
+        ) : visibleInbox.length === 0 ? (
           <p className="mt-3 text-sm text-text-muted">
             {searchingInbox ? "No matching texts." : `No texts on ${inboxDate}.`}
           </p>
@@ -979,7 +981,7 @@ export function AdminMessageComposer({
                     {` · ${item.phone}`}
                   </p>
                   {item.body ? (
-                    <p className="mt-1 whitespace-pre-wrap break-words text-text-muted">{item.body}</p>
+                    <p className="mt-1 whitespace-pre-wrap [overflow-wrap:anywhere] text-text-muted">{item.body}</p>
                   ) : null}
                   {item.mediaUrls?.length ? (
                     <div className="mt-3 flex flex-wrap gap-2">

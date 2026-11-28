@@ -155,6 +155,7 @@ export async function listStaffSmsInbox(): Promise<
     outboundTimes.set(key, times);
   }
   for (const item of archive) {
+    if (isStaffPhone(item.phone)) continue;
     const times = outboundTimes.get(matchingKey(item)) ?? [];
     const sentAt = Date.parse(item.createdAt);
     const match = times.findIndex((time) => Math.abs(time - sentAt) <= 15 * 60_000);
