@@ -1,7 +1,9 @@
 "use client";
 
-import React, { useCallback, useEffect, useId, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { CallCustomerButton } from "@/components/admin/CallCustomerButton";
+import { SmsInboxCalendar } from "@/components/admin/SmsInboxCalendar";
+import { matchesInboxSearch, smsDay, SMS_TIME_ZONE } from "@/lib/sms/inbox-calendar";
 import {
   STAFF_SMS_MAX_CHARS,
   buildStaffCustomerSms,
@@ -11,7 +13,7 @@ import {
   type StaffSmsRecipient,
   type StudioUnknownCaller,
 } from "@/lib/sms/staff-compose-copy";
-import { isValidSmsPhone } from "@/lib/sms/phone";
+import { isValidSmsPhone, normalizePhoneToE164 } from "@/lib/sms/phone";
 import {
   staffSmsMediaProxyPath,
   type StaffSmsInboxItem,
@@ -257,6 +259,31 @@ export function AdminMessageComposer({
 }) {
   const [recipients, setRecipients] = useState<StaffSmsRecipient[]>([]);
   const [inbox, setInbox] = useState<StaffSmsInboxItem[]>([]);
+  const today = smsDay(new Date());
+  const [inboxDate, setInboxDate] = useState(today);
+  const [inboxSearch, setInboxSearch] = useState("");
+  const searchingInbox = Boolean(inboxSearch.trim());
+  const { recipientsById, recipientsByPhone } = useMemo(() => {
+    const byPhone = new Map<string, StaffSmsRecipient | null>();
+    for (const recipient of recipients) {
+      const phone = normalizePhoneToE164(recipient.phone);
+      if (phone) byPhone.set(phone, byPhone.has(phone) ? null : recipient);
+    }
+    return {
+      recipientsById: new Map(recipients.map((item) => [item.id, item])),
+      recipientsByPhone: byPhone,
+    };
+  }, [recipients]);
+  const inboxDays = useMemo(() => inbox.map((item) => smsDay(item.createdAt)), [inbox]);
+  const visibleInbox = inbox.flatMap((item, index) => {
+    if (!searchingInbox && inboxDays[index] !== inboxDate) return [];
+    const recipient = item.customerId
+      ? recipientsById.get(item.customerId)
+      : recipientsByPhone.get(normalizePhoneToE164(item.phone) ?? "");
+    if (searchingInbox && !matchesInboxSearch(item, recipient ?? undefined, inboxSearch)) return [];
+    if (!recipient || item.customerName !== "Unknown") return [item];
+    return [{ ...item, customerName: recipient.name, petNames: item.petNames || recipient.petNames.join(", ") }];
+  });
   const [unknownCallers, setUnknownCallers] = useState<StudioUnknownCaller[]>([]);
   const [introPreview, setIntroPreview] = useState("");
   const [knownCallerPreview, setKnownCallerPreview] = useState("");
@@ -914,15 +941,31 @@ export function AdminMessageComposer({
         <p role="status" className="empty:hidden mt-2 text-sm text-text-muted">
           {replyStatus}
         </p>
-        {inbox.length === 0 ? (
+        <label className="mt-3 block text-sm font-medium text-text">
+          Search all text history
+          <input
+            type="search"
+            value={inboxSearch}
+            onChange={(event) => setInboxSearch(event.target.value)}
+            placeholder="Customer name, pet name, phone, or email"
+            className="mt-1 block w-full max-w-md rounded-xl border border-lavender/40 bg-white px-3 py-2"
+          />
+        </label>
+        {searchingInbox ? (
+          <p className="mt-3 text-sm text-text-muted" role="status">
+            {visibleInbox.length} {visibleInbox.length === 1 ? "result" : "results"} across all dates
+          </p>
+        ) : (
+          <SmsInboxCalendar selected={inboxDate} today={today}
+            markedDays={new Set(inboxDays)} onSelect={setInboxDate} />
+        )}
+        {visibleInbox.length === 0 ? (
           <p className="mt-3 text-sm text-text-muted">
-            Customer replies and photos appear here. They are also forwarded to
-            your phone. Use Import past photos to pull older Twilio images into
-            this list.
+            {searchingInbox ? "No matching texts." : `No texts on ${inboxDate}.`}
           </p>
         ) : (
           <ul className="mt-4 space-y-3">
-            {inbox.map((item) => (
+            {visibleInbox.map((item) => (
               <li
                 key={item.id}
                 className="flex flex-col gap-3 rounded-xl border border-lavender/30 bg-cream px-4 py-3 text-sm sm:flex-row sm:items-start sm:justify-between"
@@ -958,7 +1001,7 @@ export function AdminMessageComposer({
                     </div>
                   ) : null}
                   <p className="mt-2 text-xs text-text-muted">
-                    {new Date(item.createdAt).toLocaleString()}
+                    {new Date(item.createdAt).toLocaleString("en-US", { timeZone: SMS_TIME_ZONE })}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-start justify-end gap-2 sm:shrink-0">

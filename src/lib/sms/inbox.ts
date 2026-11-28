@@ -14,6 +14,7 @@ import { rememberStaffReplyTarget } from "@/lib/sms/staff-reply-target";
 import { isCommunicationAccepted } from "@/lib/communications/result";
 import { isSmsConfigured, sendSms } from "@/lib/sms/twilio";
 import { getStaffVoicePhone } from "@/lib/voice/config";
+import { listArchivedCustomerSms } from "@/lib/sms/inbox-archive";
 
 export type { StaffSmsInboxItem };
 
@@ -104,31 +105,62 @@ export async function listStaffSmsInbox(): Promise<
   if (!hasSupabaseAdminConfig()) return { inbox: [] };
 
   const admin = createAdminClient();
-  const { data, error } = await admin
-    .from("customer_sms_messages")
-    .select(
-      "id, direction, phone, body, customer_name, pet_names, media_urls, created_at",
-    )
-    .order("created_at", { ascending: false })
-    .limit(100);
+  const inbox: StaffSmsInboxItem[] = [];
+  const snapshot = new Date().toISOString();
+  const archive = await listArchivedCustomerSms(admin, snapshot);
+  if (!archive) return { error: "server" };
+  const pageSize = 250;
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await admin
+      .from("customer_sms_messages")
+      .select(
+        "id, direction, phone, body, customer_id, customer_name, pet_names, media_urls, created_at",
+      )
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .lte("created_at", snapshot)
+      .range(offset, offset + pageSize - 1);
 
-  if (error) {
-    console.error("listStaffSmsInbox failed:", error.message);
-    return { inbox: [] };
+    if (error) {
+      console.error("listStaffSmsInbox failed:", error.message);
+      return { error: "server" };
+    }
+
+    for (const row of data) {
+      inbox.push({
+        id: row.id as string,
+        customerId: row.customer_id as string | null,
+        direction: row.direction === "outbound" ? "outbound" : "inbound",
+        customerName: (row.customer_name as string | null)?.trim() || "Unknown",
+        petNames: (row.pet_names as string | null)?.trim() || "",
+        phone: row.phone as string,
+        body: row.body as string,
+        mediaUrls: Array.isArray(row.media_urls)
+          ? (row.media_urls as string[]).filter(Boolean)
+          : [],
+        createdAt: row.created_at as string,
+      });
+    }
+    if (data.length < pageSize) break;
   }
-
-  return {
-    inbox: (data ?? []).map((row) => ({
-      id: row.id as string,
-      direction: row.direction === "outbound" ? "outbound" : "inbound",
-      customerName: (row.customer_name as string | null)?.trim() || "Unknown",
-      petNames: (row.pet_names as string | null)?.trim() || "",
-      phone: row.phone as string,
-      body: row.body as string,
-      mediaUrls: Array.isArray(row.media_urls)
-        ? (row.media_urls as string[]).filter(Boolean)
-        : [],
-      createdAt: row.created_at as string,
-    })),
-  };
+  const outboundTimes = new Map<string, number[]>();
+  function matchingKey(item: StaffSmsInboxItem) {
+    return JSON.stringify([normalizePhoneToE164(item.phone) ?? item.phone, item.body.trim()]);
+  }
+  for (const item of inbox) {
+    if (item.direction !== "outbound") continue;
+    const key = matchingKey(item);
+    const times = outboundTimes.get(key) ?? [];
+    times.push(Date.parse(item.createdAt));
+    outboundTimes.set(key, times);
+  }
+  for (const item of archive) {
+    const times = outboundTimes.get(matchingKey(item)) ?? [];
+    const sentAt = Date.parse(item.createdAt);
+    const match = times.findIndex((time) => Math.abs(time - sentAt) <= 15 * 60_000);
+    if (match === -1) inbox.push(item);
+    else times.splice(match, 1);
+  }
+  inbox.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+  return { inbox };
 }

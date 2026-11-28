@@ -22,17 +22,18 @@ export async function GET() {
     return mapStaffServiceError(result.error);
   }
   const inbox = await listStaffSmsInbox();
+  if ("error" in inbox) return mapStaffServiceError(inbox.error);
   const callers = await listUnknownStudioCallers();
   return NextResponse.json({
     recipients: result.recipients,
-    inbox: "inbox" in inbox ? inbox.inbox : [],
+    inbox: inbox.inbox,
     unknownCallers: "callers" in callers ? callers.callers : [],
     introPreview: buildStudioIntroSms(),
     knownCallerPreview: buildStudioKnownCallerSms({
       firstName: "Jane",
       petNames: ["Bella"],
     }),
-  });
+  }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function POST(request: Request) {

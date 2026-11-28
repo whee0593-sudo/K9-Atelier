@@ -19,6 +19,7 @@ export function formatPetAndOwnerFullLabel(input: {
 
 export type StaffSmsInboxItem = {
   id: string;
+  customerId?: string | null;
   direction: "inbound" | "outbound";
   customerName: string;
   petNames: string;
