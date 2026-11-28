@@ -6,6 +6,7 @@ import type { PetProfile } from "@/lib/pets";
 import type { AppointmentRecord } from "@/lib/appointments/types";
 import {
   getAddOnService,
+  findCatalogService,
   isCustomCreativeDesignSelection,
   isServiceAvailableForPet,
   type BookableService,
@@ -48,6 +49,7 @@ import { mapPetProfileToWriteInput } from "@/lib/pets/map";
 import { createClient } from "@/lib/supabase/client";
 import type { PaymentMethodRecord } from "@/lib/payments/types";
 import { toggleBookingServiceSelection } from "@/lib/booking/service-selection";
+import { useBookingDraft } from "@/lib/booking/use-booking-draft";
 
 const BOOKING_SUCCESS_SESSION_KEY = "k9-booking-success";
 const bathDialogClass =
@@ -134,6 +136,10 @@ export function BookingFlow({
   );
   const [slotStartMinutes, setSlotStartMinutes] = useState<number | null>(null);
   const [owner, setOwner] = useState<BookingOwnerDetails | null>(null);
+  const [ownerDraft, setOwnerDraft] = useState<BookingOwnerDetails | null>(null);
+  const [addressDraft, setAddressDraft] = useState<ServiceAddress | null>(null);
+  const [scheduleDraft, setScheduleDraft] = useState<{ date: string; minutes: number | null } | null>(null);
+  const [referralCode, setReferralCode] = useState(initialReferralCode);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodRecord | null>(
     null,
   );
@@ -155,6 +161,42 @@ export function BookingFlow({
   const weightLbs = selectedPet?.weightLbs;
   const canAddSignatureBath =
     weightLbs != null && isServiceAvailableForPet(SIGNATURE_BATH_ID, weightLbs);
+
+  const draftStatus = useBookingDraft({
+    dog: draftPet,
+    selectedDog: selectedPet,
+    dogs: bookedDogs.map(({ service, ...dog }) => ({ ...dog, serviceId: service.id })),
+    service: selectedService?.id ?? null,
+    serviceConfirmed,
+    careConfirmed: careOptionsConfirmed,
+    addOns: selectedAddOnIds,
+    options: addOnOptions,
+    goals: spaGoals,
+    address: addressDraft ?? address,
+    schedule: scheduleDraft,
+    owner: ownerDraft ?? owner,
+    referralCode,
+  }, (saved) => {
+    if (saved.dog) setDraftPet(saved.dog);
+    if (saved.selectedDog) setSelectedPet(saved.selectedDog);
+    const service = saved.service ? findCatalogService(saved.service) : undefined;
+    if (service) {
+      setSelectedService(service);
+      setServiceConfirmed(saved.serviceConfirmed === true);
+      setCareOptionsConfirmed(saved.careConfirmed === true);
+    }
+    if (saved.dogs) setBookedDogs(saved.dogs.flatMap(({ serviceId, ...dog }) => {
+      const service = findCatalogService(serviceId);
+      return service ? [{ ...dog, service }] : [];
+    }));
+    if (saved.addOns) setSelectedAddOnIds(saved.addOns);
+    if (saved.options) setAddOnOptions(saved.options);
+    if (saved.goals) setSpaGoals(saved.goals);
+    if (saved.address) setAddressDraft(saved.address);
+    if (saved.schedule) setScheduleDraft(saved.schedule);
+    if (saved.owner) setOwnerDraft(saved.owner);
+    if (!initialReferralCode && saved.referralCode) setReferralCode(saved.referralCode);
+  }, reserved, Boolean(owner), () => Boolean(readBookingSuccessSnapshot() && isReloadNavigation()));
 
   function openPolicies(section?: BookingPolicySectionId) {
     setPoliciesSection(section);
@@ -428,9 +470,11 @@ export function BookingFlow({
 
   return (
     <div ref={flowRef} className="mt-8 w-full min-w-0 scroll-mt-28 space-y-8">
+      {draftStatus === "loading" && <p role="status">Opening your booking draft…</p>}
+      {draftStatus === "error" && <p role="status">Your booking draft could not be saved. You can continue booking on this page.</p>}
       {currentStep <= 6 && <BookingProgress currentStep={Math.min(currentStep, 6)} />}
 
-      {currentStep === 1 && (
+      {currentStep === 1 && draftStatus !== "loading" && (
         <BookingDogStep
           draftPet={draftPet}
           onDraftChange={(updates) => setDraftPet((current) => ({ ...current, ...updates }))}
@@ -553,10 +597,12 @@ export function BookingFlow({
           serviceId={selectedService.id}
           addOnIds={selectedAddOnIds}
           showPrices={showPrices}
-          initialAddress={address}
+          initialAddress={addressDraft ?? address}
           initialQuote={travelQuote}
-          initialDate={appointmentDate}
-          initialSlotStartMinutes={slotStartMinutes}
+          initialDate={scheduleDraft?.date ?? appointmentDate}
+          initialSlotStartMinutes={scheduleDraft?.minutes ?? slotStartMinutes}
+          onAddressDraftChange={setAddressDraft}
+          onScheduleDraftChange={setScheduleDraft}
           onBack={() => {
             setCareOptionsConfirmed(false);
             setAppointmentDate(null);
@@ -578,7 +624,7 @@ export function BookingFlow({
       {currentStep === 4 && selectedPet && (
         <BookingOwnerStep
           initial={
-            owner ?? {
+            ownerDraft ?? owner ?? {
               firstName: "",
               lastName: "",
               email: "",
@@ -597,6 +643,7 @@ export function BookingFlow({
             setSlotStartMinutes(null);
           }}
           onOpenPolicy={openPolicies}
+          onDraftChange={setOwnerDraft}
           onComplete={setOwner}
         />
       )}
@@ -632,7 +679,8 @@ export function BookingFlow({
             slotStartMinutes={slotStartMinutes}
             owner={owner}
             paymentMethod={paymentMethod}
-            initialReferralCode={initialReferralCode}
+            initialReferralCode={referralCode}
+            onReferralCodeChange={setReferralCode}
             idempotencyKey={idempotency?.key ?? ""}
             onBack={() => setPaymentMethod(null)}
             onDogsSaved={(dogs) => {
@@ -666,7 +714,8 @@ export function BookingFlow({
             slotStartMinutes={slotStartMinutes}
             owner={owner}
             paymentMethod={paymentMethod}
-            initialReferralCode={initialReferralCode}
+            initialReferralCode={referralCode}
+            onReferralCodeChange={setReferralCode}
             idempotencyKey={idempotency?.key ?? ""}
             onBack={() => setPaymentMethod(null)}
             onReserved={(appointment, pet) => {

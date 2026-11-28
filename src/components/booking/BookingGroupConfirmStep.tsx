@@ -40,6 +40,7 @@ type Props = {
   owner: BookingOwnerDetails;
   paymentMethod: PaymentMethodRecord;
   initialReferralCode?: string;
+  onReferralCodeChange?: (value: string) => void;
   idempotencyKey: string;
   onBack: () => void;
   onDogsSaved: (dogs: BookingDogService[]) => void;
@@ -190,7 +191,11 @@ export function BookingGroupConfirmStep(props: Props) {
         id="group-referral-code"
         className={bookingFieldClass}
         value={referralCode}
-        onChange={(event) => setReferralCode(event.target.value.toUpperCase())}
+        onChange={(event) => {
+          const code = event.target.value.toUpperCase();
+          setReferralCode(code);
+          props.onReferralCodeChange?.(code);
+        }}
         disabled={loading}
       />
       {error ? (

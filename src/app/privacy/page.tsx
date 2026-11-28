@@ -8,7 +8,7 @@ export const metadata = {
     "How K9 Atelier collects, uses, and protects personal information, including mobile numbers used for appointment texts.",
 };
 
-const lastUpdated = "August 20, 2026";
+const lastUpdated = "November 28, 2026";
 
 function Section({
   title,
@@ -59,6 +59,12 @@ export default function PrivacyPage() {
             your name, email address, mobile number, service address, pet
             details, vaccination records, payment method information processed
             by our payment provider, and messages you send to us.
+          </p>
+          <p>
+            When you open Book Online, we create a booking draft and save the
+            details you enter as you go. A cookie lets you resume the draft in
+            the same browser. Drafts without a linked customer account expire
+            after 30 days. Passwords and card numbers are kept out of drafts.
           </p>
         </Section>
 

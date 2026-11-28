@@ -50,6 +50,7 @@ type Props = {
   owner: BookingOwnerDetails;
   paymentMethod: PaymentMethodRecord;
   initialReferralCode?: string;
+  onReferralCodeChange?: (value: string) => void;
   idempotencyKey: string;
   onBack: () => void;
   onReserved: (appointment: AppointmentRecord, pet: PetProfile) => void;
@@ -69,6 +70,7 @@ export function BookingConfirmStep({
   owner,
   paymentMethod,
   initialReferralCode = "",
+  onReferralCodeChange,
   idempotencyKey,
   onBack,
   onReserved,
@@ -78,6 +80,7 @@ export function BookingConfirmStep({
   const [serverQuote, setServerQuote] = useState<BookingPriceQuote | null>(null);
   const submitGuard = useRef(createSubmitGuard());
   const [referralCode, setReferralCode] = useState(initialReferralCode);
+  const initialReferralOnMount = useRef(initialReferralCode);
   const [referralStatus, setReferralStatus] = useState<"idle" | "valid" | "invalid">(
     "idle",
   );
@@ -112,7 +115,7 @@ export function BookingConfirmStep({
   }, [quoteKey]);
 
   useEffect(() => {
-    const code = initialReferralCode.trim();
+    const code = initialReferralOnMount.current.trim();
     if (!code) return;
     void fetch(`/api/referrals/validate?code=${encodeURIComponent(code)}`, {
       credentials: "include",
@@ -130,7 +133,7 @@ export function BookingConfirmStep({
         if (body.message) setError(body.message);
       })
       .catch(() => undefined);
-  }, [initialReferralCode]);
+  }, []);
 
   async function handleConfirm() {
     if (owner.servicePoliciesConsent !== true) {
@@ -335,6 +338,7 @@ export function BookingConfirmStep({
           value={referralCode}
           onChange={(event) => {
             setReferralCode(event.target.value.toUpperCase());
+            onReferralCodeChange?.(event.target.value.toUpperCase());
             setReferralStatus("idle");
           }}
           className={bookingFieldClass}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Cormorant_Garamond, Jost, Playfair_Display } from "next/font/google";
 import {
   getEarliestBookableDate,
@@ -61,6 +61,7 @@ type Props = {
   error?: string | null;
   onConfirmed: (date: string, slotStartMinutes: number) => void;
   onBack: () => void;
+  onDraftChange?: (schedule: { date: string; minutes: number | null }) => void;
 };
 
 function isSameDay(a: Date, b: Date) {
@@ -81,6 +82,7 @@ export function DateTimeStep({
   error,
   onConfirmed,
   onBack,
+  onDraftChange,
 }: Props) {
   const earliest = getEarliestBookableDate();
   const availability = useMemo(() => {
@@ -100,6 +102,9 @@ export function DateTimeStep({
   const [slotStart, setSlotStart] = useState<number | null>(
     initialSlotStartMinutes ?? null,
   );
+  useEffect(() => {
+    onDraftChange?.({ date: selectedDate, minutes: slotStart });
+  }, [onDraftChange, selectedDate, slotStart]);
 
   const selectedDateObj = selectedDate ? parseDateValue(selectedDate) : null;
   const selectedAvailability = selectedDate

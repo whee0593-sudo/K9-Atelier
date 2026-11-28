@@ -41,6 +41,8 @@ type Props = {
   initialSlotStartMinutes?: number | null;
   showPrices?: boolean;
   onBack: () => void;
+  onAddressDraftChange?: (address: ServiceAddress) => void;
+  onScheduleDraftChange?: (schedule: { date: string; minutes: number | null }) => void;
   onComplete: (
     address: ServiceAddress,
     quote: TravelQuote,
@@ -62,6 +64,8 @@ export function BookingLocationTimeStep({
   initialSlotStartMinutes,
   showPrices = false,
   onBack,
+  onAddressDraftChange,
+  onScheduleDraftChange,
   onComplete,
 }: Props) {
   const [phase, setPhase] = useState<"address" | "schedule">(
@@ -81,6 +85,10 @@ export function BookingLocationTimeStep({
   const [availabilityLoading, setAvailabilityLoading] = useState(false);
   const [assigning, setAssigning] = useState(false);
   const [scheduleError, setScheduleError] = useState<string | null>(null);
+
+  useEffect(() => {
+    onAddressDraftChange?.({ street, city, state, zip });
+  }, [onAddressDraftChange, street, city, state, zip]);
 
   const totalDurationMinutes = dogs?.length
     ? bookingDogsDuration(dogs)
@@ -258,6 +266,7 @@ export function BookingLocationTimeStep({
             error={scheduleError}
             onBack={() => setPhase("address")}
             onConfirmed={handleDateConfirmed}
+            onDraftChange={onScheduleDraftChange}
           />
         </div>
       </section>

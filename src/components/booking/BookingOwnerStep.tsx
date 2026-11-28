@@ -36,6 +36,9 @@ export type BookingOwnerDetails = {
   servicePoliciesConsent: boolean;
   householdAllergyStatus?: AllergyStatus | null;
   householdAllergyDetails?: string;
+  referralSource?: string;
+  referralName?: string;
+  otherReferralSource?: string;
 };
 
 type Props = {
@@ -43,6 +46,7 @@ type Props = {
   onBack: () => void;
   onOpenPolicy: (section: BookingPolicySectionId) => void;
   onComplete: (details: BookingOwnerDetails) => void;
+  onDraftChange?: (details: BookingOwnerDetails) => void;
 };
 
 function PolicyTermButton({
@@ -72,6 +76,7 @@ export function BookingOwnerStep({
   onBack,
   onOpenPolicy,
   onComplete,
+  onDraftChange,
 }: Props) {
   const [loggedIn, setLoggedIn] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
@@ -82,9 +87,9 @@ export function BookingOwnerStep({
   const [phone, setPhone] = useState(initial.phone);
   const [password, setPassword] = useState("");
   const [signInPassword, setSignInPassword] = useState("");
-  const [referralSource, setReferralSource] = useState("");
-  const [referralName, setReferralName] = useState("");
-  const [otherReferralSource, setOtherReferralSource] = useState("");
+  const [referralSource, setReferralSource] = useState(initial.referralSource ?? "");
+  const [referralName, setReferralName] = useState(initial.referralName ?? "");
+  const [otherReferralSource, setOtherReferralSource] = useState(initial.otherReferralSource ?? "");
   const [smsConsent, setSmsConsent] = useState(initial.smsConsent);
   const [photoMarketingConsent, setPhotoMarketingConsent] = useState(
     initial.photoMarketingConsent,
@@ -99,6 +104,14 @@ export function BookingOwnerStep({
   );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    onDraftChange?.({ firstName, lastName, email, phone, smsConsent, photoMarketingConsent,
+      servicePoliciesConsent, householdAllergyStatus, householdAllergyDetails,
+      referralSource, referralName, otherReferralSource });
+  }, [onDraftChange, firstName, lastName, email, phone, smsConsent, photoMarketingConsent,
+    servicePoliciesConsent, householdAllergyStatus, householdAllergyDetails, referralSource,
+    referralName, otherReferralSource]);
 
   useEffect(() => {
     let cancelled = false;
