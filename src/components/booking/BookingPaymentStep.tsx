@@ -124,7 +124,7 @@ export function BookingPaymentStep({
     setAddingCard(false);
   }
 
-  function handleContinue() {
+  function handleReviewBooking() {
     if (!policiesAgreed) {
       setError("Please agree to the Service Policies and Fees to continue.");
       return;
@@ -134,7 +134,7 @@ export function BookingPaymentStep({
     );
     if (!selected) {
       setError(
-        "Please add a payment method to reserve this appointment. You will not be charged now.",
+        "Please add a payment method before submitting your booking. You will not be charged now.",
       );
       if (!cardSetup && !addingCard) void startAddCard();
       return;
@@ -148,10 +148,10 @@ export function BookingPaymentStep({
         ← Back
       </button>
       <h2 className="font-display mt-8 text-3xl text-ink md:text-4xl">
-        Secure Your Appointment
+        Payment Method
       </h2>
       <p className="font-body mt-3 max-w-xl text-sm font-bold leading-relaxed text-red-700">
-        A card on file is required to reserve your appointment.<br />
+        A card on file is required before you can submit your booking.<br />
         You&apos;ll NOT be charged today.<br />
         We take cash or Zelle payment AFTER the service is completed.<br />
         Thank you!
@@ -186,7 +186,7 @@ export function BookingPaymentStep({
             </ul>
           ) : !cardSetup ? (
             <p className="font-body text-sm text-taupe">
-              Add a valid card to reserve this appointment.
+              Add a valid card to continue to booking review.
             </p>
           ) : null}
 
@@ -270,13 +270,26 @@ export function BookingPaymentStep({
           </Link>
         </div>
       </div>
+      <div aria-live="polite">
+        {!loading && selectedPaymentMethodId ? (
+          <div className={`${bookingNoticeClass} mt-6`}>
+            <p className="font-body text-sm font-semibold text-ink">
+              Payment method saved
+            </p>
+            <p className="font-body mt-1 text-sm leading-relaxed text-ink">
+              Your booking hasn’t been submitted yet. Review the date, time,
+              and services before submitting.
+            </p>
+          </div>
+        ) : null}
+      </div>
       <button
         type="button"
-        onClick={handleContinue}
+        onClick={handleReviewBooking}
         disabled={loading || !policiesAgreed}
-        className={`${bookingPrimaryBtnClass} mt-4`}
+        className={`${bookingPrimaryBtnClass} mt-4 w-full`}
       >
-        Continue
+        Review &amp; Submit Booking
       </button>
     </section>
   );
