@@ -8,6 +8,9 @@ import {
   HOME_PAGE_TITLE,
 } from "@/lib/home-seo";
 
+// Read the current completed-service total on each homepage request.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: HOME_PAGE_TITLE,
   description: HOME_PAGE_DESCRIPTION,
