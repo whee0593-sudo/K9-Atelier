@@ -1,8 +1,10 @@
 import { PageShell } from "@/components/luxury/PageShell";
 import { ContactBoardForm } from "@/components/support/ContactBoardForm";
 import { SupportContactForm } from "@/components/support/SupportContactForm";
+import { absoluteSiteUrl } from "@/lib/service-page";
 
 export const metadata = {
+  alternates: { canonical: absoluteSiteUrl("/contact") },
   title: "Contact · K9 Atelier",
   description:
     "Leave a message for K9 Atelier, a Private Mobile Pet Spa in Palm Beach.",

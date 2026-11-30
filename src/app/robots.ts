@@ -2,10 +2,9 @@ import type { MetadataRoute } from "next";
 
 const SITE_ORIGIN = "https://k9atelier.com";
 
-/** Account, sign-in, staff, and API areas are not public site pages. */
+/** Keep sign-in crawlable so crawlers can read its noindex metadata. */
 const PRIVATE_PATHS = [
   "/account",
-  "/login",
   "/admin",
   "/api",
   "/auth",

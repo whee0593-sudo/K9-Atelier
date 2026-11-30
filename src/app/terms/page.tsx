@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { PageShell } from "@/components/luxury/PageShell";
 import { business } from "@/lib/business";
+import { absoluteSiteUrl } from "@/lib/service-page";
 
 export const metadata = {
+  alternates: { canonical: absoluteSiteUrl("/terms") },
   title: "Terms & Conditions · K9 Atelier",
   description:
     "Website and SMS program terms for K9 Atelier Private Mobile Pet Spa appointments.",

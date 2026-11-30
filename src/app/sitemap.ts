@@ -18,7 +18,6 @@ const PUBLIC_PATHS = [
   "/contact",
   "/service-area",
   "/blog",
-  "/shop",
   "/referrals",
   "/privacy",
   "/terms",

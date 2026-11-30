@@ -19,6 +19,7 @@ const jost = Jost({
 });
 
 export const metadata = {
+  robots: { index: false, follow: true },
   title: "K9 Atelier — Opening Soon",
   description:
     "A private atelier experience is being prepared — cage-free, one-on-one mobile grooming for dogs up to 45 lbs.",

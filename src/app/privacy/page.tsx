@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { PageShell } from "@/components/luxury/PageShell";
 import { business } from "@/lib/business";
+import { absoluteSiteUrl } from "@/lib/service-page";
 
 export const metadata = {
+  alternates: { canonical: absoluteSiteUrl("/privacy") },
   title: "Privacy Policy · K9 Atelier",
   description:
     "How K9 Atelier collects, uses, and protects personal information, including mobile numbers used for appointment texts.",

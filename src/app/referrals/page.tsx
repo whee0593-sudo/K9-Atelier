@@ -7,8 +7,10 @@ import {
   REFERRAL_TAGLINE,
   REFERRAL_TERMS,
 } from "@/lib/referrals/copy";
+import { absoluteSiteUrl } from "@/lib/service-page";
 
 export const metadata = {
+  alternates: { canonical: absoluteSiteUrl("/referrals") },
   title: "Referral Rewards · K9 Atelier",
   description:
     "Share a K9 Atelier referral code. New client households receive 10% off eligible services on their first completed visit, and you earn equal Referral Credit.",

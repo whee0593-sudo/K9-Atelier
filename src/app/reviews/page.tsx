@@ -2,8 +2,10 @@ import { ReviewsShowcase } from "@/components/home/HomeReviews";
 import { BookServiceLink } from "@/components/booking/BookServiceLink";
 import { LuxuryButton } from "@/components/luxury/LuxuryButton";
 import { PageShell } from "@/components/luxury/PageShell";
+import { absoluteSiteUrl } from "@/lib/service-page";
 
 export const metadata = {
+  alternates: { canonical: absoluteSiteUrl("/reviews") },
   title: "Reviews · K9 Atelier",
   description:
     "Client kind words for K9 Atelier, a Private Mobile Pet Spa in Palm Beach — and a place to share your experience on Google.",

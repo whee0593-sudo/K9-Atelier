@@ -12,8 +12,10 @@ import { FeesPoliciesSection } from "@/components/services/FeesPoliciesSection";
 import { business } from "@/lib/business";
 import { viewerCanViewServicePrices } from "@/lib/pricing-access";
 import Link from "next/link";
+import { absoluteSiteUrl } from "@/lib/service-page";
 
 export const metadata = {
+  alternates: { canonical: absoluteSiteUrl("/faq") },
   title: "FAQ · K9 Atelier",
   description:
     "Frequently asked questions about K9 Atelier, a Private Mobile Pet Spa — appointments, service area, payment, cancellations, and care policies.",
