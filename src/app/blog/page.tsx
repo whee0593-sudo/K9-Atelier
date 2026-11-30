@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Script from "next/script";
+import { permanentRedirect } from "next/navigation";
+import { getSeoArticle, seoArticles } from "@/lib/seo-articles";
 import { absoluteSiteUrl, FULL_GROOM_PATH, HAND_STRIPPING_PATH, SPECIALTY_CARE_PATH } from "@/lib/service-page";
 
 export const metadata: Metadata = {
@@ -10,7 +12,16 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export default function BlogPage() {
+export default async function BlogPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ post?: string | string[] }>;
+}) {
+  const { post } = await searchParams;
+  if (typeof post === "string" && getSeoArticle(post)) {
+    permanentRedirect(`/blog/${post}`);
+  }
+
   return (
     <main className="mx-auto w-full max-w-5xl px-5 py-16 sm:px-8 sm:py-24">
       <header className="mb-10 text-center">
@@ -29,6 +40,11 @@ export default function BlogPage() {
           <li><Link href="/gallery" className="underline">Asian Fusion styling and other examples of Penny’s work</Link></li>
         </ul>
       </section>
+      <ul className="mx-auto mb-8 max-w-3xl list-disc space-y-2 pl-5 text-ink">
+        {seoArticles.map((article) => (
+          <li key={article.slug}><Link href={`/blog/${article.slug}`} className="underline">{article.title}</Link></li>
+        ))}
+      </ul>
       <div id="soro-blog" className="min-h-48" />
       <Script src="https://app.trysoro.com/api/embed/2552e62e-4873-4492-9e2d-5cdfd98d2d29" strategy="afterInteractive" />
     </main>

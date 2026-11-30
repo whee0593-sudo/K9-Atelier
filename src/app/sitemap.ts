@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { seoArticles } from "@/lib/seo-articles";
 import { LONG_COAT_CARE_PATH } from "@/lib/long-coat-care-page";
 import {
   SERVICE_CATEGORY_PATHS,
@@ -18,6 +19,7 @@ const PUBLIC_PATHS = [
   "/contact",
   "/service-area",
   "/blog",
+  ...seoArticles.map(({ slug }) => `/blog/${slug}`),
   "/referrals",
   "/privacy",
   "/terms",

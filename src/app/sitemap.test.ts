@@ -32,6 +32,7 @@ const INTENDED_URLS = [
   "https://k9atelier.com/contact",
   "https://k9atelier.com/service-area",
   "https://k9atelier.com/blog",
+  "https://k9atelier.com/blog/hand-stripping-for-dogs",
   "https://k9atelier.com/referrals",
   "https://k9atelier.com/privacy",
   "https://k9atelier.com/terms",
