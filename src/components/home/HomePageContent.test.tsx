@@ -50,19 +50,19 @@ describe("home page content", () => {
     const lead = source.indexOf("business.brand.highlights");
     const bookCta = source.indexOf("Book Online");
     const askCta = source.indexOf("Request a Call");
-    const photo = source.indexOf("<EditorialPhoto");
+    const counter = source.indexOf("<PupsPampered");
+    const photo = source.indexOf("<Image");
     const mobileMeta = source.indexOf("<HeroServiceMeta className=\"md:hidden\"");
     const desktopMeta = source.indexOf("hidden md:block");
 
     assert.ok(wordmark < lead);
     assert.ok(lead < bookCta);
     assert.ok(bookCta < askCta);
-    assert.ok(askCta < photo);
+    assert.ok(askCta < counter && counter < photo);
     assert.ok(photo < mobileMeta);
     assert.ok(desktopMeta > 0);
     assert.match(source, /calc\(100vw - 2rem\)/);
-    assert.match(source, /!h-\[300px\]/);
-    assert.match(source, /md:!h-\[520px\]/);
+    assert.match(source, /grooming-van\.webp/);
     assert.match(source, /md:grid-cols-2/);
   });
 
@@ -72,7 +72,7 @@ describe("home page content", () => {
       "utf8",
     );
 
-    const hero = source.indexOf("<HomeHero />");
+    const hero = source.indexOf("<HomeHero ");
     const services = source.indexOf("<HomeServices");
     const selectedWork = source.indexOf("<HomeSelectedWork />");
     const firstVisit = source.indexOf("<HomeFirstVisit />");
@@ -115,7 +115,7 @@ describe("homepage SEO", () => {
   });
 
   it("keeps one H1, the hero introduction, and crawlable service links", () => {
-    const html = renderToStaticMarkup(<HomePageContent />);
+    const html = renderToStaticMarkup(<HomePageContent groomedDogCount={31624} />);
     const h1s = html.match(/<h1\b/g) ?? [];
 
     assert.equal(h1s.length, 1);
@@ -125,12 +125,15 @@ describe("homepage SEO", () => {
     assert.deepEqual(
       [...highlights.matchAll(/<li>([^<]*)<\/li>/g)].map((match) => match[1]),
       [
-        "At your doorstep",
-        "White-glove premium service",
-        "One-on-one care, unhurried, cage free",
-        "Multiple award-winning show groomer"
+        "Over 31,000 pets groomed",
+        "Multiple award-winning show groomer",
+        "Professional grooming at your doorstep",
+        "Private, one-on-one care"
       ],
     );
+    assert.match(html, />Pups Pampered</);
+    assert.match(html, />31,624</);
+    assert.match(html, />Counting Since 2010 ♡</);
     assert.match(html, /id="home-services-heading"[^>]*>Services<\/h2>/);
     const visibleText = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
     assert.match(

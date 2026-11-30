@@ -1,17 +1,16 @@
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/luxury/Container";
-import { EditorialPhoto } from "@/components/luxury/EditorialPhoto";
 import { BookServiceLink } from "@/components/booking/BookServiceLink";
 import { business } from "@/lib/business";
-import { photoFor } from "@/lib/gallery";
+import { PupsPampered } from "./PupsPampered";
 
 const heroCtaClass =
   "inline-flex min-h-[52px] w-full items-center justify-center rounded-sm bg-deep-lavender px-8 text-base font-semibold tracking-[0.01em] text-ivory transition duration-500 hover:bg-ink sm:w-auto md:text-sm";
 
 // Match the full-width mobile image and the desktop half-container panel.
 const HERO_SIZES = "(max-width: 767px) calc(100vw - 2rem), (max-width: 1279px) calc((100vw - 8rem) / 2), 508px";
-const HERO_IMAGE_CLASS = "!h-[300px] !w-full !object-contain md:!h-[520px]";
 
 function HeroServiceMeta({ className = "" }: { className?: string }) {
   return (
@@ -32,9 +31,7 @@ function HeroServiceMeta({ className = "" }: { className?: string }) {
   );
 }
 
-export function HomeHero() {
-  const heroPhoto = photoFor("hero");
-
+export function HomeHero({ groomedDogCount }: { groomedDogCount: number | null }) {
   return (
     <section className="relative overflow-hidden border-b border-gray-line/60">
       <Container className="grid items-center gap-8 py-9 md:grid-cols-2 md:gap-12 md:py-16 lg:py-20">
@@ -61,17 +58,17 @@ export function HomeHero() {
           <HeroServiceMeta className="mt-9 hidden md:block" />
         </div>
 
-        <div className="md:order-2">
-          {heroPhoto ? (
-            <EditorialPhoto
-              src={heroPhoto.src}
-              alt={heroPhoto.alt}
-              priority
-              className="rounded-xl bg-dusty-lavender/50"
-              imageClassName={HERO_IMAGE_CLASS}
-              sizes={HERO_SIZES}
-            />
-          ) : null}
+        <div className="grid min-w-0 gap-4 md:order-2">
+          <PupsPampered count={groomedDogCount} />
+          <Image
+            src="/images/home/grooming-van.webp"
+            alt="K9 Atelier's private mobile pet spa van"
+            width={1440}
+            height={960}
+            sizes={HERO_SIZES}
+            priority
+            className="h-auto w-full rounded-xl"
+          />
         </div>
 
         <HeroServiceMeta className="md:hidden" />
