@@ -61,10 +61,10 @@ export function HomeHero({ groomedDogCount }: { groomedDogCount: number | null }
         <div className="grid min-w-0 gap-4 md:order-2">
           <PupsPampered count={groomedDogCount} />
           <Image
-            src="/images/home/grooming-van.webp"
+            src="/images/home/atelier-van.webp"
             alt="K9 Atelier's private mobile pet spa van"
-            width={1440}
-            height={960}
+            width={1536}
+            height={1024}
             sizes={HERO_SIZES}
             priority
             className="h-auto w-full rounded-xl"

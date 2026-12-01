@@ -62,7 +62,7 @@ describe("home page content", () => {
     assert.ok(photo < mobileMeta);
     assert.ok(desktopMeta > 0);
     assert.match(source, /calc\(100vw - 2rem\)/);
-    assert.match(source, /grooming-van\.webp/);
+    assert.match(source, /atelier-van\.webp/);
     assert.match(source, /md:grid-cols-2/);
   });
 
