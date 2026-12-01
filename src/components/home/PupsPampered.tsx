@@ -14,8 +14,8 @@ export function PupsPampered({ count }: { count: number | null }) {
         Pups Pampered
       </h2>
       <p
-        className="font-body mx-auto mt-2.5 flex w-[92%] max-w-[25rem] items-end justify-center gap-1 leading-none font-semibold tabular-nums sm:gap-1.5"
-        style={{ fontSize: `min(4.5rem, ${74 / digitCount}cqw)` }}
+        className="font-body mx-auto mt-3 flex w-full max-w-[28rem] items-end justify-center gap-1 leading-none font-semibold tabular-nums sm:gap-1.5"
+        style={{ fontSize: `min(5.25rem, ${84 / digitCount}cqw)` }}
       >
         <span className="sr-only">{display}</span>
         {Array.from(display, (character, index) =>
@@ -25,14 +25,14 @@ export function PupsPampered({ count }: { count: number | null }) {
             <span
               key={index}
               aria-hidden="true"
-              className="relative grid h-[1.36em] min-w-0 flex-1 place-items-center overflow-hidden rounded-md bg-linear-to-b from-[#29262c] to-[#3c373e] text-[#faf4e7] shadow-sm after:absolute after:inset-x-0 after:top-1/2 after:h-px after:bg-black/45"
+              className="relative grid h-[1.44em] min-w-0 flex-1 place-items-center overflow-hidden rounded-md bg-[linear-gradient(to_bottom,#504b54_0%,#2a272e_49%,#413c45_50%,#2d2931_100%)] text-[#faf4e7] shadow-[0_3px_0_#171419,0_6px_10px_#30263345,inset_0_1px_0_#ffffff40,inset_1px_0_0_#ffffff20,inset_-1px_0_0_#00000050] [text-shadow:0_2px_1px_#161218] after:absolute after:inset-x-0 after:top-1/2 after:h-[2px] after:bg-[#171419bf] after:shadow-[0_1px_0_#ffffff30]"
             >
               {character}
             </span>
           ),
         )}
       </p>
-      <p className="font-display mt-2.5 text-sm leading-tight text-[#513562] sm:text-base">
+      <p className="font-display mt-4 text-sm leading-tight text-[#513562] sm:text-base">
         Since 2010 ♡
       </p>
     </section>
