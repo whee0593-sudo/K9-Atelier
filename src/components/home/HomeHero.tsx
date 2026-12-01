@@ -34,9 +34,9 @@ function HeroServiceMeta({ className = "" }: { className?: string }) {
 export function HomeHero({ groomedDogCount }: { groomedDogCount: number | null }) {
   return (
     <section className="relative overflow-hidden border-b border-gray-line/60">
-      <Container className="grid items-center gap-8 py-9 md:grid-cols-2 md:gap-12 md:py-16 lg:py-20">
-        <div className="md:order-1">
-          <h1 className="font-display text-[2.75rem] leading-[1.02] font-semibold text-ink md:text-[3.5rem] lg:text-[4.5rem]">
+      <Container className="grid items-center gap-8 py-9 md:grid-cols-2 md:gap-12 md:py-16 lg:items-start lg:py-20">
+        <div className="md:order-1 lg:pt-5">
+          <h1 className="font-display text-[2.75rem] leading-[1.02] font-semibold text-ink md:text-[3.5rem] lg:text-[clamp(4.5rem,7.2vw,5.75rem)]">
             {business.brand.wordmark}
           </h1>
           <ul

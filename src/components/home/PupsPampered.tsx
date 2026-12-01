@@ -10,7 +10,7 @@ export function PupsPampered({ count }: { count: number | null }) {
       aria-labelledby="pups-pampered-heading"
       className="w-full px-3 py-4 text-center [container-type:inline-size] sm:px-5 sm:py-5"
     >
-      <h2 id="pups-pampered-heading" className="font-display text-base leading-tight sm:text-lg">
+      <h2 id="pups-pampered-heading" className="font-display text-base leading-tight text-deep-lavender! sm:text-lg">
         Pups Pampered
       </h2>
       <p
@@ -32,7 +32,7 @@ export function PupsPampered({ count }: { count: number | null }) {
           ),
         )}
       </p>
-      <p className="font-display mt-4 text-sm leading-tight text-[#513562] sm:text-base">
+      <p className="font-display mt-4 text-sm leading-tight text-deep-lavender sm:text-base">
         Since 2010 ♡
       </p>
     </section>
