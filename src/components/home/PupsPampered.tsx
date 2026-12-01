@@ -8,7 +8,7 @@ export function PupsPampered({ count }: { count: number | null }) {
   return (
     <section
       aria-labelledby="pups-pampered-heading"
-      className="w-full rounded-xl border border-[#b99762]/65 bg-[#eee7f3] px-3 py-4 text-center [container-type:inline-size] sm:px-5 sm:py-5"
+      className="w-full px-3 py-4 text-center [container-type:inline-size] sm:px-5 sm:py-5"
     >
       <h2 id="pups-pampered-heading" className="font-display text-base leading-tight sm:text-lg">
         Pups Pampered
