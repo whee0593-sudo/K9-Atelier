@@ -133,7 +133,7 @@ describe("homepage SEO", () => {
     );
     assert.match(html, />Pups Pampered</);
     assert.match(html, />31,624</);
-    assert.match(html, />Counting Since 2010 ♡</);
+    assert.match(html, />Since 2010 ♡</);
     assert.match(html, /id="home-services-heading"[^>]*>Services<\/h2>/);
     const visibleText = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
     assert.match(

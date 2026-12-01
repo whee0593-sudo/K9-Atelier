@@ -33,7 +33,7 @@ export function PupsPampered({ count }: { count: number | null }) {
         )}
       </p>
       <p className="font-display mt-2.5 text-sm leading-tight text-[#513562] sm:text-base">
-        Counting Since 2010 ♡
+        Since 2010 ♡
       </p>
     </section>
   );
