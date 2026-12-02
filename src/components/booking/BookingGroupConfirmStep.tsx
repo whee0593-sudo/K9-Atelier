@@ -24,8 +24,6 @@ import {
 import { BookingGroupReviewQuote } from "@/components/booking/BookingGroupReviewQuote";
 import {
   bookingBackLinkClass,
-  bookingFieldClass,
-  bookingLabelClass,
   bookingNoticeClass,
   bookingPrimaryBtnClass,
 } from "@/components/booking/booking-ui";
@@ -40,7 +38,6 @@ type Props = {
   owner: BookingOwnerDetails;
   paymentMethod: PaymentMethodRecord;
   initialReferralCode?: string;
-  onReferralCodeChange?: (value: string) => void;
   idempotencyKey: string;
   onBack: () => void;
   onDogsSaved: (dogs: BookingDogService[]) => void;
@@ -56,9 +53,6 @@ export function BookingGroupConfirmStep(props: Props) {
   const [error, setError] = useState<string | null>(null);
   const [serverQuotes, setServerQuotes] = useState<BookingPriceQuote[] | null>(
     null,
-  );
-  const [referralCode, setReferralCode] = useState(
-    props.initialReferralCode ?? "",
   );
   const pending = useRef(false);
   // Retain saved IDs across failed submissions and lost responses.
@@ -125,7 +119,7 @@ export function BookingGroupConfirmStep(props: Props) {
           customerFirstName: owner.firstName,
           customerLastName: owner.lastName,
           idempotencyKey: props.idempotencyKey,
-          referralCode: referralCode.trim() || undefined,
+          referralCode: props.initialReferralCode?.trim() || undefined,
         }),
       });
       const body = (await response.json()) as {
@@ -181,23 +175,6 @@ export function BookingGroupConfirmStep(props: Props) {
         </p>
       </div>
       <BookingGroupReviewQuote dogs={dogs} quotes={quotes} />
-      <label
-        className={`${bookingLabelClass} mt-6`}
-        htmlFor="group-referral-code"
-      >
-        Referral code (optional)
-      </label>
-      <input
-        id="group-referral-code"
-        className={bookingFieldClass}
-        value={referralCode}
-        onChange={(event) => {
-          const code = event.target.value.toUpperCase();
-          setReferralCode(code);
-          props.onReferralCodeChange?.(code);
-        }}
-        disabled={loading}
-      />
       {error ? (
         <p className="font-body mt-6 text-sm text-red-700" role="alert">
           {error}

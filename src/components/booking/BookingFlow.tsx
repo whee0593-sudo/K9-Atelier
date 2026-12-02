@@ -680,7 +680,6 @@ export function BookingFlow({
             owner={owner}
             paymentMethod={paymentMethod}
             initialReferralCode={referralCode}
-            onReferralCodeChange={setReferralCode}
             idempotencyKey={idempotency?.key ?? ""}
             onBack={() => setPaymentMethod(null)}
             onDogsSaved={(dogs) => {
@@ -715,7 +714,6 @@ export function BookingFlow({
             owner={owner}
             paymentMethod={paymentMethod}
             initialReferralCode={referralCode}
-            onReferralCodeChange={setReferralCode}
             idempotencyKey={idempotency?.key ?? ""}
             onBack={() => setPaymentMethod(null)}
             onReserved={(appointment, pet) => {
