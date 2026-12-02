@@ -290,6 +290,7 @@ export function AdminMessageComposer({
   const [introPhone, setIntroPhone] = useState("");
   const [customerId, setCustomerId] = useState(initialCustomerId);
   const [search, setSearch] = useState("");
+  const [submittedSearch, setSubmittedSearch] = useState("");
   const [phone, setPhone] = useState(initialPhone);
   const appliedContact = useRef(false);
   const [message, setMessage] = useState("");
@@ -388,7 +389,7 @@ export function AdminMessageComposer({
 
   const selected = recipients.find((item) => item.id === customerId);
   const filteredRecipients = recipients.filter((item) =>
-    matchesStaffRecipientSearch(item, search),
+    matchesStaffRecipientSearch(item, submittedSearch),
   );
   const customerSelectValue = selected?.id ?? "";
   const canSendToNumber = isValidSmsPhone(phone) || Boolean(selected?.canText);
@@ -746,15 +747,39 @@ export function AdminMessageComposer({
             <label htmlFor="sms-search" className="block text-sm font-medium text-text">
               Search
             </label>
-            <input
-              id="sms-search"
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Pet name, first name, last name, or phone"
-              disabled={loading || recipients.length === 0}
-              className="mt-1.5 w-full rounded-xl border border-lavender/40 bg-cream px-4 py-2.5 text-sm"
-            />
+            <div className="mt-1.5 flex gap-2">
+              <input
+                id="sms-search"
+                type="search"
+                value={search}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setSearch(value);
+                  if (!value.trim()) setSubmittedSearch("");
+                }}
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+                  event.preventDefault();
+                  setSubmittedSearch(search.trim());
+                }}
+                placeholder="Pet name, first name, last name, or phone"
+                disabled={loading || recipients.length === 0}
+                className="min-w-0 flex-1 rounded-xl border border-lavender/40 bg-cream px-4 py-2.5 text-sm"
+              />
+              <button
+                type="button"
+                onClick={() => setSubmittedSearch(search.trim())}
+                disabled={loading || recipients.length === 0}
+                className="shrink-0 rounded-xl border border-lavender/40 px-4 py-2.5 text-sm font-medium text-gold-dark hover:bg-lavender/10 disabled:opacity-50"
+              >
+                Search
+              </button>
+            </div>
+            <p role="status" className="mt-2 text-xs text-text-muted empty:mt-0">
+              {submittedSearch && (filteredRecipients.length > 0
+                ? `${filteredRecipients.length} matching ${filteredRecipients.length === 1 ? "customer" : "customers"} for “${submittedSearch}”. Choose from the Customer list below.`
+                : `No customers match “${submittedSearch}”.`)}
+            </p>
           </div>
 
           <div>
@@ -804,11 +829,6 @@ export function AdminMessageComposer({
                 preview={preview}
               />
             </div>
-            {!loading && recipients.length > 0 && filteredRecipients.length === 0 ? (
-              <p className="mt-2 text-xs text-text-muted">
-                No customers match that search.
-              </p>
-            ) : null}
           </div>
 
           <div>
