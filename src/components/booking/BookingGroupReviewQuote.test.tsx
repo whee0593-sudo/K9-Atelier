@@ -4,6 +4,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { BookingGroupReviewQuote } from "./BookingGroupReviewQuote";
 import { BookingGroupConfirmStep } from "./BookingGroupConfirmStep";
+import { BookingConfirmStep } from "./BookingConfirmStep";
 import { createDraftBookingPet } from "@/lib/booking-flow";
 import { quoteGuestBooking, FULL_GROOM_ESTIMATE_NOTE } from "@/lib/booking-price";
 import { allBookableServices } from "@/lib/services";
@@ -22,6 +23,42 @@ const first = { ...result.quote, serviceName: "Custom Full Haircut & Styling", s
   addOns: [{ id: "color", name: "Creative Accent Coloring — Temporary Fun", price: 50, priceLabel: "$50" }],
   estimatedTotal: 190 };
 const second = { ...result.quote, servicePrice: 90, estimatedTotal: 90 };
+
+it("excludes recorded allergies from the single-dog confirmation", () => {
+  const html = renderToStaticMarkup(
+    <BookingConfirmStep
+      pet={{ ...dogs[0].pet, allergyStatus: "yes", allergyDetails: "Oat sensitivity" }}
+      service={service}
+      addOnIds={[]}
+      addOnOptions={{}}
+      address={{ street: "100 Example Ave", city: "Jupiter", state: "FL", zip: "33458" }}
+      travelQuote={{
+        distanceMiles: 0, freeMiles: 10, billableMiles: 0, fee: 0,
+        withinServiceArea: true, withinFreeRadius: true, zone: "complimentary",
+        summary: "Within service area", lat: 26.9, lon: -80.1,
+      }}
+      appointmentDate="2026-11-10"
+      appointmentTime="9:00 AM"
+      slotStartMinutes={540}
+      owner={{
+        firstName: "Demo", lastName: "Owner", email: "demo@example.com",
+        phone: "5615550123", smsConsent: false, photoMarketingConsent: false,
+        servicePoliciesConsent: true, householdAllergyStatus: "yes",
+        householdAllergyDetails: "Fragrance sensitivity",
+      }}
+      paymentMethod={{
+        id: "demo-card", brand: "visa", last4: "4242",
+        expMonth: 12, expYear: 2030, isDefault: true,
+      }}
+      idempotencyKey="demo"
+      onBack={() => {}}
+      onReserved={() => {}}
+    />,
+  );
+  assert.doesNotMatch(html, /Known Allergies|Oat sensitivity|Fragrance sensitivity/);
+  assert.match(html, /Estimated Total/);
+  assert.match(html, /Payment method on file/);
+});
 
 describe("shared multi-dog review summary", () => {
   it("groups each dog's services before the next dog and shows one combined total and notice", () => {
