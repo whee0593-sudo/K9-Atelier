@@ -141,7 +141,7 @@ export function BookingConfirmStep({
     try {
       let bookingPet = pet;
       if (!isPersistedPetId(pet.id)) {
-        bookingPet = await createCustomerPet(mapPetProfileToWriteInput(pet));
+        bookingPet = await createCustomerPet(mapPetProfileToWriteInput(pet, { includeAllergies: false }));
       }
 
       const appointment = await createCustomerAppointment({

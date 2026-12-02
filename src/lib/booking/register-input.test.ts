@@ -23,6 +23,8 @@ describe("validateBookingRegisterInput", () => {
     assert.equal(input.firstName, "Jane");
     assert.equal(input.referralSource, "google");
     assert.equal(input.referralName, null);
+    assert.equal(Object.hasOwn(input, "householdAllergyStatus"), false);
+    assert.equal(Object.hasOwn(input, "householdAllergyDetails"), false);
   });
 
   it("keeps an optional referrer name", () => {

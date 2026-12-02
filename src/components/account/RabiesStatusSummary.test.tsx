@@ -24,6 +24,7 @@ describe("rabies profile UI", () => {
     const html = renderToStaticMarkup(
       <PetProfileFieldsForm pet={pet()} onPetChange={() => undefined} />,
     );
+    assert.match(html, /Known Allergies &amp; Sensitivities/);
     assert.match(html, /Rabies Vaccination/);
     assert.equal(html.includes("Rabies Vaccination (optional)"), false);
     assert.equal(
@@ -75,6 +76,7 @@ describe("rabies profile UI", () => {
       false,
     );
     assert.equal(html.includes("age-appropriate"), false);
+    assert.doesNotMatch(html, /Known Allergies|No known allergies|pet-allergy-/);
     assert.doesNotMatch(html, /Rabies Record|type="file"/);
     assert.equal(html.includes("Helps us prepare for a calm, safe visit"), false);
     assert.match(html, /Nervous with dryers; prefers gentle handling/);

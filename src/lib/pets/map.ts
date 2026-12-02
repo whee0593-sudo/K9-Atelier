@@ -80,7 +80,10 @@ export function mapPetRecordToUiProfile(record: PetRecord): PetProfile {
   };
 }
 
-export function mapPetProfileToWriteInput(pet: PetProfile): PetWriteInput {
+export function mapPetProfileToWriteInput(
+  pet: PetProfile,
+  { includeAllergies = true } = {},
+): PetWriteInput {
   let dateOfBirth = pet.dateOfBirth ?? null;
   let approximateAgeYears = pet.approximateAgeYears ?? null;
 
@@ -104,8 +107,12 @@ export function mapPetProfileToWriteInput(pet: PetProfile): PetWriteInput {
     healthComfortNotes: pet.medicalNotes ?? null,
     groomingPreferences: pet.groomingPreferences ?? null,
     ...(isGroomingSchedule(pet.groomingSchedule) ? { groomingSchedule: pet.groomingSchedule } : {}),
-    allergyStatus: readAllergyStatus(pet.allergyStatus ?? null) ?? null,
-    allergyDetails: pet.allergyDetails ?? null,
+    ...(includeAllergies
+      ? {
+          allergyStatus: readAllergyStatus(pet.allergyStatus ?? null) ?? null,
+          allergyDetails: pet.allergyDetails ?? null,
+        }
+      : {}),
     rabiesStatus: parsePetRabiesStatus(pet.rabiesStatus),
     rabiesExpirationDate: dateOnly(pet.vaccineExpiration),
   };

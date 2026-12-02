@@ -43,8 +43,7 @@ it("excludes recorded allergies from the single-dog confirmation", () => {
       owner={{
         firstName: "Demo", lastName: "Owner", email: "demo@example.com",
         phone: "5615550123", smsConsent: false, photoMarketingConsent: false,
-        servicePoliciesConsent: true, householdAllergyStatus: "yes",
-        householdAllergyDetails: "Fragrance sensitivity",
+        servicePoliciesConsent: true,
       }}
       paymentMethod={{
         id: "demo-card", brand: "visa", last4: "4242",
@@ -56,7 +55,7 @@ it("excludes recorded allergies from the single-dog confirmation", () => {
     />,
   );
   assert.doesNotMatch(html, /referral[- ]code|referral rewards/i);
-  assert.doesNotMatch(html, /Known Allergies|Oat sensitivity|Fragrance sensitivity/);
+  assert.doesNotMatch(html, /Known Allergies|Oat sensitivity/);
   assert.match(html, /Estimated Total/);
   assert.match(html, /Payment method on file/);
 });
@@ -102,7 +101,7 @@ describe("shared multi-dog review summary", () => {
       address={{street:"100 Example Ave", city:"Jupiter",state:"FL",zip:"33458"}}
       travelQuote={{distanceMiles:0,freeMiles:10,billableMiles:0,fee:0,withinServiceArea:true,withinFreeRadius:true,zone:"complimentary",summary:"Within service area",lat:26.9,lon:-80.1}}
       appointmentDate="2026-11-10" appointmentTime="9:00 AM" slotStartMinutes={540}
-      owner={{firstName:"Demo",lastName:"Owner",email:"demo@example.com",phone:"5615550123",smsConsent:false,photoMarketingConsent:false,servicePoliciesConsent:true,householdAllergyStatus:null,householdAllergyDetails:""}}
+      owner={{firstName:"Demo",lastName:"Owner",email:"demo@example.com",phone:"5615550123",smsConsent:false,photoMarketingConsent:false,servicePoliciesConsent:true}}
       paymentMethod={{id:"demo-card",brand:"visa",last4:"4242",expMonth:12,expYear:2030,isDefault:true}}
       idempotencyKey="demo" onBack={()=>{}} onDogsSaved={()=>{}} onReserved={()=>{}} />);
     assert.doesNotMatch(html, /referral[- ]code|referral rewards/i);

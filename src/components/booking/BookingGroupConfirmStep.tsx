@@ -85,7 +85,7 @@ export function BookingGroupConfirmStep(props: Props) {
       for (const [index, dog] of savedDogs.current.entries()) {
         if (!isPersistedPetId(dog.pet.id)) {
           const pet = await createCustomerPet(
-            mapPetProfileToWriteInput(dog.pet),
+            mapPetProfileToWriteInput(dog.pet, { includeAllergies: false }),
           );
           savedDogs.current[index] = { ...dog, pet };
           props.onDogsSaved([...savedDogs.current]);

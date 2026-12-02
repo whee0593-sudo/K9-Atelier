@@ -57,7 +57,7 @@ export function validateBookingDogs(
   const errors: Record<string, string> = {};
   for (const pet of pets) {
     try {
-      validateCreatePetInput(mapPetProfileToWriteInput(pet));
+      validateCreatePetInput(mapPetProfileToWriteInput(pet, { includeAllergies: false }));
     } catch (error) {
       errors[pet.id] =
         error instanceof PetValidationError

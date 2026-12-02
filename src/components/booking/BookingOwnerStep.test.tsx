@@ -16,6 +16,11 @@ describe("BookingOwnerStep referral source", () => {
     assert.match(source, /referralSource/);
   });
 
+  it("omits allergy fields from the form and account writes", () => {
+    assert.doesNotMatch(source, /AllergyFields|householdAllergy|household_allergy/);
+    assert.match(source, /type="submit"[\s\S]*"Continue"/);
+  });
+
   it("does not put the question on the password field block", () => {
     const passwordIdx = source.indexOf("Create a login password");
     const referralIdx = source.indexOf("How did you hear about K9 Atelier?");
