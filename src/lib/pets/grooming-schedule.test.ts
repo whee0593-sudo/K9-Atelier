@@ -7,13 +7,21 @@ import { validateUpdatePetInput } from "./validation";
 
 const first = { frequency: 2, weekdays: ["Monday", "Friday"], time: "morning" };
 const second = { frequency: 6, weekdays: ["any"], time: "either" };
+const custom = { ...first, frequency: "other", customFrequency: "Every 3–5 weeks" };
+const invalidCustom = [
+  { ...custom, customFrequency: " \t\n\u00a0" },
+  { ...custom, customFrequency: undefined },
+  { ...custom, customFrequency: 8 },
+  { ...first, customFrequency: custom.customFrequency },
+];
 
 test("validates full schedules and exclusive weekday choices", () => {
-  for (const value of [first, second]) {
+  for (const value of [first, second, custom]) {
     assert.equal(isGroomingSchedule(value), true);
     assert.deepEqual(validateUpdatePetInput({ groomingSchedule: value }), { groomingSchedule: value });
   }
   for (const value of [
+    ...invalidCustom,
     { ...first, frequency: 3 }, { ...first, time: null }, { ...first, weekdays: [] },
     { ...first, weekdays: ["Monday", "Monday"] }, { ...first, weekdays: ["Saturday"] },
     { ...second, weekdays: ["any", "Friday"] }, {},
@@ -39,8 +47,12 @@ test("migration preserves legacy records and enforces independent schedules", as
     await db.exec(await readFile("supabase/migrations/20261202040447_pet_grooming_schedule.sql", "utf8"));
     assert.deepEqual((await db.query("SELECT grooming_preferences, grooming_schedule FROM pets WHERE id = 1")).rows,
       [{ grooming_preferences: "Keep coat long", grooming_schedule: null }]);
+    await db.query("UPDATE pets SET grooming_schedule = $1 WHERE id = 2", [JSON.stringify(second)]);
+    await db.exec(await readFile("supabase/migrations/20261202213529_pet_custom_grooming_frequency.sql", "utf8"));
+    assert.deepEqual((await db.query("SELECT grooming_schedule FROM pets WHERE id = 2")).rows,
+      [{ grooming_schedule: second }]);
     await db.exec("SET ROLE authenticated");
-    for (const [id, value] of [[1, first], [2, second], [3, first]]) {
+    for (const [id, value] of [[1, custom], [2, second], [3, custom]]) {
       const result = await db.query("UPDATE pets SET grooming_schedule = $1 WHERE id = $2", [JSON.stringify(value), id]);
       assert.equal(result.affectedRows, id === 3 ? 0 : 1);
     }
@@ -48,8 +60,15 @@ test("migration preserves legacy records and enforces independent schedules", as
       [JSON.stringify({ ...first, weekdays: ["any", "Monday"] })]));
     await assert.rejects(db.query("UPDATE pets SET grooming_schedule = $1 WHERE id = 1",
       [JSON.stringify({ ...first, weekdays: ["Friday", "Friday"] })]));
+    for (const value of invalidCustom) {
+      await assert.rejects(db.query("UPDATE pets SET grooming_schedule = $1 WHERE id = 1",
+        [JSON.stringify(value)]));
+    }
     assert.deepEqual((await db.query("SELECT grooming_schedule FROM pets ORDER BY id")).rows,
-      [{ grooming_schedule: first }, { grooming_schedule: second }]);
+      [{ grooming_schedule: custom }, { grooming_schedule: second }]);
+    await db.query("UPDATE pets SET grooming_schedule = $1 WHERE id = 1", [JSON.stringify(first)]);
+    assert.deepEqual((await db.query("SELECT grooming_schedule FROM pets WHERE id = 1")).rows,
+      [{ grooming_schedule: first }]);
   } finally {
     await db.close();
   }

@@ -7,15 +7,19 @@ export const TIME_WINDOWS = [
 ] as const;
 
 export type GroomingSchedule = {
-  frequency: (typeof FREQUENCIES)[number];
+  frequency: (typeof FREQUENCIES)[number] | "other";
+  customFrequency?: string;
   weekdays: Array<(typeof WEEKDAYS)[number] | "any">;
   time: (typeof TIME_WINDOWS)[number][0];
 };
 
 export function isGroomingSchedule(value: unknown): value is GroomingSchedule {
   if (!value || typeof value !== "object") return false;
-  const { frequency, weekdays, time } = value as GroomingSchedule;
-  return FREQUENCIES.includes(frequency)
+  const { frequency, customFrequency, weekdays, time } = value as GroomingSchedule;
+  const validFrequency = frequency === "other"
+    ? typeof customFrequency === "string" && customFrequency.trim().length > 0
+    : FREQUENCIES.includes(frequency) && customFrequency === undefined;
+  return validFrequency
     && TIME_WINDOWS.some(([id]) => id === time)
     && Array.isArray(weekdays)
     && weekdays.length > 0

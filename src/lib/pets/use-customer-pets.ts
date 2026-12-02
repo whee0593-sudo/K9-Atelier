@@ -34,6 +34,8 @@ export function useCustomerPets() {
     new Map(),
   );
 
+  const saveQueue = useRef(new Map<string, Promise<void>>());
+
   const reload = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -111,19 +113,23 @@ export function useCustomerPets() {
   );
 
   const scheduleSave = useCallback(
-    (pet: PetProfile) => {
+    (pet: PetProfile, immediate: boolean) => {
       if (!isPersistedPetId(pet.id)) return;
 
       const existing = saveTimers.current.get(pet.id);
       if (existing) clearTimeout(existing);
 
-      saveTimers.current.set(
-        pet.id,
-        setTimeout(() => {
-          saveTimers.current.delete(pet.id);
-          void persistPetUpdate(pet);
-        }, SAVE_DEBOUNCE_MS),
-      );
+      const enqueue = () => {
+        saveTimers.current.delete(pet.id);
+        const previous = saveQueue.current.get(pet.id) ?? Promise.resolve();
+        const pending = previous.then(() => persistPetUpdate(pet));
+        saveQueue.current.set(pet.id, pending);
+        void pending.finally(() => {
+          if (saveQueue.current.get(pet.id) === pending) saveQueue.current.delete(pet.id);
+        });
+      };
+
+      saveTimers.current.set(pet.id, setTimeout(enqueue, immediate ? 0 : SAVE_DEBOUNCE_MS));
     },
     [persistPetUpdate],
   );
@@ -135,8 +141,8 @@ export function useCustomerPets() {
           pet.id === id ? normalizePetProfile({ ...pet, ...updates }) : pet,
         );
         const updated = next.find((pet) => pet.id === id);
-        if (updated && isPersistedPetId(id) && (!updates.groomingSchedule || isGroomingSchedule(updates.groomingSchedule))) {
-          scheduleSave(updated);
+        if (updated) {
+          scheduleSave(updated, isGroomingSchedule(updates.groomingSchedule));
         }
         return next;
       });

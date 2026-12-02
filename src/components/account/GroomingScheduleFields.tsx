@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 
 import { bookingFieldClass, bookingLabelClass } from "@/components/booking/booking-ui";
 import {
@@ -14,32 +14,93 @@ export function GroomingScheduleFields({
   value,
   onChange,
   required = false,
+  disabled = false,
+  onSaveCustom,
 }: {
   value?: Partial<GroomingSchedule>;
   onChange: (value: Partial<GroomingSchedule>) => void;
   required?: boolean;
+  disabled?: boolean;
+  onSaveCustom?: (value: Partial<GroomingSchedule>) => void;
 }) {
   const weekdays = value?.weekdays ?? [];
+  const [draftFrequency, setDraftFrequency] = useState<string>();
+  const [frequencyError, setFrequencyError] = useState(false);
+  const customFrequency = draftFrequency ?? value?.customFrequency ?? "";
+
+  function saveCustomFrequency() {
+    const text = customFrequency.trim();
+    if (!text) {
+      setFrequencyError(true);
+      return;
+    }
+    (onSaveCustom ?? onChange)({ ...value, frequency: "other", customFrequency: text });
+    setDraftFrequency(undefined);
+    setFrequencyError(false);
+  }
 
   return (
-    <fieldset className="space-y-4">
+    <fieldset className="space-y-4" disabled={disabled}>
       <legend className={bookingLabelClass}>Grooming Preferences{required ? " *" : ""}</legend>
       <label className="block">
         <span className={bookingLabelClass}>Frequency</span>
         <select
           className={bookingFieldClass}
           value={value?.frequency ?? ""}
-          onChange={(event) => onChange({
-            ...value,
-            frequency: FREQUENCIES.find((frequency) => String(frequency) === event.target.value),
-          })}
+          onChange={(event) => {
+            const selection = event.target.value;
+            setDraftFrequency(undefined);
+            setFrequencyError(false);
+            onChange({
+              ...value,
+              frequency: selection === "other"
+                ? "other"
+                : FREQUENCIES.find((frequency) => String(frequency) === selection),
+              customFrequency: undefined,
+            });
+          }}
         >
           <option value="" disabled>Select frequency</option>
           {FREQUENCIES.map((frequency) => (
             <option key={frequency} value={frequency}>Every {frequency} weeks</option>
           ))}
+          <option value="other">Other</option>
         </select>
       </label>
+      {value?.frequency === "other" && (
+        <div>
+          <div className="flex items-end gap-2">
+            <input
+              type="text"
+              className={`${bookingFieldClass} min-w-0 flex-1`}
+              aria-label="Please specify your preferred frequency"
+              aria-invalid={frequencyError}
+              placeholder="Please specify your preferred frequency"
+              value={customFrequency}
+              onChange={(event) => {
+                setDraftFrequency(event.target.value);
+                setFrequencyError(false);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  saveCustomFrequency();
+                }
+              }}
+            />
+            <button
+              type="button"
+              className="min-h-[52px] shrink-0 rounded-xl bg-gold px-4 text-sm font-medium text-white disabled:opacity-60"
+              onClick={saveCustomFrequency}
+            >
+              Save
+            </button>
+          </div>
+          {frequencyError && (
+            <p className="mt-1 text-sm text-red-800" role="alert">Please specify your preferred frequency.</p>
+          )}
+        </div>
+      )}
       <fieldset>
         <legend className={bookingLabelClass}>Preferred weekdays</legend>
         <div className="flex flex-wrap gap-x-4 gap-y-2">

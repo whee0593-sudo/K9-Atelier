@@ -34,6 +34,8 @@ type Props = {
   onVaccinationUpload?: (file: File) => Promise<void>;
   showRequired?: boolean;
   groomingScheduleRequired?: boolean;
+  groomingScheduleDisabled?: boolean;
+  onSaveCustomGroomingFrequency?: (value: NonNullable<PetProfile["groomingSchedule"]>) => void;
 };
 
 export function PetProfileFieldsForm({
@@ -46,6 +48,8 @@ export function PetProfileFieldsForm({
   onVaccinationUpload,
   showRequired = true,
   groomingScheduleRequired = false,
+  groomingScheduleDisabled,
+  onSaveCustomGroomingFrequency,
 }: Props) {
   return (
     <div className="space-y-5">
@@ -87,6 +91,8 @@ export function PetProfileFieldsForm({
       <GroomingScheduleFields
         value={pet.groomingSchedule}
         required={groomingScheduleRequired}
+        disabled={groomingScheduleDisabled}
+        onSaveCustom={onSaveCustomGroomingFrequency}
         onChange={(groomingSchedule) => onPetChange({ groomingSchedule })}
       />
       <AllergyFields

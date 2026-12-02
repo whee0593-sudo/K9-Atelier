@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { GroomingScheduleFields } from "@/components/account/GroomingScheduleFields";
-import { isGroomingSchedule } from "@/lib/pets/grooming-schedule";
+import { isGroomingSchedule, type GroomingSchedule } from "@/lib/pets/grooming-schedule";
 import { useEffect, useState } from "react";
 import { PetProfileFieldsForm } from "@/components/account/PetProfileFieldsForm";
 import {
@@ -95,8 +95,11 @@ export function BookingDogStep({ draftPet, onDraftChange, onContinue, excludedPe
     }
   }
 
-  async function saveMissingPreferences() {
-    if (!missingPreferencesPet || !isGroomingSchedule(missingPreferencesPet.groomingSchedule)) {
+  async function saveMissingPreferences(
+    groomingSchedule = missingPreferencesPet?.groomingSchedule,
+    advance = true,
+  ) {
+    if (!missingPreferencesPet || !isGroomingSchedule(groomingSchedule)) {
       setError("Complete the grooming preferences.");
       return;
     }
@@ -104,11 +107,15 @@ export function BookingDogStep({ draftPet, onDraftChange, onContinue, excludedPe
     setSubmitting(true);
     try {
       const updated = await updateCustomerPet(missingPreferencesPet.id, {
-        groomingSchedule: missingPreferencesPet.groomingSchedule,
+        groomingSchedule,
       });
       setExistingPets((current) => current.map((pet) => pet.id === updated.id ? updated : pet));
-      await onContinue(updated);
-      setMissingPreferencesPet(null);
+      if (advance) {
+        await onContinue(updated);
+        setMissingPreferencesPet(null);
+      } else {
+        setMissingPreferencesPet(updated);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save grooming preferences.");
     } finally {
@@ -123,6 +130,11 @@ export function BookingDogStep({ draftPet, onDraftChange, onContinue, excludedPe
         <GroomingScheduleFields
           value={missingPreferencesPet.groomingSchedule}
           onChange={(groomingSchedule) => setMissingPreferencesPet({ ...missingPreferencesPet, groomingSchedule })}
+          onSaveCustom={(groomingSchedule: Partial<GroomingSchedule>) => {
+            setMissingPreferencesPet({ ...missingPreferencesPet, groomingSchedule });
+            void saveMissingPreferences(groomingSchedule, false);
+          }}
+          disabled={submitting}
           required
         />
         {error ? <p role="alert" className="text-red-700">{error}</p> : null}

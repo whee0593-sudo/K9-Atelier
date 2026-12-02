@@ -154,7 +154,9 @@ function StaffPetDetails({
       label: "Grooming Preferences",
       value: pet.groomingSchedule
         ? [
-            `Every ${pet.groomingSchedule.frequency} weeks`,
+            pet.groomingSchedule.frequency === "other"
+              ? pet.groomingSchedule.customFrequency
+              : `Every ${pet.groomingSchedule.frequency} weeks`,
             pet.groomingSchedule.weekdays.includes("any")
               ? "Any weekday works for me"
               : pet.groomingSchedule.weekdays.join(", "),
@@ -240,18 +242,18 @@ function StaffPetEditor({
     );
   }, [pet]);
 
-  async function handleSave() {
+  async function handleSave(petToSave = draft, closeAfterSave = true) {
     setSaving(true);
     setError(null);
     let savedPet = false;
     try {
-      if (draft.groomingSchedule && !isGroomingSchedule(draft.groomingSchedule)) {
+      if (petToSave.groomingSchedule && !isGroomingSchedule(petToSave.groomingSchedule)) {
         throw new Error("Complete the grooming preferences.");
       }
       if (preview) {
         onSaved({
           ...pet,
-          ...mapPetProfileToWriteInput(draft),
+          ...mapPetProfileToWriteInput(petToSave),
           adminServiceNotes: draft.adminServiceNotes ?? "",
         });
         savedPet = true;
@@ -263,7 +265,7 @@ function StaffPetEditor({
             credentials: "include",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              ...mapPetProfileToWriteInput(draft),
+              ...mapPetProfileToWriteInput(petToSave),
               adminServiceNotes: draft.adminServiceNotes ?? "",
             }),
           },
@@ -287,7 +289,7 @@ function StaffPetEditor({
     } finally {
       setSaving(false);
     }
-    if (savedPet) onClose();
+    if (savedPet && closeAfterSave) onClose();
   }
 
   async function handleArchive() {
@@ -382,6 +384,13 @@ function StaffPetEditor({
     <div className="mt-4 space-y-4">
       <PetProfileFieldsForm
         pet={draft}
+        groomingScheduleDisabled={saving}
+        onSaveCustomGroomingFrequency={(groomingSchedule) => {
+          const next = { ...draft, groomingSchedule };
+          setDraft(next);
+          setSaved(false);
+          void handleSave(next, false);
+        }}
         onPetChange={(updates) => {
           setDraft((current) => normalizePetProfile({ ...current, ...updates }));
           setSaved(false);

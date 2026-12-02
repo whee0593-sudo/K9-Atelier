@@ -1368,6 +1368,7 @@ export function CustomerRecordsPanel({
         <select className="rounded-lg border border-lavender/40 bg-cream p-2" value={groomingFrequency} onChange={(event) => setGroomingFrequency(event.target.value)}>
           <option value="">All frequencies</option>
           {FREQUENCIES.map((frequency) => <option key={frequency} value={frequency}>Every {frequency} weeks</option>)}
+          <option value="other">Other</option>
         </select>
       </label>
       <label className="flex flex-col gap-1">
