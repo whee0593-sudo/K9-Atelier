@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Container } from "@/components/luxury/Container";
 import { CustomerAuthLink } from "@/components/auth/CustomerAuthLink";
 
@@ -71,6 +71,8 @@ function NavLink({
 export function Header({ logo, name }: { logo: string; name: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const menuPanel = useRef<HTMLDivElement>(null);
   const isBooking = pathname === "/book";
   // Match photo-led directory pages to their content palette.
   const headerClass = pathname === "/" || pathname === "/services"
@@ -82,6 +84,21 @@ export function Header({ logo, name }: { logo: string; name: string }) {
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    function closeOnOutsideClick(event: MouseEvent) {
+      if (!(event.target instanceof Node)) return;
+      if (menuButton.current?.contains(event.target) || menuPanel.current?.contains(event.target)) {
+        return;
+      }
+      setOpen(false);
+    }
+
+    document.addEventListener("click", closeOnOutsideClick, true);
+    return () => document.removeEventListener("click", closeOnOutsideClick, true);
+  }, [open]);
 
   return (
     <header className={headerClass}>
@@ -121,6 +138,7 @@ export function Header({ logo, name }: { logo: string; name: string }) {
 
         {isBooking ? (
           <button
+            ref={menuButton}
             type="button"
             className={
               open
@@ -141,6 +159,7 @@ export function Header({ logo, name }: { logo: string; name: string }) {
               className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-sm bg-deep-lavender px-4 text-[12px] font-medium uppercase tracking-[0.12em] text-ivory transition duration-500 hover:bg-ink md:min-h-[50px] md:px-6 md:tracking-[0.16em]"
             />
             <button
+              ref={menuButton}
               type="button"
               className={
                 open
@@ -161,6 +180,8 @@ export function Header({ logo, name }: { logo: string; name: string }) {
       {open && (
         <div
           id="mobile-nav"
+          ref={menuPanel}
+          onClick={closeMenu}
           className={
             isBooking
               ? "border-t border-gray-line bg-ivory"
