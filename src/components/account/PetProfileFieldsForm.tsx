@@ -1,6 +1,8 @@
 "use client";
 
 import React from "react";
+import { GroomingScheduleFields } from "./GroomingScheduleFields";
+import { isGroomingSchedule } from "@/lib/pets/grooming-schedule";
 import { AllergyFields } from "@/components/account/AllergyFields";
 import { PetBirthdayFields } from "@/components/account/PetBirthdayFields";
 import {
@@ -31,6 +33,7 @@ type Props = {
   vaccinationAudience?: "customer" | "admin";
   onVaccinationUpload?: (file: File) => Promise<void>;
   showRequired?: boolean;
+  groomingScheduleRequired?: boolean;
 };
 
 export function PetProfileFieldsForm({
@@ -42,6 +45,7 @@ export function PetProfileFieldsForm({
   vaccinationAudience = "customer",
   onVaccinationUpload,
   showRequired = true,
+  groomingScheduleRequired = false,
 }: Props) {
   return (
     <div className="space-y-5">
@@ -76,6 +80,14 @@ export function PetProfileFieldsForm({
         vaccinationAudience={vaccinationAudience}
         onVaccinationUpload={onVaccinationUpload}
         showRequired={showRequired}
+      />
+      {!groomingScheduleRequired && !isGroomingSchedule(pet.groomingSchedule) ? (
+        <p>Grooming preferences incomplete</p>
+      ) : null}
+      <GroomingScheduleFields
+        value={pet.groomingSchedule}
+        required={groomingScheduleRequired}
+        onChange={(groomingSchedule) => onPetChange({ groomingSchedule })}
       />
       <AllergyFields
         name={`pet-allergy-${pet.id}`}

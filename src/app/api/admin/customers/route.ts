@@ -1,3 +1,4 @@
+import { PetValidationError } from "@/lib/pets/validation";
 import { NextResponse } from "next/server";
 import { jsonError } from "@/lib/pets/errors";
 import {
@@ -49,7 +50,7 @@ export async function POST(request: Request) {
     }
     return NextResponse.json({ customer: result.customer });
   } catch (error) {
-    if (error instanceof ProfileValidationError) {
+    if (error instanceof ProfileValidationError || error instanceof PetValidationError) {
       return jsonError(error.message, 400, error.field);
     }
     console.error("POST /api/admin/customers failed:", error);

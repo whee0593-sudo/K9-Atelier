@@ -29,6 +29,7 @@ export async function POST(request: Request) {
     }
 
     const input = validateCreatePetInput(body);
+    if (!input.groomingSchedule) return jsonError("Complete the grooming preferences.", 400);
     const result = await createPet(input);
 
     if (isServiceError(result)) {

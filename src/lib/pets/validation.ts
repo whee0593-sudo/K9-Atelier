@@ -1,3 +1,4 @@
+import { isGroomingSchedule } from "./grooming-schedule";
 import { readAllergyStatus } from "@/lib/allergies";
 import { parseDateOfBirth } from "@/lib/pet-age";
 import {
@@ -27,6 +28,7 @@ const CREATE_FIELDS = [
   "temperamentNotes",
   "healthComfortNotes",
   "groomingPreferences",
+  "groomingSchedule",
   "allergyStatus",
   "allergyDetails",
   "rabiesStatus",
@@ -250,6 +252,10 @@ function validateWriteFields(
   mode: "create" | "update",
 ): PetWriteInput | Partial<PetWriteInput> {
   assertKnownPetInputKeys(body, mode);
+  const groomingSchedule = body.groomingSchedule;
+  if (groomingSchedule !== undefined && !isGroomingSchedule(groomingSchedule)) {
+    throw new PetValidationError("Complete the grooming preferences.", "groomingSchedule");
+  }
 
   const required = mode === "create";
   const name =
@@ -343,6 +349,7 @@ function validateWriteFields(
       temperamentNotes: temperamentNotes ?? null,
       healthComfortNotes: healthComfortNotes ?? null,
       groomingPreferences: groomingPreferences ?? null,
+      ...(groomingSchedule ? { groomingSchedule } : {}),
       allergyStatus: allergyStatus ?? null,
       allergyDetails: allergyStatus === "yes" ? allergyDetails ?? null : null,
       rabiesStatus: rabiesStatus ?? null,
@@ -360,6 +367,7 @@ function validateWriteFields(
     temperamentNotes === undefined &&
     healthComfortNotes === undefined &&
     groomingPreferences === undefined &&
+    groomingSchedule === undefined &&
     allergyStatus === undefined &&
     allergyDetails === undefined &&
     rabiesStatus === undefined &&
@@ -369,6 +377,7 @@ function validateWriteFields(
   }
 
   const partial: Partial<PetWriteInput> = {};
+  if (groomingSchedule) partial.groomingSchedule = groomingSchedule;
   if (name !== undefined) partial.name = name;
   if (breed !== undefined) partial.breed = breed;
   if (weightLbs !== undefined) partial.weightLbs = weightLbs;
@@ -416,6 +425,7 @@ export type OptionalStaffPetInput = {
   temperamentNotes: string | null;
   healthComfortNotes: string | null;
   groomingPreferences: string | null;
+  groomingSchedule?: import("./grooming-schedule").GroomingSchedule;
   rabiesStatus: PetRabiesStatus | null;
   rabiesExpirationDate: string | null;
   adminServiceNotes: string;
@@ -488,6 +498,10 @@ export function validateOptionalStaffPetInput(body: unknown): OptionalStaffPetIn
       adminServiceNotes,
   );
   if (!hasContent) return null;
+  const groomingSchedule = record.groomingSchedule;
+  if (!isGroomingSchedule(groomingSchedule)) {
+    throw new PetValidationError("Complete the grooming preferences.", "groomingSchedule");
+  }
 
   return {
     name,
@@ -499,6 +513,7 @@ export function validateOptionalStaffPetInput(body: unknown): OptionalStaffPetIn
     temperamentNotes,
     healthComfortNotes,
     groomingPreferences,
+    groomingSchedule,
     rabiesStatus,
     rabiesExpirationDate,
     adminServiceNotes,

@@ -23,6 +23,7 @@ export type PetProfile = {
   temperament?: string;
   medicalNotes?: string;
   groomingPreferences?: string;
+  groomingSchedule?: Partial<import("./pets/grooming-schedule").GroomingSchedule>;
   allergyStatus?: AllergyStatus | null;
   allergyDetails?: string;
   adminServiceNotes?: string;

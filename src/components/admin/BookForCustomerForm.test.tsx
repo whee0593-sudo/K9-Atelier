@@ -156,7 +156,7 @@ describe("BookForCustomerForm preview schedule", () => {
     );
     assert.ok(lightStart >= 0);
     assert.ok(heavyStart > lightStart);
-    const light = html.slice(lightStart, heavyStart);
+    const light = html.slice(lightStart, html.indexOf("</select>", lightStart));
     const heavy = html.slice(heavyStart, html.indexOf("</select>", heavyStart));
     assert.match(light, /Custom Full Haircut &amp; Styling/);
     assert.match(light, />Luxury Spa Day</);

@@ -1,4 +1,7 @@
 "use client";
+
+import { GroomingScheduleFields } from "@/components/account/GroomingScheduleFields";
+import { isGroomingSchedule, type GroomingSchedule } from "@/lib/pets/grooming-schedule";
 import { fixedPriceForService, type FixedServicePrices } from "@/lib/pets/fixed-prices";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -81,6 +84,8 @@ type SuccessState = {
 };
 
 type PetDraft = {
+  groomingSchedule?: Partial<GroomingSchedule>;
+  groomingScheduleEdited?: boolean;
   fixedServicePrices?: FixedServicePrices;
   key: string;
   id: string | null;
@@ -114,6 +119,7 @@ function createPetDraft(): PetDraft {
 function petDraftFromSaved(pet: StaffBookingProfilePet): PetDraft {
   return {
     key: pet.id,
+    groomingSchedule: pet.groomingSchedule,
     fixedServicePrices: pet.fixedServicePrices,
     id: pet.id,
     name: pet.name,
@@ -855,6 +861,7 @@ export function BookForCustomerForm({
       .map((pet) => ({
         id: pet.id,
         name: pet.name.trim(),
+        groomingSchedule: pet.groomingScheduleEdited && isGroomingSchedule(pet.groomingSchedule) ? pet.groomingSchedule : undefined,
         breed: pet.breed.trim(),
         weightLbs: Number(pet.weightLbs),
         addOnIds: pet.addOnIds,
@@ -945,6 +952,7 @@ export function BookForCustomerForm({
           pets: filledPets.map((pet) => ({
             ...(pet.id ? { id: pet.id } : {}),
             name: pet.name,
+            ...(pet.groomingSchedule ? { groomingSchedule: pet.groomingSchedule } : {}),
             breed: pet.breed,
             weightLbs: pet.weightLbs,
             ...(pet.lines.length > 0
@@ -1285,6 +1293,13 @@ export function BookForCustomerForm({
                   />
                 </div>
               </div>
+              {!isGroomingSchedule(pet.groomingSchedule) && <p>Grooming preferences incomplete</p>}
+              <GroomingScheduleFields
+                value={pet.groomingSchedule}
+                onChange={(groomingSchedule) => setPets((current) => current.map((item) =>
+                  item.key === pet.key ? { ...item, groomingSchedule, groomingScheduleEdited: true } : item
+                ))}
+              />
               <div className="space-y-3">
                 {pet.serviceIds.map((serviceId, serviceIndex) => {
                   const serviceFieldId = `pet-service-${pet.key}-${serviceIndex}`;

@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { GroomingScheduleFields } from "@/components/account/GroomingScheduleFields";
+import { isGroomingSchedule } from "@/lib/pets/grooming-schedule";
 import { useEffect, useState } from "react";
 import { PetProfileFieldsForm } from "@/components/account/PetProfileFieldsForm";
 import {
@@ -16,7 +18,7 @@ import {
 import { mapPetProfileToWriteInput } from "@/lib/pets/map";
 import { PetValidationError, validateCreatePetInput } from "@/lib/pets/validation";
 import { createClient } from "@/lib/supabase/client";
-import { fetchCustomerPets } from "@/lib/pets/client";
+import { fetchCustomerPets, updateCustomerPet } from "@/lib/pets/client";
 
 type Props = {
   draftPet: PetProfile;
@@ -27,6 +29,7 @@ type Props = {
 };
 
 export function BookingDogStep({ draftPet, onDraftChange, onContinue, excludedPetIds = [], onBack }: Props) {
+  const [missingPreferencesPet, setMissingPreferencesPet] = useState<PetProfile | null>(null);
   const [loggedIn, setLoggedIn] = useState(false);
   const [existingPets, setExistingPets] = useState<PetProfile[]>([]);
   const [loadingPets, setLoadingPets] = useState(true);
@@ -70,7 +73,7 @@ export function BookingDogStep({ draftPet, onDraftChange, onContinue, excludedPe
       if (err instanceof PetValidationError) return err.message;
       return "Please complete this dog's details.";
     }
-    return null;
+    return isGroomingSchedule(draftPet.groomingSchedule) ? null : "Complete the grooming preferences.";
   }
 
   async function handleContinue() {
@@ -90,6 +93,49 @@ export function BookingDogStep({ draftPet, onDraftChange, onContinue, excludedPe
     } finally {
       setSubmitting(false);
     }
+  }
+
+  async function saveMissingPreferences() {
+    if (!missingPreferencesPet || !isGroomingSchedule(missingPreferencesPet.groomingSchedule)) {
+      setError("Complete the grooming preferences.");
+      return;
+    }
+    setError(null);
+    setSubmitting(true);
+    try {
+      const updated = await updateCustomerPet(missingPreferencesPet.id, {
+        groomingSchedule: missingPreferencesPet.groomingSchedule,
+      });
+      setExistingPets((current) => current.map((pet) => pet.id === updated.id ? updated : pet));
+      await onContinue(updated);
+      setMissingPreferencesPet(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save grooming preferences.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (missingPreferencesPet) {
+    return (
+      <section className={`${bookingNoticeClass} space-y-5`}>
+        <h2 className="font-display text-3xl text-ink">{missingPreferencesPet.name}</h2>
+        <GroomingScheduleFields
+          value={missingPreferencesPet.groomingSchedule}
+          onChange={(groomingSchedule) => setMissingPreferencesPet({ ...missingPreferencesPet, groomingSchedule })}
+          required
+        />
+        {error ? <p role="alert" className="text-red-700">{error}</p> : null}
+        <div className="flex flex-wrap items-center gap-4">
+          <button type="button" disabled={submitting} onClick={() => void saveMissingPreferences()} className={bookingPrimaryBtnClass}>
+            {submitting ? "Saving…" : "Continue"}
+          </button>
+          <button type="button" disabled={submitting} onClick={() => { setMissingPreferencesPet(null); setError(null); }} className="underline">
+            Back to your dogs
+          </button>
+        </div>
+      </section>
+    );
   }
 
   const readyExisting = existingPets.filter((pet) => petReadyToBook(pet) && !excludedPetIds.includes(pet.id));
@@ -122,7 +168,13 @@ export function BookingDogStep({ draftPet, onDraftChange, onContinue, excludedPe
               <li key={pet.id}>
                 <button
                   type="button"
-                  onClick={() => void onContinue(pet)}
+                  onClick={() => {
+                    if (isGroomingSchedule(pet.groomingSchedule)) void onContinue(pet);
+                    else {
+                      setError(null);
+                      setMissingPreferencesPet(pet);
+                    }
+                  }}
                   className={`${bookingCardClass} w-full hover:border-champagne/60`}
                 >
                   <p className="font-body text-[12px] font-medium uppercase tracking-[0.18em] text-taupe">
@@ -155,6 +207,7 @@ export function BookingDogStep({ draftPet, onDraftChange, onContinue, excludedPe
           pet={draftPet}
           onPetChange={onDraftChange}
           variant="booking"
+          groomingScheduleRequired
         />
         {error ? (
           <p className="font-body text-sm text-red-700" role="alert">

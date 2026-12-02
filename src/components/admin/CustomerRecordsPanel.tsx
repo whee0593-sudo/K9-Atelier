@@ -1,5 +1,7 @@
 "use client";
 
+import { FREQUENCIES, WEEKDAYS, TIME_WINDOWS } from "@/lib/pets/grooming-schedule";
+
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { CustomerProfileForm } from "@/components/account/CustomerProfileForm";
 import { CreateCustomerProfileForm } from "@/components/admin/CreateCustomerProfileForm";
@@ -1130,6 +1132,9 @@ export function CustomerRecordsPanel({
   /** Customer profile cards only, without administrators or the create form. */
   customersOnly?: boolean;
 }) {
+  const [groomingFrequency, setGroomingFrequency] = useState("");
+  const [groomingWeekday, setGroomingWeekday] = useState("");
+  const [groomingTime, setGroomingTime] = useState("");
   const [loadState, setLoadState] = useState<LoadState>(() =>
     preview && previewCustomers
       ? {
@@ -1345,11 +1350,50 @@ export function CustomerRecordsPanel({
   }
 
   const sortedCustomers = sortCustomers(loadState.customers);
+  const hasGroomingFilter = Boolean(groomingFrequency || groomingWeekday || groomingTime);
+  const matchingCustomers = hasGroomingFilter ? sortedCustomers.flatMap((customer) => {
+    const pets = customer.pets.filter(({ groomingSchedule }) =>
+      groomingSchedule
+      && (!groomingFrequency || String(groomingSchedule.frequency) === groomingFrequency)
+      && (!groomingWeekday || groomingSchedule.weekdays.some((day) => day === groomingWeekday))
+      && (!groomingTime || groomingSchedule.time === groomingTime)
+    );
+    return pets.length ? [{ ...customer, pets }] : [];
+  }) : sortedCustomers;
+  const groomingFilters = (
+    <fieldset className="flex flex-wrap gap-4">
+      <legend className="mb-2 font-medium text-gold-dark">Grooming Preferences</legend>
+      <label className="flex flex-col gap-1">
+        Frequency
+        <select className="rounded-lg border border-lavender/40 bg-cream p-2" value={groomingFrequency} onChange={(event) => setGroomingFrequency(event.target.value)}>
+          <option value="">All frequencies</option>
+          {FREQUENCIES.map((frequency) => <option key={frequency} value={frequency}>Every {frequency} weeks</option>)}
+        </select>
+      </label>
+      <label className="flex flex-col gap-1">
+        Preferred weekday
+        <select className="rounded-lg border border-lavender/40 bg-cream p-2" value={groomingWeekday} onChange={(event) => setGroomingWeekday(event.target.value)}>
+          <option value="">All weekday preferences</option>
+          {WEEKDAYS.map((day) => <option key={day}>{day}</option>)}
+          <option value="any">Any weekday works for me</option>
+        </select>
+      </label>
+      <label className="flex flex-col gap-1">
+        Preferred time
+        <select className="rounded-lg border border-lavender/40 bg-cream p-2" value={groomingTime} onChange={(event) => setGroomingTime(event.target.value)}>
+          <option value="">All time preferences</option>
+          {TIME_WINDOWS.map(([time, label]) => <option key={time} value={time}>{label}</option>)}
+        </select>
+      </label>
+    </fieldset>
+  );
+  const customerEmptyText = hasGroomingFilter ? "No pets match these grooming preferences." : "No customer accounts yet.";
 
   if (customersOnly) {
     return (
       <div className="space-y-3">
-        {renderCards(sortedCustomers, "No customer accounts yet.")}
+        {groomingFilters}
+        {renderCards(matchingCustomers, customerEmptyText)}
       </div>
     );
   }
@@ -1409,7 +1453,8 @@ export function CustomerRecordsPanel({
           </div>
         ))}
       </section>
-      {renderList("Customers", sortedCustomers, "No customer accounts yet.")}
+      {groomingFilters}
+      {renderList("Customers", matchingCustomers, customerEmptyText)}
     </div>
   );
 }

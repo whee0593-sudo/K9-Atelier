@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { isGroomingSchedule } from "@/lib/pets/grooming-schedule";
 import { PetProfileFieldsForm } from "@/components/account/PetProfileFieldsForm";
 import { StaffCustomerPayments } from "@/components/admin/StaffCustomerPayments";
 import { normalizePetProfile, type PetProfile } from "@/lib/pets";
@@ -116,6 +117,7 @@ function petRequestBody(pet: PetProfile, notes: string) {
     temperamentNotes: mapped.temperamentNotes,
     healthComfortNotes: mapped.healthComfortNotes,
     groomingPreferences: mapped.groomingPreferences,
+    groomingSchedule: mapped.groomingSchedule,
     rabiesStatus: mapped.rabiesStatus,
     rabiesExpirationDate: mapped.rabiesExpirationDate,
     adminServiceNotes: notes.trim(),
@@ -140,6 +142,7 @@ function previewPet(
     temperamentNotes: body.temperamentNotes ?? null,
     healthComfortNotes: body.healthComfortNotes ?? null,
     groomingPreferences: body.groomingPreferences ?? null,
+    groomingSchedule: body.groomingSchedule,
     rabiesStatus: body.rabiesStatus ?? null,
     rabiesExpirationDate: body.rabiesExpirationDate ?? null,
     createdAt: now,
@@ -262,6 +265,10 @@ export function CreateCustomerProfileForm({
     setError(null);
 
     const includePet = options.includePet && !petSaved && petHasContent(pet, adminNotes);
+    if (includePet && !isGroomingSchedule(pet.groomingSchedule)) {
+      setError("Complete the grooming preferences.");
+      return null;
+    }
     const includePassword = options.includePassword && password.length > 0;
     const includeAddress = !addressSaved && addressHasContent(address);
     const addressBody = includeAddress
@@ -540,6 +547,7 @@ export function CreateCustomerProfileForm({
         <h3 className="text-base font-medium text-gold-dark">Pet Profile</h3>
         <PetProfileFieldsForm
           pet={pet}
+          groomingScheduleRequired
           showRequired={false}
           petPersisted={false}
           onPetChange={(updates) => {

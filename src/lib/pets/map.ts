@@ -1,3 +1,4 @@
+import { isGroomingSchedule } from "./grooming-schedule";
 import { mapFixedServicePrices } from "./fixed-prices";
 import { readAllergyStatus } from "@/lib/allergies";
 import { bookingWeightLbs, readStoredWeightLbs } from "@/lib/pets/weight";
@@ -43,6 +44,7 @@ export function mapPetRowToRecord(row: PetRow): PetRecord {
     temperamentNotes: row.temperament_notes,
     healthComfortNotes: row.health_comfort_notes,
     groomingPreferences: row.grooming_preferences,
+    ...(row.grooming_schedule ? { groomingSchedule: row.grooming_schedule } : {}),
     allergyStatus: readAllergyStatus(row.allergy_status ?? null) ?? null,
     allergyDetails: row.allergy_details ?? null,
     rabiesStatus: parsePetRabiesStatus(row.rabies_status),
@@ -67,6 +69,7 @@ export function mapPetRecordToUiProfile(record: PetRecord): PetProfile {
     temperament: record.temperamentNotes ?? undefined,
     medicalNotes: record.healthComfortNotes ?? undefined,
     groomingPreferences: record.groomingPreferences ?? undefined,
+    ...(record.groomingSchedule ? { groomingSchedule: record.groomingSchedule } : {}),
     allergyStatus: readAllergyStatus(record.allergyStatus ?? null) ?? null,
     allergyDetails: record.allergyDetails ?? undefined,
     rabiesStatus: parsePetRabiesStatus(record.rabiesStatus),
@@ -100,6 +103,7 @@ export function mapPetProfileToWriteInput(pet: PetProfile): PetWriteInput {
     temperamentNotes: pet.temperament ?? null,
     healthComfortNotes: pet.medicalNotes ?? null,
     groomingPreferences: pet.groomingPreferences ?? null,
+    ...(isGroomingSchedule(pet.groomingSchedule) ? { groomingSchedule: pet.groomingSchedule } : {}),
     allergyStatus: readAllergyStatus(pet.allergyStatus ?? null) ?? null,
     allergyDetails: pet.allergyDetails ?? null,
     rabiesStatus: parsePetRabiesStatus(pet.rabiesStatus),
@@ -120,6 +124,7 @@ export function mapValidatedInputToInsertRow(
     temperament_notes: input.temperamentNotes ?? null,
     health_comfort_notes: input.healthComfortNotes ?? null,
     grooming_preferences: input.groomingPreferences ?? null,
+    ...(input.groomingSchedule ? { grooming_schedule: input.groomingSchedule } : {}),
     allergy_status: input.allergyStatus ?? null,
     allergy_details:
       input.allergyStatus === "yes" ? input.allergyDetails ?? null : null,
@@ -147,6 +152,7 @@ export function mapValidatedInputToUpdateRow(
   if (input.healthComfortNotes !== undefined) {
     row.health_comfort_notes = input.healthComfortNotes;
   }
+  if (input.groomingSchedule !== undefined) row.grooming_schedule = input.groomingSchedule;
   if (input.groomingPreferences !== undefined) {
     row.grooming_preferences = input.groomingPreferences;
   }

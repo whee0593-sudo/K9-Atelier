@@ -1,8 +1,10 @@
 import { mapFixedServicePrices, type PetServicePriceRow, type FixedServicePrices } from "@/lib/pets/fixed-prices";
+import type { GroomingSchedule } from "@/lib/pets/grooming-schedule";
 import { phonesMatch } from "@/lib/sms/phone";
 
 export type StaffBookingProfilePet = {
   fixedServicePrices?: FixedServicePrices;
+  groomingSchedule?: GroomingSchedule;
   id: string;
   name: string;
   breed: string;
@@ -157,6 +159,7 @@ type PetRow = {
   name: string | null;
   breed: string | null;
   weight_lbs: number | string | null;
+  grooming_schedule?: GroomingSchedule | null;
 };
 
 export function mapBookingProfile(input: {
@@ -179,6 +182,7 @@ export function mapBookingProfile(input: {
       name,
       breed,
       weightLbs: weight,
+      ...(pet.grooming_schedule ? { groomingSchedule: pet.grooming_schedule } : {}),
     });
   }
 

@@ -2,6 +2,7 @@
 import { StaffPetFixedPrices } from "./StaffPetFixedPrices";
 
 import React, { useEffect, useState } from "react";
+import { isGroomingSchedule, TIME_WINDOWS } from "@/lib/pets/grooming-schedule";
 import { PetProfileFieldsForm } from "@/components/account/PetProfileFieldsForm";
 import { RabiesStatusSummary } from "@/components/account/RabiesStatusSummary";
 import {
@@ -145,8 +146,21 @@ function StaffPetDetails({
       wide: true,
     },
     {
-      label: "Grooming Preferences",
+      label: "Grooming Notes",
       value: detailValue(pet.groomingPreferences),
+      wide: true,
+    },
+    {
+      label: "Grooming Preferences",
+      value: pet.groomingSchedule
+        ? [
+            `Every ${pet.groomingSchedule.frequency} weeks`,
+            pet.groomingSchedule.weekdays.includes("any")
+              ? "Any weekday works for me"
+              : pet.groomingSchedule.weekdays.join(", "),
+            TIME_WINDOWS.find(([time]) => time === pet.groomingSchedule?.time)?.[1],
+          ].join(" · ")
+        : "Incomplete",
       wide: true,
     },
     {
@@ -231,6 +245,9 @@ function StaffPetEditor({
     setError(null);
     let savedPet = false;
     try {
+      if (draft.groomingSchedule && !isGroomingSchedule(draft.groomingSchedule)) {
+        throw new Error("Complete the grooming preferences.");
+      }
       if (preview) {
         onSaved({
           ...pet,
@@ -480,6 +497,7 @@ export function StaffCustomerPets({
     setSubmitting(true);
     setError(null);
     try {
+      if (!isGroomingSchedule(draftPet.groomingSchedule)) throw new Error("Complete the grooming preferences.");
       const input = mapPetProfileToWriteInput(draftPet);
       if (preview) {
         onPetCreated({
@@ -493,6 +511,7 @@ export function StaffCustomerPets({
           temperamentNotes: input.temperamentNotes ?? null,
           healthComfortNotes: input.healthComfortNotes ?? null,
           groomingPreferences: input.groomingPreferences ?? null,
+          groomingSchedule: input.groomingSchedule,
           rabiesStatus: input.rabiesStatus ?? null,
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
@@ -635,6 +654,7 @@ export function StaffCustomerPets({
           <div className="mt-4">
             <PetProfileFieldsForm
               pet={draftPet}
+              groomingScheduleRequired
               onPetChange={(updates) =>
                 setDraftPet((current) =>
                   normalizePetProfile({ ...current, ...updates }),

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { PetProfileFieldsForm } from "@/components/account/PetProfileFieldsForm";
 import { AccountSetupNotice } from "@/components/account/AccountSetupNotice";
 import { RabiesStatusSummary } from "@/components/account/RabiesStatusSummary";
+import { isGroomingSchedule } from "@/lib/pets/grooming-schedule";
 import type { PetProfile } from "@/lib/pets";
 import { useCustomerPets } from "@/lib/pets/use-customer-pets";
 import { petToExpandForSetup } from "@/lib/account-setup";
@@ -47,6 +48,9 @@ function PetCard({
       >
         <div>
           <p className="font-medium text-text">{pet.name}</p>
+          {!isGroomingSchedule(pet.groomingSchedule) && !expanded ? (
+            <p>Grooming preferences incomplete</p>
+          ) : null}
           <p className="text-sm text-text-muted">
             {[pet.breed, pet.weightLbs != null && pet.weightLbs > 0 ? `${pet.weightLbs} lbs` : null].filter(Boolean).join(" · ")}
           </p>
@@ -113,6 +117,10 @@ export function PetProfilesManager({
   }, [setup, openedSetupPet, loading, pets, setupPetId]);
 
   async function handleAddPet() {
+    if (!isGroomingSchedule(draftPet.groomingSchedule)) {
+      setDraftError("Complete the grooming preferences.");
+      return;
+    }
     setDraftError(null);
     setSubmittingDraft(true);
     try {
@@ -175,6 +183,7 @@ export function PetProfilesManager({
           <div className="mt-4">
             <PetProfileFieldsForm
               pet={draftPet}
+              groomingScheduleRequired
               onPetChange={(updates) =>
                 setDraftPet((current) => ({ ...current, ...updates }))
               }

@@ -199,7 +199,7 @@
         },
         {
           "id": "groomingPreferences",
-          "label": "Grooming Preferences",
+          "label": "Grooming Notes",
           "type": "textarea",
           "required": false,
           "placeholder": "Keep eyelashes, clean around eyes etc."

@@ -769,6 +769,7 @@ async function insertOptionalPet(
       temperament_notes: pet.temperamentNotes,
       health_comfort_notes: pet.healthComfortNotes,
       grooming_preferences: pet.groomingPreferences,
+      grooming_schedule: pet.groomingSchedule,
       rabies_status: pet.rabiesStatus,
       rabies_expiration_date: pet.rabiesExpirationDate,
     })

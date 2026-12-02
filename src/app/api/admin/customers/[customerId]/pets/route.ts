@@ -23,6 +23,7 @@ export async function POST(request: Request, context: RouteContext) {
     }
 
     const input = validateCreatePetInput(body);
+    if (!input.groomingSchedule) return jsonError("Complete the grooming preferences.", 400);
     const result = await createStaffPet(customerId, input);
     if (isServiceError(result)) {
       return mapStaffServiceError(result.error);

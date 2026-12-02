@@ -37,6 +37,7 @@ export function AppointmentAddDogForm({ onSaved, onEditingChange, preview = fals
     setError(null);
     try {
       const input = validateCreatePetInput(mapPetProfileToWriteInput(draft));
+      if (!input.groomingSchedule) throw new Error("Complete the grooming preferences.");
       const pet = preview ? { ...draft, name: input.name, breed: input.breed, weightLbs: input.weightLbs }
         : savedPet ? await updateCustomerPet(savedPet.id, input) : await createCustomerPet(input);
       setSavedPet(pet);
@@ -61,7 +62,7 @@ export function AppointmentAddDogForm({ onSaved, onEditingChange, preview = fals
     </button> : !expanded ? <button type="button" disabled={disabled} onClick={edit} className={bookingSecondaryBtnClass}>Add a dog</button> : null}
     {expanded ? <form id="added-dog-form" onSubmit={event => void save(event)} className="rounded-xl border border-lavender/30 p-4" noValidate>
       <fieldset disabled={saving || disabled} className="space-y-5 disabled:opacity-60">
-        <PetProfileFieldsForm pet={draft} onPetChange={updates => {
+        <PetProfileFieldsForm pet={draft} groomingScheduleRequired onPetChange={updates => {
           setDraft(current => ({ ...current, ...updates }));
           setError(null);
         }}

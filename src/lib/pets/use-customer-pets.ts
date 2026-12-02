@@ -9,6 +9,7 @@ import {
   PetClientError,
   updateCustomerPet,
 } from "@/lib/pets/client";
+import { isGroomingSchedule } from "./grooming-schedule";
 import { mapPetProfileToWriteInput } from "@/lib/pets/map";
 import { validatePetId } from "@/lib/pets/validation";
 import { normalizePetProfile, type PetProfile } from "@/lib/pets";
@@ -94,7 +95,7 @@ export function useCustomerPets() {
           mapPetProfileToWriteInput(pet),
         );
         setPets((current) =>
-          current.map((item) => (item.id === pet.id ? updated : item)),
+          current.map((item) => (item.id === pet.id && item === pet ? { ...updated, groomingSchedule: pet.groomingSchedule } : item)),
         );
       } catch (err) {
         setError(
@@ -134,7 +135,7 @@ export function useCustomerPets() {
           pet.id === id ? normalizePetProfile({ ...pet, ...updates }) : pet,
         );
         const updated = next.find((pet) => pet.id === id);
-        if (updated && isPersistedPetId(id)) {
+        if (updated && isPersistedPetId(id) && (!updates.groomingSchedule || isGroomingSchedule(updates.groomingSchedule))) {
           scheduleSave(updated);
         }
         return next;

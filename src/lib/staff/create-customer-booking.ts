@@ -444,6 +444,7 @@ async function saveBookingPet(
         name: pet.name,
         breed: pet.breed,
         weight_lbs: pet.weightLbs,
+        ...(pet.groomingSchedule ? { grooming_schedule: pet.groomingSchedule } : {}),
       })
       .eq("id", pet.id)
       .select(PET_SELECT)

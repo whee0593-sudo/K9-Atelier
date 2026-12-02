@@ -237,9 +237,9 @@ describe("required customer profile fields", () => {
     );
   });
 
-  it("keeps a dog profile when only the pet name is filled in", () => {
+  it("keeps a dog profile with a name and required grooming preferences", () => {
     const input = validateStaffCustomerCreateInput({
-      pet: { name: "Milo" },
+      pet: { name: "Milo", groomingSchedule: { frequency: 4, weekdays: ["any"], time: "either" } },
     });
     assert.equal(input.pet?.name, "Milo");
     assert.equal(input.pet?.breed, "");
