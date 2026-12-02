@@ -11,7 +11,7 @@ export function PupsPampered({ count }: { count: number | null }) {
       className="w-full px-3 py-4 text-center [container-type:inline-size] sm:px-5 sm:py-5"
     >
       <div className="pups-counter-case mx-auto w-full max-w-[28rem]">
-        <h2 id="pups-pampered-heading" className="font-display text-base leading-tight text-dusty-lavender! sm:text-lg">
+        <h2 id="pups-pampered-heading" className="pups-counter-label font-display text-base leading-tight sm:text-lg">
           Pups Pampered
         </h2>
         <p
@@ -29,7 +29,7 @@ export function PupsPampered({ count }: { count: number | null }) {
             ),
           )}
         </p>
-        <p className="font-display mt-2 text-sm leading-tight text-dusty-lavender sm:text-base">
+        <p className="pups-counter-label font-display mt-2 text-sm leading-tight sm:text-base">
           Since 2010 ♡
         </p>
       </div>

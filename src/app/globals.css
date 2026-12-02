@@ -220,6 +220,10 @@ body {
   color: #faf4e7;
 }
 
+.pups-counter-case .pups-counter-label {
+  color: #b9a0db;
+}
+
 .pups-counter-readout {
   font-family: Arial, sans-serif;
   font-weight: 700;
