@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   bookingBackLinkClass,
   bookingFieldClass,
@@ -94,7 +94,7 @@ export function BookingOwnerStep({
     initial.servicePoliciesConsent,
   );
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ReactNode>(null);
 
   useEffect(() => {
     onDraftChange?.({ firstName, lastName, email, phone, smsConsent, photoMarketingConsent,
@@ -239,6 +239,21 @@ export function BookingOwnerStep({
                 : referralSource === "referral" ? referralName.trim() : null,
           }),
         });
+        if (response.status === 409) {
+          setError(
+            <>
+              An account with this email already exists. Please{" "}
+              <Link
+                href="/login?next=/book"
+                className="inline-flex min-h-8 items-center rounded-sm bg-deep-lavender px-2.5 font-medium text-ivory hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-lavender"
+              >
+                sign in
+              </Link>
+              {" "}to continue.
+            </>,
+          );
+          return;
+        }
         const body = (await response.json().catch(() => ({}))) as {
           error?: string;
         };
