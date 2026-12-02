@@ -21,6 +21,8 @@ import { postTwilioMessage, isSmsConfigured } from "@/lib/sms/twilio";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { hasSupabaseAdminConfig } from "@/lib/supabase/env";
 import { postResend, isEmailConfigured } from "@/lib/email/resend";
+import { REMINDER_PET_SELECT, vaccineDueNote, type ReminderPet } from "@/lib/reminders/lifecycle";
+import { todayInBusinessTimezone } from "@/lib/sms/schedule";
 
 export type MerchantPetLine = {
   appointmentId: string;
@@ -55,6 +57,7 @@ export type MerchantChannelSender = {
 };
 
 export type MerchantNotifyDeps = {
+  loadVaccinationPets?: (petIds: string[]) => Promise<ReminderPet[]>;
   store?: CommunicationLogStore | null;
   env?: NodeJS.ProcessEnv;
   sender?: MerchantChannelSender;
@@ -540,7 +543,27 @@ async function sendPair(input: {
 }): Promise<MerchantNotifySummary> {
   const email = await sendChannel({ ...input, channel: "email" });
   if (input.includeSms === false) return { email, sms: "skipped" };
-  const sms = await sendChannel({ ...input, channel: "sms" });
+  let smsBody = input.sms;
+  if (input.notificationType === CREATED) {
+    try {
+      const ids = [...new Set(input.facts.pets.map((pet) => pet.petId))];
+      let pets: ReminderPet[] = [];
+      if (input.deps?.loadVaccinationPets) {
+        pets = await input.deps.loadVaccinationPets(ids);
+      } else if (!input.deps?.store && hasSupabaseAdminConfig() && ids.length) {
+        const { data, error } = await createAdminClient().from("pets")
+          .select(REMINDER_PET_SELECT).in("id", ids);
+        if (error) throw new Error(error.message);
+        pets = (data ?? []) as unknown as ReminderPet[];
+      }
+      const note = vaccineDueNote(pets, todayInBusinessTimezone());
+      if (note) smsBody += `\n${note}`;
+    } catch (error) {
+      // Optional vaccination lookup must never block booking or its notice.
+      console.error("Merchant vaccination note lookup failed", error);
+    }
+  }
+  const sms = await sendChannel({ ...input, sms: smsBody, channel: "sms" });
   return { email, sms };
 }
 

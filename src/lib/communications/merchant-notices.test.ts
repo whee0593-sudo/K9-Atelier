@@ -84,6 +84,42 @@ function sender() {
 }
 
 describe("merchant from address", () => {
+  it("marks overdue vaccinations in booking SMS and removes the note after renewal", async () => {
+    const bodies: string[] = [];
+    const deps = {
+      store: createMemoryCommunicationLogStore(), env: baseEnv,
+      sender: {
+        email: sender().email,
+        sms: async (input: { to: string; body: string }) => {
+          bodies.push(input.body);
+          return { outcome: "accepted" as const, providerMessageId: `SM${bodies.length}` };
+        },
+      },
+      loadVaccinationPets: async () => [{
+        id: "pet-1", customer_id: "cust-1", name: "Lychee", date_of_birth: null,
+        rabies_status: "current", rabies_expiration_date: "2001-01-01",
+      }],
+    };
+    await notifyMerchantVisitCreated(facts(), deps);
+    assert.match(bodies[0], /VACCINE DUE — Lychee: Rabies, due January 1, 2001/);
+    await notifyMerchantVisitCreated({ ...facts(), visitId: "renewed-visit" }, {
+      ...deps,
+      loadVaccinationPets: async () => [{
+        id: "pet-1", customer_id: "cust-1", name: "Lychee", date_of_birth: null,
+        rabies_status: "current", rabies_expiration_date: "2099-01-01",
+      }],
+    });
+    assert.doesNotMatch(bodies[1], /VACCINE DUE/);
+  });
+
+  it("still sends the booking notice if the optional vaccination lookup fails", async () => {
+    const sent = sender();
+    const outcome = await notifyMerchantVisitCreated(facts(), {
+      store: createMemoryCommunicationLogStore(), env: baseEnv, sender: sent,
+      loadVaccinationPets: async () => { throw new Error("unavailable"); },
+    });
+    assert.equal(outcome.sms, "accepted");
+  });
   it("rejects a missing, inbox, or off-domain from address", () => {
     assert.deepEqual(readMerchantFromAddress(testEnv({ MERCHANT_NOTIFY_FROM_EMAIL: "" })), {
       ok: false,
