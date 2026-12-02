@@ -700,24 +700,24 @@ export function AdminMessageComposer({
         {introPreview || knownCallerPreview ? (
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             {introPreview ? (
-              <div>
-                <p className="text-xs font-medium uppercase tracking-[0.12em] text-text-muted">
+              <details>
+                <summary className="cursor-pointer text-xs font-medium uppercase tracking-[0.12em] text-text-muted">
                   Unknown caller
-                </p>
+                </summary>
                 <p className="mt-2 whitespace-pre-wrap text-xs text-text-muted">
                   {introPreview}
                 </p>
-              </div>
+              </details>
             ) : null}
             {knownCallerPreview ? (
-              <div>
-                <p className="text-xs font-medium uppercase tracking-[0.12em] text-text-muted">
+              <details>
+                <summary className="cursor-pointer text-xs font-medium uppercase tracking-[0.12em] text-text-muted">
                   Known guest
-                </p>
+                </summary>
                 <p className="mt-2 whitespace-pre-wrap text-xs text-text-muted">
                   {knownCallerPreview}
                 </p>
-              </div>
+              </details>
             ) : null}
           </div>
         ) : null}
