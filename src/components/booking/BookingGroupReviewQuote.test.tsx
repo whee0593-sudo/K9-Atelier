@@ -55,6 +55,7 @@ it("excludes recorded allergies from the single-dog confirmation", () => {
       onReserved={() => {}}
     />,
   );
+  assert.doesNotMatch(html, /referral[- ]code|referral rewards/i);
   assert.doesNotMatch(html, /Known Allergies|Oat sensitivity|Fragrance sensitivity/);
   assert.match(html, /Estimated Total/);
   assert.match(html, /Payment method on file/);
@@ -104,6 +105,7 @@ describe("shared multi-dog review summary", () => {
       owner={{firstName:"Demo",lastName:"Owner",email:"demo@example.com",phone:"5615550123",smsConsent:false,photoMarketingConsent:false,servicePoliciesConsent:true,householdAllergyStatus:null,householdAllergyDetails:""}}
       paymentMethod={{id:"demo-card",brand:"visa",last4:"4242",expMonth:12,expYear:2030,isDefault:true}}
       idempotencyKey="demo" onBack={()=>{}} onDogsSaved={()=>{}} onReserved={()=>{}} />);
+    assert.doesNotMatch(html, /referral[- ]code|referral rewards/i);
     assert.equal(html.includes("One visit for"), false);
     assert.equal(html.includes("Estimated visit total"), false);
     assert.equal((html.match(/Estimated Total/g) ?? []).length, 1);

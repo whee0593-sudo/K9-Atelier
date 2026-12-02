@@ -1,11 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
 import {
   bookingBackLinkClass,
-  bookingFieldClass,
-  bookingLabelClass,
   bookingNoticeClass,
   bookingPrimaryBtnClass,
 } from "@/components/booking/booking-ui";
@@ -49,7 +46,6 @@ type Props = {
   owner: BookingOwnerDetails;
   paymentMethod: PaymentMethodRecord;
   initialReferralCode?: string;
-  onReferralCodeChange?: (value: string) => void;
   idempotencyKey: string;
   onBack: () => void;
   onReserved: (appointment: AppointmentRecord, pet: PetProfile) => void;
@@ -69,7 +65,6 @@ export function BookingConfirmStep({
   owner,
   paymentMethod,
   initialReferralCode = "",
-  onReferralCodeChange,
   idempotencyKey,
   onBack,
   onReserved,
@@ -78,11 +73,7 @@ export function BookingConfirmStep({
   const [error, setError] = useState<string | null>(null);
   const [serverQuote, setServerQuote] = useState<BookingPriceQuote | null>(null);
   const submitGuard = useRef(createSubmitGuard());
-  const [referralCode, setReferralCode] = useState(initialReferralCode);
   const initialReferralOnMount = useRef(initialReferralCode);
-  const [referralStatus, setReferralStatus] = useState<"idle" | "valid" | "invalid">(
-    "idle",
-  );
 
   const weightLbs = bookingWeightLbs(pet.weightLbs);
   const localQuote =
@@ -124,12 +115,7 @@ export function BookingConfirmStep({
           valid?: boolean;
           message?: string;
         };
-        if (body.valid) {
-          setReferralStatus("valid");
-          return;
-        }
-        setReferralStatus("invalid");
-        if (body.message) setError(body.message);
+        if (!body.valid && body.message) setError(body.message);
       })
       .catch(() => undefined);
   }, []);
@@ -182,7 +168,7 @@ export function BookingConfirmStep({
         photoMarketingConsent: owner.photoMarketingConsent,
         servicePoliciesConsent: owner.servicePoliciesConsent,
         idempotencyKey,
-        referralCode: referralCode.trim() || undefined,
+        referralCode: initialReferralOnMount.current.trim() || undefined,
       });
       onReserved(appointment, bookingPet);
     } catch (submitError) {
@@ -300,37 +286,6 @@ export function BookingConfirmStep({
             Cash or Zelle is preferred. Your saved card is kept as a backup.
           </p>
         </div>
-      </div>
-
-      <div className={`${bookingNoticeClass} mt-6 space-y-4`}>
-        <p className="font-body text-[12px] font-medium uppercase tracking-[0.18em] text-taupe">
-          Referral Code
-        </p>
-        <label className={bookingLabelClass} htmlFor="referral-code">
-          Have a friend’s referral code?
-        </label>
-        <input
-          id="referral-code"
-          type="text"
-          autoComplete="off"
-          value={referralCode}
-          onChange={(event) => {
-            setReferralCode(event.target.value.toUpperCase());
-            onReferralCodeChange?.(event.target.value.toUpperCase());
-            setReferralStatus("idle");
-          }}
-          className={bookingFieldClass}
-          placeholder="PRINCE-PENNY-S"
-        />
-        {referralStatus === "valid" ? (
-          <p className="font-body text-sm text-ink">
-            Referral code applied. The 10% new-client savings is calculated after
-            the first completed visit.
-          </p>
-        ) : null}
-        <Link href="/referrals" className="font-body text-xs text-ink underline">
-          View Referral Rewards rules
-        </Link>
       </div>
 
       {error ? (
