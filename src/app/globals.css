@@ -212,12 +212,15 @@ body {
 }
 
 .pups-counter-case {
-  padding: 0.22em 0.16em;
+  padding: 0.65rem clamp(0.55rem, 2.7cqw, 0.8rem);
   border: 1px solid #141414;
-  border-radius: 0.22em;
+  border-radius: clamp(0.75rem, 3.7cqw, 1.1rem);
   background: linear-gradient(#373737, #252525 18%, #1b1b1b);
   box-shadow: inset 0 1px 1px #ffffff40, 0 4px 0 #101010, 0 8px 14px #1a171738;
   color: #faf4e7;
+}
+
+.pups-counter-readout {
   font-family: Arial, sans-serif;
   font-weight: 700;
 }
