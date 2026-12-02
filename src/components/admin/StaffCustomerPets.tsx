@@ -151,7 +151,7 @@ function StaffPetDetails({
       wide: true,
     },
     {
-      label: "Grooming Preferences",
+      label: "Bath & Grooming Preferences",
       value: pet.groomingSchedule
         ? [
             pet.groomingSchedule.frequency === "other"

@@ -41,9 +41,9 @@ export function GroomingScheduleFields({
 
   return (
     <fieldset className="space-y-4" disabled={disabled}>
-      <legend className={bookingLabelClass}>Grooming Preferences{required ? " *" : ""}</legend>
+      <legend className={bookingLabelClass}>Bath &amp; Grooming Preferences{required ? " *" : ""}</legend>
       <label className="block">
-        <span className={bookingLabelClass}>Frequency</span>
+        <span className={bookingLabelClass}>Preferred Visit Frequency</span>
         <select
           className={bookingFieldClass}
           value={value?.frequency ?? ""}
