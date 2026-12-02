@@ -273,7 +273,7 @@ export function BookingFlow({
       try { signedIn = Boolean((await createClient().auth.getUser()).data.user); } catch { /* Guest drafts are kept until account creation. */ }
       if (signedIn) {
         for (const [index, dog] of dogs.entries()) {
-          const input = mapPetProfileToWriteInput(dog.pet, { includeAllergies: false });
+          const input = mapPetProfileToWriteInput(dog.pet);
           if (isPersistedPetId(dog.pet.id)) delete input.groomingSchedule;
           const pet = isPersistedPetId(dog.pet.id)
             ? await updateCustomerPet(dog.pet.id, input)

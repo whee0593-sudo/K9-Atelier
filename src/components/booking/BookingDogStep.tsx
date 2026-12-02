@@ -68,7 +68,7 @@ export function BookingDogStep({ draftPet, onDraftChange, onContinue, excludedPe
 
   function validateDraft(): string | null {
     try {
-      validateCreatePetInput(mapPetProfileToWriteInput(draftPet, { includeAllergies: false }));
+      validateCreatePetInput(mapPetProfileToWriteInput(draftPet));
     } catch (err) {
       if (err instanceof PetValidationError) return err.message;
       return "Please complete this dog's details.";

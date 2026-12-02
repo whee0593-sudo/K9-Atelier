@@ -24,7 +24,6 @@ describe("rabies profile UI", () => {
     const html = renderToStaticMarkup(
       <PetProfileFieldsForm pet={pet()} onPetChange={() => undefined} />,
     );
-    assert.match(html, /Known Allergies &amp; Sensitivities/);
     assert.match(html, /Rabies Vaccination/);
     assert.equal(html.includes("Rabies Vaccination (optional)"), false);
     assert.equal(
@@ -52,6 +51,20 @@ describe("rabies profile UI", () => {
     assert.match(html, /Keep eyelashes, clean around eyes etc\./);
   });
 
+  it("keeps the pet allergy questionnaire in account and booking forms", () => {
+    for (const variant of ["account", "booking"] as const) {
+      const html = renderToStaticMarkup(
+        <PetProfileFieldsForm
+          pet={pet({ allergyStatus: "yes", allergyDetails: "Oat sensitivity" })}
+          onPetChange={() => undefined}
+          variant={variant}
+        />,
+      );
+      assert.match(html, /Known Allergies &amp; Sensitivities/);
+      assert.match(html, /Oat sensitivity/);
+    }
+  });
+
   it("keeps a saved record expiration date in the pet form", () => {
     const html = renderToStaticMarkup(
       <PetProfileFieldsForm
@@ -76,7 +89,6 @@ describe("rabies profile UI", () => {
       false,
     );
     assert.equal(html.includes("age-appropriate"), false);
-    assert.doesNotMatch(html, /Known Allergies|No known allergies|pet-allergy-/);
     assert.doesNotMatch(html, /Rabies Record|type="file"/);
     assert.equal(html.includes("Helps us prepare for a calm, safe visit"), false);
     assert.match(html, /Nervous with dryers; prefers gentle handling/);

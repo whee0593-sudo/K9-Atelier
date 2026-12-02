@@ -95,20 +95,20 @@ export function PetProfileFieldsForm({
         onSaveCustom={onSaveCustomGroomingFrequency}
         onChange={(groomingSchedule) => onPetChange({ groomingSchedule })}
       />
-      {variant === "account" ? (
-        <AllergyFields
-          name={`pet-allergy-${pet.id}`}
-          status={pet.allergyStatus}
-          details={pet.allergyDetails}
-          onStatusChange={(allergyStatus) =>
-            onPetChange({
-              allergyStatus,
-              allergyDetails: allergyStatus === "yes" ? pet.allergyDetails : "",
-            })
-          }
-          onDetailsChange={(allergyDetails) => onPetChange({ allergyDetails })}
-        />
-      ) : null}
+      <AllergyFields
+        name={`pet-allergy-${pet.id}`}
+        status={pet.allergyStatus}
+        details={pet.allergyDetails}
+        onStatusChange={(allergyStatus) =>
+          onPetChange({
+            allergyStatus,
+            allergyDetails: allergyStatus === "yes" ? pet.allergyDetails : "",
+          })
+        }
+        onDetailsChange={(allergyDetails) => onPetChange({ allergyDetails })}
+        inputClassName={variant === "booking" ? bookingFieldClass : undefined}
+        labelClassName={variant === "booking" ? bookingLabelClass : undefined}
+      />
     </div>
   );
 }
