@@ -399,6 +399,18 @@ export function AdminMessageComposer({
     message.trim().length <= STAFF_SMS_MAX_CHARS &&
     !sending;
 
+  function handleSearch() {
+    const query = search.trim();
+    setSubmittedSearch(query);
+    if (!query) return;
+
+    const firstMatch = recipients.find((item) =>
+      matchesStaffRecipientSearch(item, query),
+    );
+    setCustomerId(firstMatch?.id ?? "");
+    setPhone(firstMatch?.phone ?? "");
+  }
+
   async function handleSend(event: React.FormEvent) {
     event.preventDefault();
     if (!canSend) return;
@@ -760,7 +772,7 @@ export function AdminMessageComposer({
                 onKeyDown={(event) => {
                   if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
                   event.preventDefault();
-                  setSubmittedSearch(search.trim());
+                  handleSearch();
                 }}
                 placeholder="Pet name, first name, last name, or phone"
                 disabled={loading || recipients.length === 0}
@@ -768,18 +780,13 @@ export function AdminMessageComposer({
               />
               <button
                 type="button"
-                onClick={() => setSubmittedSearch(search.trim())}
+                onClick={handleSearch}
                 disabled={loading || recipients.length === 0}
                 className="shrink-0 rounded-xl border border-lavender/40 px-4 py-2.5 text-sm font-medium text-gold-dark hover:bg-lavender/10 disabled:opacity-50"
               >
                 Search
               </button>
             </div>
-            <p role="status" className="mt-2 text-xs text-text-muted empty:mt-0">
-              {submittedSearch && (filteredRecipients.length > 0
-                ? `${filteredRecipients.length} matching ${filteredRecipients.length === 1 ? "customer" : "customers"} for “${submittedSearch}”. Choose from the Customer list below.`
-                : `No customers match “${submittedSearch}”.`)}
-            </p>
           </div>
 
           <div>
@@ -805,16 +812,14 @@ export function AdminMessageComposer({
                   <option value="">Could not load customers</option>
                 ) : recipients.length === 0 ? (
                   <option value="">No customers yet</option>
+                ) : submittedSearch && filteredRecipients.length === 0 ? (
+                  <option value="">No matching customers</option>
                 ) : (
                   <>
                     <option value="">
                       Choose a customer, or type a number below
                     </option>
-                    {(selected &&
-                    !filteredRecipients.some((item) => item.id === selected.id)
-                      ? [selected, ...filteredRecipients]
-                      : filteredRecipients
-                    ).map((item) => (
+                    {filteredRecipients.map((item) => (
                       <option key={item.id} value={item.id}>
                         {formatStaffRecipientLabel(item)}
                       </option>
