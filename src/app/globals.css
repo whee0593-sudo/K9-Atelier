@@ -210,3 +210,65 @@ body {
 .k9-gallery-lightbox-caption p + p {
   margin-top: 0.15rem;
 }
+
+.pups-counter-case {
+  padding: 0.22em 0.16em;
+  border: 1px solid #141414;
+  border-radius: 0.22em;
+  background: linear-gradient(#373737, #252525 18%, #1b1b1b);
+  box-shadow: inset 0 1px 1px #ffffff40, 0 4px 0 #101010, 0 8px 14px #1a171738;
+  color: #faf4e7;
+  font-family: Arial, sans-serif;
+  font-weight: 700;
+}
+
+.pups-counter-separator {
+  padding-bottom: 0.2em;
+  font-size: 0.46em;
+}
+
+.pups-counter-tile {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  height: 1.38em;
+  flex: 1;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #0e0e0e;
+  border-radius: 0.1em;
+  background: linear-gradient(#454545, #2d2d2d 49%, #333 50%, #252525);
+  box-shadow: inset 0 1px 0 #ffffff42, inset 0 -1px 0 #ffffff18, 0 1px 2px #000;
+}
+
+.pups-counter-digit {
+  display: block;
+  transform: scale(0.76, 1.16);
+  text-shadow: 0 2px 2px #000;
+}
+
+.pups-counter-tile::after,
+.pups-counter-tile::before {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  content: "";
+}
+
+.pups-counter-tile::after {
+  z-index: 1;
+  height: 2px;
+  transform: translateY(-50%);
+  background: #121212;
+  box-shadow: 0 1px 0 #ffffff25;
+}
+
+.pups-counter-tile::before {
+  z-index: 2;
+  height: 0.14em;
+  transform: translateY(-50%);
+  background:
+    linear-gradient(#999, #323232 45%, #b2b2b2 58%, #555) left / 0.065em 100% no-repeat,
+    linear-gradient(#999, #323232 45%, #b2b2b2 58%, #555) right / 0.065em 100% no-repeat;
+}
