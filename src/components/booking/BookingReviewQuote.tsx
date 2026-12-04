@@ -40,12 +40,14 @@ export function BookingReviewQuote({ quote }: { quote: BookingPriceQuote }) {
             </p>
           </div>
         ))}
-        <div className="flex items-baseline justify-between gap-4">
-          <span className="font-body text-sm font-semibold text-ink">Travel Fee</span>
-          <span className="font-body text-sm text-ink">
-            {formatReviewMoney(quote.travelFee)}
-          </span>
-        </div>
+        {quote.travelFee > 0 ? (
+          <div className="flex items-baseline justify-between gap-4">
+            <span className="font-body text-sm font-semibold text-ink">Travel Fee</span>
+            <span className="font-body text-sm text-ink">
+              {formatReviewMoney(quote.travelFee)}
+            </span>
+          </div>
+        ) : null}
         <div className="flex items-baseline justify-between gap-4 border-t border-gray-line/70 pt-4">
           <span className="font-body text-sm font-medium text-ink">
             Estimated Total
