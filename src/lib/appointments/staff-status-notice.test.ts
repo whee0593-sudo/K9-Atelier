@@ -66,15 +66,23 @@ describe("staff status notice routing", () => {
 
 describe("staff cancelled customer notices", () => {
   it("builds a cancellation email that is not a decline notice", () => {
-    const email = buildCustomerAppointmentStaffCancelledEmail(appointment, {
+    const email = buildCustomerAppointmentStaffCancelledEmail({
+      ...appointment,
+      petName: "yoyo",
+      appointmentDate: "2026-12-23",
+      appointmentTime: "11:00–11:53 AM",
+    }, {
       email: "client@example.com",
       name: "Jane Client",
     });
 
-    assert.equal(email.subject, "An Update Regarding Your Appointment");
-    assert.match(email.text, /confirmed appointment for Bella/);
-    assert.match(email.text, /has been cancelled/);
-    assert.match(email.text, /book another available date/i);
+    assert.equal(email.subject, "yoyo’s Grooming Appointment on Dec 23 Has Been Canceled");
+    assert.match(email.text, /^Hi Jane,/);
+    assert.match(email.text, /Yoyo’s grooming appointment on Wednesday, December 23, 2026, from 11:00 to 11:53 AM has been canceled\./);
+    assert.match(email.text, /Warmly,\nThe K9 Atelier Team/);
+    assert.match(email.html, /Hi Jane,/);
+    assert.match(email.html, /Warmly,<br>The K9 Atelier Team/);
+    assert.match(email.html, /Book a New Appointment/);
     assert.equal(email.text.includes("unable to confirm"), false);
     assert.equal(email.text.toLowerCase().includes("declined"), false);
     assert.equal(email.text.toLowerCase().includes("vaccination review"), false);

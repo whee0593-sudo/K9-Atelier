@@ -264,7 +264,9 @@ export function buildCustomerLetterEmail(
 export type CustomerSimpleLetterEmailContent = {
   subject: string;
   greetingName: string;
+  salutation?: string;
   bodyParagraphs: string[];
+  signOff?: string[];
   cta: { href: string; label: string };
 };
 
@@ -281,8 +283,9 @@ export function buildCustomerSimpleLetterEmailHtml(
 
   return `${customerLetterHeader(content.subject)}
       <div style="padding:28px 32px; color:${STAFF_EMAIL.ink}; font-size:16px; line-height:1.65; background:#ffffff;font-family:${EMAIL_FONT_FAMILY};">
-        <p style="margin:0 0 14px;font-family:${EMAIL_FONT_FAMILY};font-size:16px;">Dear ${escapeHtml(content.greetingName)},</p>
+        <p style="margin:0 0 14px;font-family:${EMAIL_FONT_FAMILY};font-size:16px;">${escapeHtml(content.salutation ?? "Dear")} ${escapeHtml(content.greetingName)},</p>
         ${bodyParagraphsHtml}
+        ${content.signOff ? `<p style="margin:0 0 22px;">${content.signOff.map(escapeHtml).join("<br>")}</p>` : ""}
         <div style="text-align:center;font-family:${EMAIL_FONT_FAMILY};">
           <a href="${escapeHtml(content.cta.href)}" style="display:inline-block; border:1px solid ${STAFF_EMAIL.gold}; color:${STAFF_EMAIL.gold}; padding:10px 28px; text-decoration:none; font-size:11px; letter-spacing:2px;font-family:${EMAIL_FONT_FAMILY};">${escapeHtml(content.cta.label)}</a>
         </div>

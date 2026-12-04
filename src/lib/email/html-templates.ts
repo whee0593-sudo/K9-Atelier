@@ -11,6 +11,7 @@ import {
   type CancelPaymentFailureKind,
 } from "@/lib/email/cancel-fee-failed";
 import type { AppointmentRecord } from "@/lib/appointments/types";
+import { formatAppointmentTimeRange } from "@/lib/appointments/time-label";
 import {
   buildCustomerConfirmedEmail,
   buildCustomerLetterEmail,
@@ -379,43 +380,47 @@ export function buildCustomerAppointmentStaffCancelledEmail(
   appointment: AppointmentRecord,
   customer: CustomerContact,
 ) {
-  const subject = "An Update Regarding Your Appointment";
-  const greetingName = customer.name ?? "Client";
+  const petName = appointment.petName;
+  const date = new Date(`${appointment.appointmentDate.slice(0, 10)}T12:00:00`);
+  const shortDate = Number.isNaN(date.getTime())
+    ? appointment.appointmentDate
+    : date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const subject = `${petName}’s Grooming Appointment on ${shortDate} Has Been Canceled`;
+  const greetingName = customer.firstName?.trim() || customer.name?.trim().split(/\s+/)[0] || "there";
   const dateLabel = formatAppointmentDateLabel(appointment.appointmentDate);
-  const openingParagraph =
-    "We’re sorry, but we’re unable to accommodate your appointment as scheduled.";
-  const cancelledParagraph = `Your confirmed appointment for ${appointment.petName} on ${dateLabel} at ${appointment.appointmentTime} has been cancelled.`;
+  const time = formatAppointmentTimeRange(appointment.appointmentTime) ?? appointment.appointmentTime;
+  const [start, end] = time.split("–");
+  const timePhrase = end
+    ? `, from ${start.slice(-2) === end.slice(-2) ? start.slice(0, -3) : start} to ${end}`
+    : `, at ${time}`;
+  const sentencePetName = petName.charAt(0).toUpperCase() + petName.slice(1);
+  const cancelledParagraph = `${sentencePetName}’s grooming appointment on ${dateLabel}${timePhrase} has been canceled.`;
   const guidanceParagraph =
-    "You may book another available date at your convenience. If you would prefer assistance, please contact us.";
-  const closingParagraph = "Thank you for your understanding.";
+    `We’d be happy to help you find another time for ${petName}. You can book a new appointment below or contact us for help.`;
 
   const text = [
-    `Dear ${greetingName},`,
-    "",
-    openingParagraph,
+    `Hi ${greetingName},`,
     "",
     cancelledParagraph,
     "",
     guidanceParagraph,
     "",
-    closingParagraph,
+    "Warmly,",
+    "The K9 Atelier Team",
     "",
-    `Book an appointment: ${siteUrl("/book")}`,
+    `Book a New Appointment: ${siteUrl("/book")}`,
   ].join("\n");
 
   return buildCustomerSimpleLetterEmail(
     {
       subject,
       greetingName,
-      bodyParagraphs: [
-        openingParagraph,
-        cancelledParagraph,
-        guidanceParagraph,
-        closingParagraph,
-      ],
+      salutation: "Hi",
+      bodyParagraphs: [cancelledParagraph, guidanceParagraph],
+      signOff: ["Warmly,", "The K9 Atelier Team"],
       cta: {
         href: siteUrl("/book"),
-        label: "BOOK AN APPOINTMENT",
+        label: "Book a New Appointment",
       },
     },
     text,
