@@ -622,8 +622,10 @@ export function BookingFlow({
         />
       )}
 
-      {currentStep === 4 && selectedPet && (
+      {currentStep === 4 && selectedPet && travelQuote && (
         <BookingOwnerStep
+          dogs={currentDogs()}
+          distanceMiles={travelQuote.distanceMiles}
           initial={
             ownerDraft ?? owner ?? {
               firstName: "",

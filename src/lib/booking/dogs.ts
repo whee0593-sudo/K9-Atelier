@@ -7,6 +7,8 @@ import {
 import type { BookableService } from "@/lib/services";
 import type { SpaGoalId } from "@/lib/spa-goals";
 import { bookingDurationMinutes } from "@/lib/booking-flow";
+import { quoteGuestBooking } from "@/lib/booking-price";
+import { bookingWeightLbs } from "@/lib/pets/weight";
 
 export type BookingDogService = {
   /** Keeps one booking intent stable when a draft receives its saved pet ID. */
@@ -17,6 +19,23 @@ export type BookingDogService = {
   addOnOptions: Record<string, string>;
   spaGoals: SpaGoalId[];
 };
+
+export function quoteBookingDogs(dogs: BookingDogService[], distanceMiles: number) {
+  return dogs.map(({ pet, service, addOnIds, addOnOptions }, index) => {
+    const weightLbs = bookingWeightLbs(pet.weightLbs);
+    if (weightLbs == null) return null;
+
+    const result = quoteGuestBooking({
+      serviceId: service.id,
+      fixedServicePrices: pet.fixedServicePrices,
+      weightLbs,
+      addOnIds,
+      addOnOptions,
+      distanceMiles: index === 0 ? distanceMiles : 0,
+    });
+    return result.ok ? result.quote : null;
+  });
+}
 
 export function bookingDogsIntent(dogs: BookingDogService[]) {
   return JSON.stringify(

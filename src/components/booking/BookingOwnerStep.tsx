@@ -10,6 +10,9 @@ import {
   bookingPrimaryBtnClass,
 } from "@/components/booking/booking-ui";
 import type { BookingPolicySectionId } from "@/components/booking/BookingPoliciesModal";
+import { BookingGroupReviewQuote } from "@/components/booking/BookingGroupReviewQuote";
+import { BookingReviewQuote } from "@/components/booking/BookingReviewQuote";
+import { quoteBookingDogs, type BookingDogService } from "@/lib/booking/dogs";
 import { createClient } from "@/lib/supabase/client";
 import { authErrorMessage } from "@/lib/auth/login-errors";
 import { isValidSmsPhone } from "@/lib/sms/phone";
@@ -38,6 +41,8 @@ export type BookingOwnerDetails = {
 };
 
 type Props = {
+  dogs: BookingDogService[];
+  distanceMiles: number;
   initial: BookingOwnerDetails;
   onBack: () => void;
   onOpenPolicy: (section: BookingPolicySectionId) => void;
@@ -68,6 +73,8 @@ function PolicyTermButton({
 }
 
 export function BookingOwnerStep({
+  dogs,
+  distanceMiles,
   initial,
   onBack,
   onOpenPolicy,
@@ -296,11 +303,30 @@ export function BookingOwnerStep({
     );
   }
 
+  const quotes = quoteBookingDogs(dogs, distanceMiles);
+  const [firstQuote] = quotes;
+
   return (
     <section>
       <button type="button" onClick={onBack} className={bookingBackLinkClass}>
         ← Back
       </button>
+      <section className="mt-8" aria-labelledby="booking-estimate-heading">
+        <h2 id="booking-estimate-heading" className="font-display text-3xl text-ink md:text-4xl">
+          Your booking estimate
+        </h2>
+        {dogs.length > 1 ? (
+          <BookingGroupReviewQuote dogs={dogs} quotes={quotes} />
+        ) : firstQuote ? (
+          <div className={`${bookingNoticeClass} mt-6`}>
+            <BookingReviewQuote quote={firstQuote} />
+          </div>
+        ) : (
+          <p role="alert" className="font-body mt-4 text-sm text-ink">
+            Please go back and check your dog&apos;s service and weight to see an estimate.
+          </p>
+        )}
+      </section>
       <p className="font-body mt-8 text-[12px] font-medium uppercase tracking-[0.18em] text-taupe">
         About You
       </p>

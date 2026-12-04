@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import type { BookingDogService } from "@/lib/booking/dogs";
+import { quoteBookingDogs, type BookingDogService } from "@/lib/booking/dogs";
 import type { BookingOwnerDetails } from "@/components/booking/BookingOwnerStep";
 import type { AppointmentRecord } from "@/lib/appointments/types";
 import {
@@ -10,7 +10,6 @@ import {
 } from "@/lib/payments/types";
 import {
   formatBookingDate,
-  quoteGuestBooking,
   type BookingPriceQuote,
 } from "@/lib/booking-price";
 import { isPersistedPetId } from "@/lib/booking-flow";
@@ -57,19 +56,7 @@ export function BookingGroupConfirmStep(props: Props) {
   const pending = useRef(false);
   // Retain saved IDs across failed submissions and lost responses.
   const savedDogs = useRef([...dogs]);
-  const quotes =
-    serverQuotes ??
-    dogs.map((dog, index) => {
-      const result = quoteGuestBooking({
-        serviceId: dog.service.id,
-        fixedServicePrices: dog.pet.fixedServicePrices,
-        weightLbs: dog.pet.weightLbs ?? 0,
-        addOnIds: dog.addOnIds,
-        addOnOptions: dog.addOnOptions,
-        distanceMiles: index === 0 ? travelQuote.distanceMiles : 0,
-      });
-      return result.ok ? result.quote : null;
-    });
+  const quotes = serverQuotes ?? quoteBookingDogs(dogs, travelQuote.distanceMiles);
   const ready = quotes.every((quote) => quote !== null);
 
   async function confirm() {
