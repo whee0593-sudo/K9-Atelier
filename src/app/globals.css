@@ -283,6 +283,7 @@ body {
 .pups-counter-flaps {
   position: absolute;
   inset: 0;
+  --pups-flip-half-duration: 1s;
   perspective: 3.5em;
   pointer-events: none;
 }
@@ -307,7 +308,7 @@ body {
   top: 0;
   background: linear-gradient(#454545, #2d2d2d);
   transform-origin: bottom;
-  animation: pups-fold-top 250ms ease-in forwards;
+  animation: pups-fold-top var(--pups-flip-half-duration) ease-in forwards;
 }
 
 .pups-counter-flap-bottom,
@@ -322,12 +323,12 @@ body {
 }
 
 .pups-counter-flap-bottom {
-  animation: pups-hide-flap 250ms step-end forwards;
+  animation: pups-hide-flap var(--pups-flip-half-duration) step-end forwards;
 }
 
 .pups-counter-flap-reveal {
   transform-origin: top;
-  animation: pups-fold-bottom 250ms 250ms ease-out both;
+  animation: pups-fold-bottom var(--pups-flip-half-duration) var(--pups-flip-half-duration) ease-out both;
 }
 
 @keyframes pups-fold-top {
