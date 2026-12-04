@@ -113,7 +113,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: parsed.error }, { status: 400 });
   }
 
+  const isConcern = parsed.fields.topic === "concern";
   const channels = resolveSupportChannels({
+    requireBoth: !isConcern,
     email: parsed.fields.email,
     phone: parsed.fields.phone,
     contact: parsed.fields.contact,
@@ -129,7 +131,6 @@ export async function POST(request: Request) {
   const guestSubject =
     parsed.fields.subject.trim() ||
     (inquiryType === "grooming-consultation" ? inquiryLabel : "");
-  const isConcern = parsed.fields.topic === "concern";
   const appointmentId = safeRef(parsed.fields.appointmentId);
   const chargeId = safeRef(parsed.fields.chargeId);
 

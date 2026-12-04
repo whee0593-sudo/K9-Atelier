@@ -44,17 +44,20 @@ export function resolveSupportChannels(input: {
   email?: string | null;
   phone?: string | null;
   contact?: string | null;
+  requireBoth?: boolean;
 }): SupportChannelResult {
   const email = (input.email ?? "").trim();
   const phone = (input.phone ?? "").trim();
   const contact = (input.contact ?? "").trim();
 
-  if (!email && !phone) return classifyLegacyContact(contact);
+  if (!input.requireBoth && !email && !phone) {
+    return classifyLegacyContact(contact);
+  }
 
-  if (email && !isValidEmail(email)) {
+  if ((input.requireBoth || email) && !isValidEmail(email)) {
     return { ok: false, error: SUPPORT_EMAIL_INVALID };
   }
-  if (phone && !isValidPhone(phone)) {
+  if ((input.requireBoth || phone) && !isValidPhone(phone)) {
     return { ok: false, error: SUPPORT_PHONE_INVALID };
   }
   return { ok: true, email, phone };

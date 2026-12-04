@@ -116,7 +116,7 @@ export function ContactBoardForm({
     if (sending || success) return;
     setError(null);
 
-    const channels = resolveSupportChannels({ email, phone });
+    const channels = resolveSupportChannels({ email, phone, requireBoth: true });
     if (!channels.ok) {
       setError(channels.error);
       return;
@@ -223,16 +223,14 @@ export function ContactBoardForm({
       <div>
         <label htmlFor="board-email" className={bookingLabelClass}>
           Email Address
-          <span className="font-normal normal-case tracking-normal text-ink">
-            {" "}
-            (Optional)
-          </span>
+          <span className="text-deep-lavender"> *</span>
         </label>
         <input
           id="board-email"
           type="email"
           autoComplete="email"
           inputMode="email"
+          required
           value={email}
           onChange={(event) => {
             setEmail(event.target.value);
@@ -246,16 +244,14 @@ export function ContactBoardForm({
       <div>
         <label htmlFor="board-phone" className={bookingLabelClass}>
           Phone Number
-          <span className="font-normal normal-case tracking-normal text-ink">
-            {" "}
-            (Optional)
-          </span>
+          <span className="text-deep-lavender"> *</span>
         </label>
         <input
           id="board-phone"
           type="tel"
           autoComplete="tel"
           inputMode="tel"
+          required
           value={phone}
           onChange={(event) => {
             setPhone(event.target.value);
@@ -264,9 +260,6 @@ export function ContactBoardForm({
           placeholder="(561) 555-0123"
           className={inputClass()}
         />
-        <p className="font-body mt-2 text-sm leading-relaxed text-ink">
-          Email address, phone number, or both.
-        </p>
       </div>
 
       {isConsultation ? null : (
