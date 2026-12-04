@@ -388,6 +388,23 @@ export function AdminMessageComposer({
   }, [initialCustomerId, initialPhone, recipients]);
 
   const selected = recipients.find((item) => item.id === customerId);
+  const replyRecipient = replyTarget?.customerId
+    ? recipientsById.get(replyTarget.customerId)
+    : recipientsByPhone.get(normalizePhoneToE164(replyTarget?.phone ?? "") ?? "");
+  const savedReplyName = replyTarget?.customerName.trim() ?? "";
+  const hasSavedReplyName =
+    !/^(?:unknown(?: customer)?|[^\s@]+@[^\s@]+)$/i.test(savedReplyName) &&
+    !isValidSmsPhone(savedReplyName);
+  const firstName = replyRecipient?.firstName.trim() ?? "";
+  const lastName = replyRecipient?.lastName.trim() ?? "";
+  const petNames = replyRecipient?.petNames.join(", ") || replyTarget?.petNames.trim();
+  const ownerName = [firstName, lastName].filter(Boolean).join(" ") ||
+    (hasSavedReplyName ? savedReplyName : "");
+  const replyLabel = [
+    petNames,
+    ownerName,
+    petNames && firstName && lastName ? undefined : replyTarget?.phone,
+  ].filter(Boolean).join(" · ");
   const filteredRecipients = recipients.filter((item) =>
     matchesStaffRecipientSearch(item, submittedSearch),
   );
@@ -644,7 +661,7 @@ export function AdminMessageComposer({
       >
         <form onSubmit={sendReply} className="space-y-4">
           <h3 id="sms-reply-title" className="font-medium text-gold-dark">
-            Reply to {replyTarget?.phone}
+            Reply to {replyLabel}
           </h3>
           <textarea
             ref={replyInput}
