@@ -17,6 +17,7 @@ import type { CustomerContact } from "@/lib/email/appointment-context";
 import { resolveStaffStatusNoticeKind, staffConfirmationEventKey } from "@/lib/appointments/staff-status-notice";
 import {
   sendAppointmentConfirmedSms,
+  sendAppointmentCustomerCancelledSms,
   sendAppointmentDeclinedSms,
   sendAppointmentDogRemovedSms,
   sendAppointmentStaffCancelledSms,
@@ -275,6 +276,14 @@ export async function notifyCustomerAppointmentChange(
       event: plan.event,
       send,
     });
+    return;
+  }
+
+  if (action === "cancel") {
+    await Promise.all([
+      send(),
+      sendAppointmentCustomerCancelledSms(appointment, customer, options?.petNames),
+    ]);
     return;
   }
 

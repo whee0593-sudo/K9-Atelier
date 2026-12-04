@@ -3,7 +3,10 @@ import { describe, it } from "node:test";
 import { resolveStaffStatusNoticeKind, staffConfirmationEventKey } from "@/lib/appointments/staff-status-notice";
 import type { AppointmentRecord } from "@/lib/appointments/types";
 import { buildCustomerAppointmentStaffCancelledEmail } from "@/lib/email/html-templates";
-import { buildAppointmentStaffCancelledSms } from "@/lib/notifications";
+import {
+  buildAppointmentCustomerCancelledSms,
+  buildAppointmentStaffCancelledSms,
+} from "@/lib/notifications";
 
 const appointment = {
   id: "11111111-1111-4111-8111-111111111111",
@@ -97,13 +100,23 @@ describe("staff cancelled customer notices", () => {
       timeLabel: "10:00 AM",
     });
 
-    assert.match(body, /^K9 Atelier:/);
-    assert.match(
+    assert.equal(
       body,
-      /unable to accommodate your appointment on Tuesday, August 18, 2026 between 10:00 AM/,
+      "K9 Atelier: Hi Jane, Bella's appointment on Tuesday, August 18, 2026 10:00AM has been canceled. You may book another available date with your account on www.k9atelier.com, or reply for assistance. Reply STOP to opt out.",
     );
-    assert.match(body, /book another available date/);
-    assert.equal(body.toLowerCase().includes("declined"), false);
-    assert.equal(body.toLowerCase().includes("vaccination"), false);
+  });
+
+  it("uses the start of the original appointment in the customer cancellation SMS", () => {
+    const body = buildAppointmentCustomerCancelledSms({
+      petName: "yoyo",
+      serviceName: "Signature Bath & Care",
+      dateLabel: "Wednesday, December 23, 2026",
+      timeLabel: "11:00–11:53 AM",
+    });
+
+    assert.equal(
+      body,
+      "K9 Atelier: This is to confirm that Yoyo’s grooming appointment on Wednesday, December 23, 2026, 11:00AM has been canceled. Hope to see you again soon! Reply STOP to opt out.",
+    );
   });
 });

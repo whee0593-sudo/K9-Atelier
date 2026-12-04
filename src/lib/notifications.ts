@@ -1,5 +1,6 @@
 import { business } from "@/lib/business";
 import { formatMinutesLabel } from "@/lib/appointments/closures";
+import { formatAppointmentTimeRange } from "@/lib/appointments/time-label";
 import { streetNameForSms } from "@/lib/sms/street-name";
 
 /** Disclaimer shown under the estimated total in booking confirmations. */
@@ -97,7 +98,20 @@ export function buildAppointmentDeclinedSms(
 export function buildAppointmentStaffCancelledSms(
   details: BookingConfirmationDetails,
 ): string {
-  return `K9 Atelier: We’re sorry, but we’re unable to accommodate your appointment on ${details.dateLabel} between ${details.timeLabel}. You may book another available date, or contact us for assistance. ${SMS_OPT_OUT}`;
+  const name = smsGreetingName(details);
+  return `K9 Atelier: Hi ${name}, ${details.petName}'s appointment on ${details.dateLabel} ${cancellationSmsStartTime(details)} has been canceled. You may book another available date with your account on www.k9atelier.com, or reply for assistance. ${SMS_OPT_OUT}`;
+}
+
+function cancellationSmsStartTime(details: BookingConfirmationDetails) {
+  const time = formatAppointmentTimeRange(details.timeLabel) ?? details.timeLabel;
+  return time.split("–")[0].replace(/\s+(AM|PM)$/i, "$1");
+}
+
+export function buildAppointmentCustomerCancelledSms(
+  details: BookingConfirmationDetails,
+): string {
+  const petName = details.petName.charAt(0).toUpperCase() + details.petName.slice(1);
+  return `K9 Atelier: This is to confirm that ${petName}’s grooming appointment on ${details.dateLabel}, ${cancellationSmsStartTime(details)} has been canceled. Hope to see you again soon! ${SMS_OPT_OUT}`;
 }
 
 export function buildAppointmentDogRemovedSms(input: {

@@ -5,6 +5,7 @@ import type { CustomerContact } from "@/lib/email/appointment-context";
 import { bookingDetailsFromAppointment } from "@/lib/email/html-templates";
 import {
   buildAppointmentConfirmRequestSms,
+  buildAppointmentCustomerCancelledSms,
   buildAppointmentDeclinedSms,
   buildAppointmentDogRemovedSms,
   buildAppointmentEnRouteSms,
@@ -163,6 +164,19 @@ export async function sendAppointmentStaffCancelledSms(
     appointment,
     customer.phone,
     buildAppointmentStaffCancelledSms(details),
+  );
+}
+
+export async function sendAppointmentCustomerCancelledSms(
+  appointment: AppointmentRecord,
+  customer: CustomerContact,
+  petNames?: string[],
+) {
+  return sendCustomerSms(
+    "customer_cancel",
+    appointment,
+    customer.phone,
+    buildAppointmentCustomerCancelledSms(namedDetails(appointment, customer, petNames)),
   );
 }
 
