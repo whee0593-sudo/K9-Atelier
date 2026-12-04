@@ -319,7 +319,7 @@ export function BookingOwnerStep({
           <BookingGroupReviewQuote dogs={dogs} quotes={quotes} />
         ) : firstQuote ? (
           <div className={`${bookingNoticeClass} mt-6`}>
-            <BookingReviewQuote quote={firstQuote} />
+            <BookingReviewQuote quote={firstQuote} showServiceEstimateNote={false} />
           </div>
         ) : (
           <p role="alert" className="font-body mt-4 text-sm text-ink">

@@ -11,7 +11,13 @@ function serviceAmount(quote: BookingPriceQuote) {
   return quote.pricingBasis === "hourly" ? `${money}/hour` : money;
 }
 
-export function BookingReviewQuote({ quote }: { quote: BookingPriceQuote }) {
+export function BookingReviewQuote({
+  quote,
+  showServiceEstimateNote = true,
+}: {
+  quote: BookingPriceQuote;
+  showServiceEstimateNote?: boolean;
+}) {
   return (
     <div className="space-y-6">
       <div className="space-y-4">
@@ -19,7 +25,7 @@ export function BookingReviewQuote({ quote }: { quote: BookingPriceQuote }) {
           <span className="font-body text-sm font-semibold text-ink">{quote.serviceName}</span>
           <span className="font-body text-sm text-ink">{serviceAmount(quote)}</span>
         </div>
-        {quote.estimateNote ? (
+        {showServiceEstimateNote && quote.estimateNote ? (
           <p className="font-body text-sm leading-relaxed text-taupe">
             {quote.estimateNote}
           </p>

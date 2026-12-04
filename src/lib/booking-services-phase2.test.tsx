@@ -577,5 +577,13 @@ describe("Full Groom estimate copy", () => {
     assert.match(html, new RegExp(quoted.quote.estimateNote));
     assert.match(html, new RegExp(BOOKING_PRICE_DISCLAIMER));
     assert.equal(/coat type/i.test(html), false);
+
+    const estimateHtml = renderToStaticMarkup(
+      <BookingReviewQuote quote={quoted.quote} showServiceEstimateNote={false} />,
+    ).replaceAll("&#x27;", "'");
+    assert.doesNotMatch(estimateHtml, /This estimate reflects/);
+    assert.match(estimateHtml, /Estimated Total/);
+    assert.match(estimateHtml, /Pricing Notice/);
+    assert.ok(estimateHtml.includes(BOOKING_PRICE_DISCLAIMER));
   });
 });
