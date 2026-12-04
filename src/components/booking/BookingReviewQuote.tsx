@@ -16,7 +16,7 @@ export function BookingReviewQuote({ quote }: { quote: BookingPriceQuote }) {
     <div className="space-y-6">
       <div className="space-y-4">
         <div className="flex items-baseline justify-between gap-4">
-          <span className="font-body text-sm text-ink">{quote.serviceName}</span>
+          <span className="font-body text-sm font-semibold text-ink">{quote.serviceName}</span>
           <span className="font-body text-sm text-ink">{serviceAmount(quote)}</span>
         </div>
         {quote.estimateNote ? (
@@ -41,7 +41,7 @@ export function BookingReviewQuote({ quote }: { quote: BookingPriceQuote }) {
           </div>
         ))}
         <div className="flex items-baseline justify-between gap-4">
-          <span className="font-body text-sm text-ink">Travel Fee</span>
+          <span className="font-body text-sm font-semibold text-ink">Travel Fee</span>
           <span className="font-body text-sm text-ink">
             {formatReviewMoney(quote.travelFee)}
           </span>
@@ -62,7 +62,7 @@ export function BookingReviewQuote({ quote }: { quote: BookingPriceQuote }) {
       </div>
 
       <div>
-        <p className="font-body text-[12px] font-medium uppercase tracking-[0.18em] text-taupe">
+        <p className="font-body text-[12px] font-semibold uppercase tracking-[0.18em] text-taupe">
           Pricing Notice
         </p>
         <p className="font-body mt-3 text-sm leading-relaxed text-taupe">
