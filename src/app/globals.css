@@ -279,3 +279,71 @@ body {
     linear-gradient(#999, #323232 45%, #b2b2b2 58%, #555) left / 0.065em 100% no-repeat,
     linear-gradient(#999, #323232 45%, #b2b2b2 58%, #555) right / 0.065em 100% no-repeat;
 }
+
+.pups-counter-flaps {
+  position: absolute;
+  inset: 0;
+  perspective: 3.5em;
+  pointer-events: none;
+}
+
+.pups-counter-flap {
+  position: absolute;
+  inset-inline: 0;
+  height: 50%;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+
+.pups-counter-flap .pups-counter-digit {
+  position: absolute;
+  inset-inline: 0;
+  height: 200%;
+  display: grid;
+  place-items: center;
+}
+
+.pups-counter-flap-top {
+  top: 0;
+  background: linear-gradient(#454545, #2d2d2d);
+  transform-origin: bottom;
+  animation: pups-fold-top 250ms ease-in forwards;
+}
+
+.pups-counter-flap-bottom,
+.pups-counter-flap-reveal {
+  bottom: 0;
+  background: linear-gradient(#333, #252525);
+}
+
+.pups-counter-flap-bottom .pups-counter-digit,
+.pups-counter-flap-reveal .pups-counter-digit {
+  bottom: 0;
+}
+
+.pups-counter-flap-bottom {
+  animation: pups-hide-flap 250ms step-end forwards;
+}
+
+.pups-counter-flap-reveal {
+  transform-origin: top;
+  animation: pups-fold-bottom 250ms 250ms ease-out both;
+}
+
+@keyframes pups-fold-top {
+  to { transform: rotateX(-90deg); visibility: hidden; }
+}
+
+@keyframes pups-fold-bottom {
+  from { transform: rotateX(90deg); }
+  99% { visibility: visible; }
+  to { transform: rotateX(0); visibility: hidden; }
+}
+
+@keyframes pups-hide-flap {
+  to { visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pups-counter-flaps { display: none; }
+}

@@ -1,3 +1,4 @@
+import type { GroomedDogCount } from "@/lib/server/groomed-dog-count";
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -31,7 +32,7 @@ function HeroServiceMeta({ className = "" }: { className?: string }) {
   );
 }
 
-export function HomeHero({ groomedDogCount }: { groomedDogCount: number | null }) {
+export function HomeHero({ groomedDogCount }: { groomedDogCount: GroomedDogCount | number | null }) {
   return (
     <section className="relative overflow-hidden border-b border-gray-line/60">
       <Container className="grid items-center gap-8 py-9 md:grid-cols-2 md:gap-12 md:py-16 lg:items-start lg:py-20">
