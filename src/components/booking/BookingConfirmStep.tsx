@@ -195,15 +195,9 @@ export function BookingConfirmStep({
       <button type="button" onClick={onBack} className={bookingBackLinkClass}>
         ← Back
       </button>
-      <p className="font-body mt-8 text-[12px] font-medium uppercase tracking-[0.18em] text-taupe">
-        Review & Confirm
-      </p>
-      <h2 className="font-display mt-4 text-3xl text-ink md:text-4xl">
+      <h2 className="font-display mt-8 text-3xl text-ink md:text-4xl">
         Review & Confirm
       </h2>
-      <p className="font-body mt-4 text-sm text-taupe">
-        Please review your appointment details before submitting your request.
-      </p>
 
       <div className={`${bookingNoticeClass} mt-8 space-y-6`}>
         <div>
