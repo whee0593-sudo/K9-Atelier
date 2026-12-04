@@ -61,21 +61,38 @@ describe("BookingPaymentStep copy", () => {
     const html = renderToStaticMarkup(
       <BookingPaymentStep onBack={() => {}} onComplete={() => {}} />,
     );
-    const title = html.indexOf("Secure Your Appointment");
+    const title = html.indexOf(">Payment Method</h2>");
     const notice = html.match(
-      /<p class="[^"]*font-bold[^"]*text-red-700[^"]*">A card on file is required to reserve your appointment\.<br\/>You&#x27;ll NOT be charged today\.<br\/>We take cash or Zelle payment AFTER the service is completed\.<br\/>Thank you!<\/p>/,
+      /<div class="font-display mt-3 max-w-xl space-y-2 text-base font-normal leading-relaxed text-black">((?:<p>.*?<\/p>){3})<\/div>/,
     );
     const agreement = html.indexOf("I have read and agreed to");
-    const continueButton = html.indexOf("Continue");
+    const reviewButton = html.indexOf(">Review &amp; Submit Booking</button>");
 
     assert.ok(title >= 0);
     assert.equal(html.includes(">Payment</p>"), false);
     assert.ok(notice?.index !== undefined && notice.index > title);
+    assert.deepEqual(
+      [...notice[1].matchAll(/<p>(.*?)<\/p>/g)].map(([, copy]) =>
+        copy.replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'"),
+      ),
+      [
+        "A card on file is required to secure your appointment.",
+        "You'll not be charged today.",
+        "We take cash or Zelle payment after the service is completed.",
+      ],
+    );
+    assert.deepEqual(
+      [...notice[1].matchAll(/<strong class="font-bold underline decoration-deep-lavender underline-offset-4">(.*?)<\/strong>/g)]
+        .map(([, word]) => word),
+      ["secure", "not", "cash", "Zelle"],
+    );
+    assert.equal((notice[1].match(/<strong\b/g) ?? []).length, 4);
+    assert.equal(html.includes("Thank you!"), false);
     assert.ok(agreement > notice.index);
-    assert.ok(continueButton > agreement);
+    assert.ok(reviewButton > agreement);
     assert.match(html, /href="\/faq#fees-policies"/);
     assert.match(html, /type="checkbox" required=""/);
-    assert.match(html, /<button[^>]*disabled=""[^>]*>Continue<\/button>/);
+    assert.match(html, /<button[^>]*disabled=""[^>]*>Review &amp; Submit Booking<\/button>/);
     assert.equal(html.includes("Two or more calendar days before"), false);
     assert.equal(html.includes("Leave a card on file"), false);
     assert.equal(html.includes("No charge at booking"), false);

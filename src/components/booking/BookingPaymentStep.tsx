@@ -147,15 +147,20 @@ export function BookingPaymentStep({
       <button type="button" onClick={onBack} className={bookingBackLinkClass}>
         ← Back
       </button>
-      <h2 className="font-display mt-8 text-3xl text-ink md:text-4xl">
+      <h2 className="font-display mt-8 text-3xl text-black md:text-4xl">
         Payment Method
       </h2>
-      <p className="font-body mt-3 max-w-xl text-sm font-bold leading-relaxed text-red-700">
-        A card on file is required before you can submit your booking.<br />
-        You&apos;ll NOT be charged today.<br />
-        We take cash or Zelle payment AFTER the service is completed.<br />
-        Thank you!
-      </p>
+      <div className="font-display mt-3 max-w-xl space-y-2 text-base font-normal leading-relaxed text-black">
+        <p>
+          A card on file is required to <strong className="font-bold underline decoration-deep-lavender underline-offset-4">secure</strong> your appointment.
+        </p>
+        <p>
+          You&apos;ll <strong className="font-bold underline decoration-deep-lavender underline-offset-4">not</strong> be charged today.
+        </p>
+        <p>
+          We take <strong className="font-bold underline decoration-deep-lavender underline-offset-4">cash</strong> or <strong className="font-bold underline decoration-deep-lavender underline-offset-4">Zelle</strong> payment after the service is completed.
+        </p>
+      </div>
 
       {loading ? (
         <p className="font-body mt-8 text-sm text-taupe">Preparing card setup…</p>
