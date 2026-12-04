@@ -3,11 +3,11 @@ import { BookingFlow } from "@/components/booking/BookingFlow";
 import { viewerCanViewServicePrices } from "@/lib/pricing-access";
 
 type Props = {
-  searchParams: Promise<{ ref?: string }>;
+  searchParams: Promise<{ ref?: string; new?: string }>;
 };
 
 export default async function BookPage({ searchParams }: Props) {
-  const { ref } = await searchParams;
+  const { ref, new: newBooking } = await searchParams;
   const initialReferralCode = (ref ?? "").trim();
   const showPrices = await viewerCanViewServicePrices();
 
@@ -23,6 +23,7 @@ export default async function BookPage({ searchParams }: Props) {
         <BookingFlow
           initialReferralCode={initialReferralCode}
           showPrices={showPrices}
+          startAnother={newBooking === "1"}
         />
       </div>
     </Container>

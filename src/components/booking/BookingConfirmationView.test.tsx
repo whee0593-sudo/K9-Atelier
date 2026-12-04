@@ -31,9 +31,10 @@ describe("booking success presentation", () => {
     assert.equal((html.match(/text-base font-bold text-ink/g) ?? []).length, 3);
   });
   it("keeps the service attached to the single pet", () => {
-    const html = renderToStaticMarkup(<BookingConfirmationView {...props} />);
+    const html = renderToStaticMarkup(<BookingConfirmationView {...props} bookAnotherHref="/book?new=1" />);
     assert.match(html, /LYCHEE/);
     assert.match(html, /Custom Full Haircut &amp; Styling/);
+    assert.match(html, /href="\/book\?new=1"[^>]*>Book for Another Pup/);
   });
   it("continues to distinguish a pending appointment from a confirmed one", () => {
     const html = renderToStaticMarkup(<BookingConfirmationView {...props} appointmentStatus="pending_confirmation" />);

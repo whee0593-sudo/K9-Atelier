@@ -18,13 +18,11 @@ export function useBookingDraft<T extends object>(
   restore: (fields: Partial<T>) => void,
   completed: boolean,
   bindAccount: boolean,
-  isConfirmationReload: () => boolean,
 ) {
   const [status, setStatus] = useState<"loading" | "saved" | "saving" | "error">("loading");
   const initialized = useRef(false);
   const opening = useRef<ReturnType<typeof writeBookingDraft> | null>(null);
   const restoreRef = useRef(restore);
-  const isConfirmationReloadRef = useRef(isConfirmationReload);
   const revision = useRef(0);
   const lastSaved = useRef("");
   const writes = useRef(Promise.resolve());
@@ -32,7 +30,6 @@ export function useBookingDraft<T extends object>(
   const loading = status === "loading";
 
   useEffect(() => {
-    if (isConfirmationReloadRef.current()) return;
     let active = true;
     opening.current ??= writeBookingDraft({}, true);
     opening.current.then((draft) => {

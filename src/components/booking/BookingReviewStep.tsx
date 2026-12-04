@@ -733,6 +733,7 @@ export function BookingConfirmationView({
   appointmentStatus,
   appointmentId,
   celebrate = false,
+  bookAnotherHref,
 }: {
   pet: PetProfile;
   additionalPetNames?: string[];
@@ -744,6 +745,7 @@ export function BookingConfirmationView({
   appointmentStatus?: AppointmentRecord["status"];
   appointmentId?: string;
   celebrate?: boolean;
+  bookAnotherHref?: string;
 }) {
   const pendingReview = appointmentStatus === "pending_confirmation";
 
@@ -810,6 +812,11 @@ export function BookingConfirmationView({
           Contact Us
         </Link>
       </div>
+      {bookAnotherHref && (
+        <a href={bookAnotherHref} className={bookingPrimaryBtnClass + " mt-4"}>
+          Book for Another Pup
+        </a>
+      )}
     </section>
   );
 }

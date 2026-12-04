@@ -70,7 +70,7 @@ export async function createCustomerAppointment(
 }
 
 export async function fetchCustomerAppointments(): Promise<AppointmentRecord[]> {
-  const response = await fetch("/api/appointments", { credentials: "include" });
+  const response = await fetch("/api/appointments", { credentials: "include", cache: "no-store" });
   const body = await readAppointmentResponse<{ appointments: AppointmentRecord[] }>(
     response,
   );

@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { PetProfile } from "@/lib/pets";
+import { fetchCustomerAppointments } from "@/lib/appointments/client";
+import { appointmentIsUpcoming, appointmentStatusLabel } from "@/lib/appointments/map";
 import type { AppointmentRecord } from "@/lib/appointments/types";
 import {
   getAddOnService,
@@ -37,6 +39,7 @@ import { bookingDogsIntent, validateBookingDogs, type BookingDogService } from "
 import { BookingConfirmationView } from "@/components/booking/BookingReviewStep";
 import {
   bookingBackLinkClass,
+  bookingNoticeClass,
   bookingPrimaryBtnClass,
   bookingSecondaryBtnClass,
 } from "@/components/booking/booking-ui";
@@ -51,66 +54,17 @@ import type { PaymentMethodRecord } from "@/lib/payments/types";
 import { toggleBookingServiceSelection } from "@/lib/booking/service-selection";
 import { useBookingDraft } from "@/lib/booking/use-booking-draft";
 
-const BOOKING_SUCCESS_SESSION_KEY = "k9-booking-success";
 const bathDialogClass =
   "fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md border border-gray-line bg-ivory p-6 text-ink backdrop:bg-ink/50 sm:p-8";
-
-type BookingSuccessSnapshot = {
-  appointment: AppointmentRecord;
-  pet: PetProfile;
-  service: BookableService;
-  appointmentDate: string;
-  appointmentTime: string;
-  address: ServiceAddress;
-  dogs?: BookingDogService[];
-};
-
-function readBookingSuccessSnapshot(): BookingSuccessSnapshot | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = window.sessionStorage.getItem(BOOKING_SUCCESS_SESSION_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as BookingSuccessSnapshot;
-    if (
-      !parsed?.appointment?.id ||
-      !parsed.pet ||
-      !parsed.service ||
-      !parsed.appointmentDate ||
-      !parsed.appointmentTime ||
-      !parsed.address
-    ) {
-      return null;
-    }
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
-function writeBookingSuccessSnapshot(snapshot: BookingSuccessSnapshot) {
-  window.sessionStorage.setItem(
-    BOOKING_SUCCESS_SESSION_KEY,
-    JSON.stringify(snapshot),
-  );
-}
-
-function clearBookingSuccessSnapshot() {
-  window.sessionStorage.removeItem(BOOKING_SUCCESS_SESSION_KEY);
-}
-
-function isReloadNavigation() {
-  const nav = performance.getEntriesByType("navigation")[0] as
-    | PerformanceNavigationTiming
-    | undefined;
-  return nav?.type === "reload";
-}
 
 export function BookingFlow({
   initialReferralCode = "",
   showPrices = false,
+  startAnother = false,
 }: {
   initialReferralCode?: string;
   showPrices?: boolean;
+  startAnother?: boolean;
 }) {
   const [draftPet, setDraftPet] = useState<PetProfile>(() => createDraftBookingPet());
   const [selectedPet, setSelectedPet] = useState<PetProfile | null>(null);
@@ -147,6 +101,9 @@ export function BookingFlow({
     intent: string;
     key: string;
   } | null>(null);
+  const [upcoming, setUpcoming] = useState<AppointmentRecord[]>([]);
+  const [checkingAppointments, setCheckingAppointments] = useState(!startAnother);
+  const [dismissedUpcoming, setDismissedUpcoming] = useState(startAnother);
   const [reserved, setReserved] = useState(false);
   const [createdAppointment, setCreatedAppointment] =
     useState<AppointmentRecord | null>(null);
@@ -196,31 +153,37 @@ export function BookingFlow({
     if (saved.schedule) setScheduleDraft(saved.schedule);
     if (saved.owner) setOwnerDraft(saved.owner);
     if (!initialReferralCode && saved.referralCode) setReferralCode(saved.referralCode);
-  }, reserved, Boolean(owner), () => Boolean(readBookingSuccessSnapshot() && isReloadNavigation()));
+  }, reserved, Boolean(owner));
+
+  useEffect(() => {
+    if (dismissedUpcoming || reserved) return;
+    let active = true;
+    fetchCustomerAppointments()
+      .then((records) => {
+        if (active) setUpcoming(records.filter(appointmentIsUpcoming));
+      })
+      .catch(() => {
+        if (active) setUpcoming([]);
+      })
+      .finally(() => {
+        if (active) setCheckingAppointments(false);
+      });
+    return () => { active = false; };
+  }, [dismissedUpcoming, reserved]);
+
+  useEffect(() => {
+    if (!reserved && (dismissedUpcoming || upcoming.length === 0)) return;
+    function refreshRestoredPage(event: PageTransitionEvent) {
+      if (event.persisted) window.location.reload();
+    }
+    window.addEventListener("pageshow", refreshRestoredPage);
+    return () => window.removeEventListener("pageshow", refreshRestoredPage);
+  }, [reserved, dismissedUpcoming, upcoming.length]);
 
   function openPolicies(section?: BookingPolicySectionId) {
     setPoliciesSection(section);
     setPoliciesOpen(true);
   }
-
-  useEffect(() => {
-    const snapshot = readBookingSuccessSnapshot();
-    if (snapshot && isReloadNavigation()) {
-      setSelectedPet(snapshot.pet);
-      setSelectedService(snapshot.service);
-      setAppointmentDate(snapshot.appointmentDate);
-      setAppointmentTime(snapshot.appointmentTime);
-      setAddress(snapshot.address);
-      setSlotStartMinutes(snapshot.appointment.scheduledStart);
-      if (snapshot.dogs) {
-        setBookedDogs(snapshot.dogs);
-      }
-      setCreatedAppointment(snapshot.appointment);
-      setReserved(true);
-      return;
-    }
-    clearBookingSuccessSnapshot();
-  }, []);
 
   function resetFromDog() {
     setSelectedService(null);
@@ -464,8 +427,39 @@ export function BookingFlow({
         address={address}
         appointmentStatus={createdAppointment?.status}
         appointmentId={createdAppointment?.id}
+        bookAnotherHref={initialReferralCode ? "/book?new=1&ref=" + encodeURIComponent(initialReferralCode) : "/book?new=1"}
         celebrate
       />
+    );
+  }
+
+  if (!dismissedUpcoming && checkingAppointments) {
+    return <p role="status" className="text-center text-sm text-taupe">Checking upcoming appointments…</p>;
+  }
+
+  if (!dismissedUpcoming && upcoming.length > 0) {
+    return (
+      <section className="text-center" aria-labelledby="upcoming-bookings-heading">
+        <h2 id="upcoming-bookings-heading" className="font-display text-3xl text-ink">
+          Your Upcoming Appointments
+        </h2>
+        <ul className="mx-auto mt-6 max-w-lg space-y-3 text-left">
+          {upcoming.map((appointment) => (
+            <li key={appointment.id} className={bookingNoticeClass}>
+              <p className="font-medium">{appointment.petName} · {appointment.serviceName}</p>
+              <p className="mt-1">{appointment.appointmentDate} · {appointment.appointmentTime}</p>
+              <p className="mt-1 text-taupe">{appointmentStatusLabel(appointment.status)}</p>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <Link href="/account/bookings" className={bookingSecondaryBtnClass}>View Appointments</Link>
+          <Link href="/contact" className={bookingSecondaryBtnClass}>Contact Us</Link>
+        </div>
+        <button type="button" className={bookingPrimaryBtnClass + " mt-4"} onClick={() => setDismissedUpcoming(true)}>
+          Book for Another Pup
+        </button>
+      </section>
     );
   }
 
@@ -691,8 +685,6 @@ export function BookingFlow({
             onReserved={(appointment, dogs) => {
               const first = dogs[0];
               trackGoogleAdsBookingConversion(appointment.id);
-              writeBookingSuccessSnapshot({ appointment, pet: first.pet, service: first.service,
-                appointmentDate, appointmentTime: appointment.appointmentTime, address, dogs });
               setSelectedPet(first.pet);
               setSelectedService(first.service);
               setCreatedAppointment(appointment);
@@ -719,17 +711,6 @@ export function BookingFlow({
             onBack={() => setPaymentMethod(null)}
             onReserved={(appointment, pet) => {
               trackGoogleAdsBookingConversion(appointment.id);
-              writeBookingSuccessSnapshot({
-                appointment,
-                pet,
-                service: selectedService,
-                appointmentDate,
-                appointmentTime:
-                  appointment.appointmentTime ||
-                  appointmentTime ||
-                  ARRIVAL_WINDOW_PENDING_LABEL,
-                address,
-              });
               setSelectedPet(pet);
               setCreatedAppointment(appointment);
               setReserved(true);

@@ -15,11 +15,11 @@ import {
 export async function GET() {
   const result = await listCustomerAppointments();
 
-  if ("error" in result) {
-    return mapAppointmentServiceError(result.error);
-  }
-
-  return NextResponse.json({ appointments: result.appointments });
+  const response = "error" in result
+    ? mapAppointmentServiceError(result.error)
+    : NextResponse.json({ appointments: result.appointments });
+  response.headers.set("Cache-Control", "private, no-store");
+  return response;
 }
 
 export async function POST(request: Request) {
