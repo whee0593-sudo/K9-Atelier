@@ -972,7 +972,7 @@ export function AdminMessageComposer({
             type="search"
             value={inboxSearch}
             onChange={(event) => setInboxSearch(event.target.value)}
-            placeholder="Customer name, pet name, phone, or email"
+            placeholder="Message text, customer, pet, phone, or email"
             className="mt-1 block w-full max-w-md rounded-xl border border-lavender/40 bg-white px-3 py-2"
           />
         </label>

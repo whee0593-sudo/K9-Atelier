@@ -30,6 +30,12 @@ export function matchesInboxSearch(
   query: string,
 ) {
   const needle = normalize(query);
+  if (!needle) return true;
+
+  const words = needle.split(/\s+/);
+  const body = normalize(message.body);
+  if (words.some((word) => body.includes(word))) return true;
+
   const digits = needle.replace(/\D/g, "");
   if (digits && /^[+\d().\s-]+$/.test(needle)) {
     return [message.phone, recipient?.phone ?? ""].some((phone) =>
@@ -44,5 +50,5 @@ export function matchesInboxSearch(
     ...(recipient?.petNames ?? []),
   ].filter(Boolean).join(" ");
   const searchable = normalize(fields);
-  return needle.split(/\s+/).every((word) => searchable.includes(word));
+  return words.every((word) => searchable.includes(word));
 }

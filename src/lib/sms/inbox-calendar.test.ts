@@ -26,3 +26,13 @@ test("matches partial historical names, dogs, formatted phone numbers and linked
   }
   assert.equal(matchesInboxSearch(historicalText, recipient, "unrelated"), false);
 });
+
+test("matches any partial keyword in incoming and outgoing message bodies", () => {
+  const incoming = { ...historicalText, body: "Can we reschedule? 周五下午可以。" };
+  const outgoing = { ...historicalText, direction: "outbound" as const, body: "We can arrive at 3:45." };
+
+  assert.equal(matchesInboxSearch(incoming, undefined, "unrelated SCHED"), true);
+  assert.equal(matchesInboxSearch(incoming, undefined, "周五"), true);
+  assert.equal(matchesInboxSearch(outgoing, undefined, "45"), true);
+  assert.equal(matchesInboxSearch(outgoing, undefined, "unrelated missing"), false);
+});
