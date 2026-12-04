@@ -767,7 +767,7 @@ export function BookingConfirmationView({
       </h2>
 
       <div className={`${bookingNoticeClass} mx-auto mt-10 max-w-lg text-left`}>
-        <div className="space-y-3 text-sm text-ink">
+        <div className="space-y-3 text-base font-bold text-ink">
           {(dogServices ?? [{ petName: pet.name, serviceName }]).map((dog, index) => (
             <div key={`${index}-${dog.petName}`} className="flex items-baseline justify-between gap-4">
               <span className="min-w-0 break-words">{dog.petName}</span>
@@ -775,7 +775,7 @@ export function BookingConfirmationView({
             </div>
           ))}
         </div>
-        <div className="mt-4 flex items-baseline justify-between gap-4 text-sm text-taupe">
+        <div className="mt-4 flex items-baseline justify-between gap-4 text-base font-bold text-ink">
           <span className="shrink-0">
             {appointmentDate.replace(/^(\d{4})-(\d{2})-(\d{2})$/, "$2/$3/$1")}
           </span>
@@ -784,7 +784,7 @@ export function BookingConfirmationView({
             <span className="inline-block whitespace-nowrap">{appointmentTime}</span>
           </span>
         </div>
-        <p className="mt-2 text-sm text-taupe">
+        <p className="mt-2 text-base font-bold text-ink">
           {formatServiceAddress(address)}
         </p>
         <p className="mt-6 text-sm leading-relaxed text-taupe">
@@ -794,14 +794,16 @@ export function BookingConfirmationView({
         </p>
       </div>
 
-      <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-        <Link href="/account/bookings" className={bookingPrimaryBtnClass}>
-          View Appointment
-        </Link>
-        <Link href="/" className={bookingSecondaryBtnClass}>
-          Return Home
-        </Link>
-      </div>
+      {pendingReview ? (
+        <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
+          <Link href="/account/bookings" className={bookingPrimaryBtnClass}>
+            View Appointment
+          </Link>
+          <Link href="/" className={bookingSecondaryBtnClass}>
+            Return Home
+          </Link>
+        </div>
+      ) : null}
       <div className="font-body mt-6 flex flex-wrap items-center justify-center gap-3 text-sm text-ink">
         <span>Have a special note?</span>
         <Link href="/contact" className={bookingSecondaryBtnClass}>

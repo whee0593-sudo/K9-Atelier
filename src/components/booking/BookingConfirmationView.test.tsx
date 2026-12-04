@@ -27,8 +27,8 @@ describe("booking success presentation", () => {
     assert.match(html, /text-right">Hand Stripping/);
     assert.match(html, /Have a special note\?/);
     assert.match(html, /href="\/contact"[^>]*>Contact Us/);
-    assert.match(html, /href="\/account\/bookings"/);
-    assert.match(html, /Return Home/);
+    assert.doesNotMatch(html, /View Appointment|Return Home/);
+    assert.equal((html.match(/text-base font-bold text-ink/g) ?? []).length, 3);
   });
   it("keeps the service attached to the single pet", () => {
     const html = renderToStaticMarkup(<BookingConfirmationView {...props} />);
@@ -39,6 +39,8 @@ describe("booking success presentation", () => {
     const html = renderToStaticMarkup(<BookingConfirmationView {...props} appointmentStatus="pending_confirmation" />);
     assert.match(html, /Appointment Received/);
     assert.match(html, /pending confirmation/);
+    assert.match(html, /View Appointment/);
+    assert.match(html, /Return Home/);
     assert.equal(html.includes("Your appointment is reserved"), false);
   });
 });
