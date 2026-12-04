@@ -78,7 +78,7 @@ export function buildBookingConfirmationSms(
     ?.replace(/,\s*[A-Z]{2}(?:\s+\d{5}(?:-\d{4})?)?\s*$/i, "")
     .trim();
   const when = `${details.dateLabel}, ${formatSmsTimeWindow(details.timeLabel)}`;
-  return `K9 Atelier: You have an appointment for ${details.petName} on ${when}${address ? `, at ${address}` : ""}. See you then!💜 Reply to talk to Penny about anything. ${SMS_OPT_OUT}`;
+  return `K9 Atelier: You have an appointment for ${details.petName} on ${when}${address ? `, at ${address}` : ""}. See you then!💜 Reply to talk to your groomer. ${SMS_OPT_OUT}`;
 }
 
 export function buildAppointmentSubmittedSms(

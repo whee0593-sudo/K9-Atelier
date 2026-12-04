@@ -50,7 +50,7 @@ describe("appointment SMS copy", () => {
     });
     assert.equal(
       body,
-      "K9 Atelier: You have an appointment for Bella on Tuesday, August 18, 2026, 10–11 AM, at 123 Palm Avenue, West Palm Beach. See you then!💜 Reply to talk to Penny about anything. Reply STOP to opt out.",
+      "K9 Atelier: You have an appointment for Bella on Tuesday, August 18, 2026, 10–11 AM, at 123 Palm Avenue, West Palm Beach. See you then!💜 Reply to talk to your groomer. Reply STOP to opt out.",
     );
     assert.equal(body.includes("Reply C"), false);
     assert.equal(body.includes("West Palm Beach"), true);
