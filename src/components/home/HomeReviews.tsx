@@ -20,7 +20,11 @@ export async function ReviewsShowcase() {
     items.set(reviewKey(item), { ...item, googleMapsUri: profileUrl ?? undefined });
   }
   for (const item of googleReviews) {
-    items.set(reviewKey(item), item);
+    const savedReview = reviews.recentItems.find((saved) =>
+      saved.name.trim().toLowerCase() === item.name.trim().toLowerCase() &&
+      item.quote.replace(/\s+/g, " ").includes(saved.quote.replace(/\s+/g, " ").trim()),
+    );
+    items.set(reviewKey(savedReview ?? item), item);
   }
   for (const item of reviews.items) {
     const key = reviewKey(item);
