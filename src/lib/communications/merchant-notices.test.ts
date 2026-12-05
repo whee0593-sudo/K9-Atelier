@@ -148,30 +148,41 @@ describe("merchant from address", () => {
   });
 });
 
-describe("added dog request SMS", () => {
-  it("includes only the newly added dog and the appointment date and time", () => {
+describe("merchant visit roster SMS", () => {
+  it("includes the customer, appointment time, added dog, and current roster", () => {
     const previous = facts().pets;
     const added = { ...previous[0], appointmentId: "apt-3", petId: "pet-3", petName: "yoyo" };
     const copy = buildMerchantVisitPetsChangedCopy({
       ...facts([...previous, added]),
+      customerName: "Jamie Lee",
       previousPets: previous,
       whenLabel: "Friday, October 30, 2026, 9:00–11:38 AM",
     });
-    assert.equal(copy.sms, "We have received your request of adding yoyo to Friday, October 30, 2026, 9:00–11:38 AM. Thank you for letting us know. We are checking the availability and will be getting back to you soon.");
+    assert.equal(copy.sms, "K9 Atelier: Visit updated for Friday, October 30, 2026, 9:00–11:38 AM. Customer: Jamie Lee. Added: yoyo. Dogs on the visit: Lychee, Otto, and yoyo.");
   });
 
   it("identifies added dogs by ID even when names match existing dogs", () => {
     const previous = facts().pets;
     const added = previous.map((pet, index) => ({ ...pet, petId: `added-${index}` }));
     const copy = buildMerchantVisitPetsChangedCopy({ ...facts([...previous, ...added]), previousPets: previous });
-    assert.match(copy.sms, /request of adding Lychee and Otto to /);
+    assert.match(copy.sms, /Added: Lychee and Otto\./);
   });
 
-  it("keeps the roster update for a removal", () => {
+  it("names the removed dog and the remaining roster", () => {
     const previous = facts().pets;
     const copy = buildMerchantVisitPetsChangedCopy({ ...facts([previous[0]]), previousPets: previous });
-    assert.match(copy.sms, /Dogs on this visit changed\. Was Lychee and Otto\. Now Lychee\./);
-    assert.doesNotMatch(copy.sms, /request of adding/);
+    assert.match(copy.sms, /Removed: Otto\. Dogs on the visit: Lychee\./);
+    assert.doesNotMatch(copy.sms, /Added:/);
+  });
+
+  it("shows both changes when one dog replaces another", () => {
+    const previous = facts().pets;
+    const added = { ...previous[1], petId: "pet-3", petName: "Magnolia" };
+    const copy = buildMerchantVisitPetsChangedCopy({
+      ...facts([previous[0], added]),
+      previousPets: previous,
+    });
+    assert.match(copy.sms, /Added: Magnolia\. Removed: Otto\. Dogs on the visit: Lychee and Magnolia\./);
   });
 });
 

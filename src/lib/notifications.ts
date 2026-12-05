@@ -117,11 +117,26 @@ export function buildAppointmentCustomerCancelledSms(
 export function buildAppointmentDogRemovedSms(input: {
   removedName: string;
   remainingNames: string;
-  dateLabel: string;
+  date: string;
+  timeLabel: string;
   needsConfirmation: boolean;
 }) {
-  const confirmation = input.needsConfirmation ? " Reply C to confirm." : "";
-  return `K9 Atelier: ${input.removedName} is removed from your appointment on ${input.dateLabel}. See ${input.remainingNames} soon!${confirmation} ${SMS_OPT_OUT}`;
+  const date = new Date(`${input.date}T00:00:00Z`);
+  const dateLabel = Number.isNaN(date.getTime()) ? input.date : date.toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "numeric",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  const startTime = formatAppointmentTimeRange(input.timeLabel)?.split("–")[0]
+    .replace(/(?::00)?\s+(AM|PM)$/i, "$1");
+  const when = startTime ? `${dateLabel} at ${startTime}` : dateLabel;
+  const confirmation = input.needsConfirmation ? "Reply C to confirm. " : "";
+  return `K9 Atelier: Your appointment on ${when} was updated.
+Removed: ${input.removedName}
+Still booked: ${input.remainingNames}
+${confirmation}${SMS_OPT_OUT}`;
 }
 
 export function buildAppointmentReminderSms(
@@ -180,7 +195,7 @@ export function buildAppointmentEnRouteSms(
   const name = smsGreetingName(details);
   const arrival = estimatedArrivalMinutes == null
     ? ""
-    : ` Estimated arrival time: ${formatMinutesLabel(estimatedArrivalMinutes).toLowerCase()}.`;
+    : ` Estimated arrival time: ${formatMinutesLabel(estimatedArrivalMinutes)}.`;
   return `Hi ${name}! We're on the way for ${details.petName}'s K9 Atelier appointment. See you soon!${arrival} ${SMS_OPT_OUT}`;
 }
 

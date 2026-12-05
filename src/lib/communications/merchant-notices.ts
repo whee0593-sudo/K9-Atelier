@@ -223,7 +223,16 @@ export function rosterChanged(
 
 export function buildMerchantVisitPetsChangedCopy(facts: MerchantPetsChangedFacts) {
   const previousPetIds = new Set(facts.previousPets.map((pet) => pet.petId));
+  const currentPetIds = new Set(facts.pets.map((pet) => pet.petId));
   const addedPets = facts.pets.filter((pet) => !previousPetIds.has(pet.petId));
+  const removedPets = facts.previousPets.filter((pet) => !currentPetIds.has(pet.petId));
+  const sms = [
+    `K9 Atelier: Visit updated for ${facts.whenLabel}.`,
+    facts.customerName ? `Customer: ${facts.customerName}.` : null,
+    addedPets.length ? `Added: ${petNames(addedPets)}.` : null,
+    removedPets.length ? `Removed: ${petNames(removedPets)}.` : null,
+    `Dogs on the visit: ${facts.pets.length ? petNames(facts.pets) : "None"}.`,
+  ].filter(Boolean).join(" ");
   const subject = "Dogs on this visit changed";
   const intro =
     "The dogs on this visit changed. This notice is only that roster change. It is not a new confirmation, and it is not a cancellation of the whole visit.";
@@ -251,9 +260,7 @@ export function buildMerchantVisitPetsChangedCopy(facts: MerchantPetsChangedFact
     subject,
     emailText: letter.text,
     emailHtml: letter.html,
-    sms: addedPets.length > 0
-      ? `We have received your request of adding ${petNames(addedPets)} to ${facts.whenLabel}. Thank you for letting us know. We are checking the availability and will be getting back to you soon.`
-      : `K9 Atelier: Dogs on this visit changed. Was ${petNames(facts.previousPets)}. Now ${petNames(facts.pets)}. ${facts.whenLabel}.`,
+    sms,
   };
 }
 

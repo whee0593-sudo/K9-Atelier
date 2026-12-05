@@ -26,13 +26,19 @@ describe("appointment SMS copy", () => {
     const removal = {
       removedName: "Yaffa",
       remainingNames: "Magnolia and Bella",
-      dateLabel: "Wednesday, December 16, 2026",
+      date: "2026-12-16",
+      timeLabel: "10:00–11:00 AM",
     };
-    const message = "K9 Atelier: Yaffa is removed from your appointment on Wednesday, December 16, 2026. See Magnolia and Bella soon!";
+    const message = `K9 Atelier: Your appointment on Wednesday, 12/16/2026 at 10AM was updated.
+Removed: Yaffa
+Still booked: Magnolia and Bella`;
     assert.equal(buildAppointmentDogRemovedSms({ ...removal, needsConfirmation: false }),
-      `${message} Reply STOP to opt out.`);
+      `${message}\nReply STOP to opt out.`);
     assert.equal(buildAppointmentDogRemovedSms({ ...removal, needsConfirmation: true }),
-      `${message} Reply C to confirm. Reply STOP to opt out.`);
+      `${message}\nReply C to confirm. Reply STOP to opt out.`);
+    assert.match(buildAppointmentDogRemovedSms({
+      ...removal, timeLabel: "14:30", needsConfirmation: false,
+    }), /at 2:30PM was updated/);
   });
 
   it("reminds self-booked customers without asking them to confirm again", () => {
@@ -93,7 +99,7 @@ describe("appointment SMS copy", () => {
     assert.match(submitted, /pending confirmation/);
     assert.match(reminder, /appointment is today/);
     assert.match(enRoute, /We're on the way/);
-    assert.match(enRoute, /Estimated arrival time: 1:25 pm\./);
+    assert.match(enRoute, /Estimated arrival time: 1:25 PM\./);
     assert.doesNotMatch(enRoute, /between|10–11 AM/);
   });
 

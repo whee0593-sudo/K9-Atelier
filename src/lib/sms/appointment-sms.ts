@@ -187,10 +187,6 @@ export async function sendAppointmentDogRemovedSms(
   fingerprint: string,
 ) {
   const [first] = remaining;
-  const { dateLabel } = detailsForSms({
-    ...appointment,
-    appointmentDate: first.appointmentDate || appointment.appointmentDate,
-  }, customer);
   const needsConfirmation = remaining.some((pet) => pet.status === "pending_confirmation");
   return sendCustomerSms(
     needsConfirmation ? DOG_REMOVAL_CONFIRMATION_SMS : "staff_remove_dog",
@@ -199,7 +195,8 @@ export async function sendAppointmentDogRemovedSms(
     buildAppointmentDogRemovedSms({
       removedName: appointment.petName,
       remainingNames: formatVisitPetNames(remaining.map((pet) => pet.petName)),
-      dateLabel,
+      date: first.appointmentDate || appointment.appointmentDate,
+      timeLabel: first.appointmentTime || appointment.appointmentTime,
       needsConfirmation,
     }),
     { fingerprint },

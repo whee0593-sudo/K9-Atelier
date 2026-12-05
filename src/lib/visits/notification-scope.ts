@@ -50,6 +50,7 @@ export type VisitNoticePet = {
   serviceEndedAt: string | null;
   sex: string | null;
   appointmentDate?: string;
+  appointmentTime?: string;
 };
 
 export function groupByVisit<T extends { id: string; visitId?: string | null }>(
