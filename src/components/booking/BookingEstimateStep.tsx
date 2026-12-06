@@ -41,7 +41,7 @@ export function BookingEstimateStep({ dogs, distanceMiles, onBack, onContinue }:
         onClick={onContinue}
         className={`${bookingPrimaryBtnClass} mt-6`}
       >
-        Continue to Payment
+        Continue
       </button>
     </section>
   );

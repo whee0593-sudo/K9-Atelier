@@ -432,7 +432,7 @@ describe("service price visibility", () => {
     assert.match(reviewText, new RegExp(GENTLE_DEMATTING_ASSESSMENT_NOTE));
     assert.match(reviewText, new RegExp(GENTLE_DEMATTING_EXCLUSION_NOTE));
     assert.match(reviewText, new RegExp(BOOKING_PRICE_DISCLAIMER));
-    assert.match(review, /Continue to Payment/);
+    assert.match(review, />Continue<\/button>/);
     assert.equal(review.includes("$0<"), false);
     assert.equal(review.includes("Complimentary"), false);
   });

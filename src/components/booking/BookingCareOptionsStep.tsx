@@ -116,7 +116,7 @@ export function BookingCareOptionsStep({
   onSpaGoalsChange,
 }: Props) {
   const [showCreativeOptions, setShowCreativeOptions] = useState(false);
-  const [creativeNotice, setCreativeNotice] = useState<string | null>(null);
+  const [expandedCreativeOption, setExpandedCreativeOption] = useState<string | null>(null);
   const addOns = getAvailableAddOns(primaryService.categoryId, primaryService.id).filter((item) => item.id !== CREATIVE_ACCENT_COLORING_ID || !selectedIds.some((id) => id.startsWith(CREATIVE_ACCENT_COLORING_ID + "::")));
 
   const standardAddOns = addOns.filter((item) => item.id !== CREATIVE_ACCENT_COLORING_ID);
@@ -252,51 +252,60 @@ export function BookingCareOptionsStep({
             ) : null}
             <button
               type="button"
-              onClick={() => {
-                onToggle(creative.id);
-                setShowCreativeOptions(true);
-              }}
+              aria-expanded={showCreativeOptions}
+              onClick={() => setShowCreativeOptions((open) => !open)}
               className={`${bookingSecondaryBtnClass} mt-5`}
             >
-              Explore Options
+              {showCreativeOptions ? "Hide Options" : "Explore Options"}
             </button>
             {showCreativeOptions && creative.options && (
               <div className="mt-5 space-y-2 border-t border-gray-line/70 pt-5">
                 {creative.options.map((opt) => {
                   const guestNotice = guestCreativeOptionNotice(opt.name);
+                  const expanded = expandedCreativeOption === opt.name;
+                  const selected = selectedIds.includes(creative.id) && addOnOptions[creative.id] === opt.name;
                   return (
-                  <button
-                    key={opt.name}
-                    type="button"
-                    onClick={() => {
-                      if (guestNotice) {
-                        setCreativeNotice(guestNotice);
-                        return;
-                      }
-                      setCreativeNotice(null);
-                      onOptionChange(creative.id, opt.name);
-                    }}
-                    className={`w-full rounded-sm border px-4 py-3 text-left text-sm transition ${
-                      !guestNotice && addOnOptions[creative.id] === opt.name
-                        ? "border-deep-lavender bg-dusty-lavender/25 text-ink"
-                        : "border-gray-line text-taupe hover:border-champagne"
-                    }`}
-                  >
-                    <span className="font-medium text-ink">{opt.name}</span>
-                    {showPrices && opt.priceFrom != null ? (
-                      <span className="mt-1 block text-xs">
-                        From {formatPrice(opt.priceFrom)}
-                        {opt.consultationRequired ? " · Consultation required" : ""}
-                      </span>
-                    ) : opt.consultationRequired ? (
-                      <span className="mt-1 block text-xs">Consultation required</span>
-                    ) : null}
-                    {guestNotice && creativeNotice === guestNotice ? (
-                      <span className="mt-2 block text-sm text-ink" role="status">
-                        {creativeNotice}
-                      </span>
-                    ) : null}
-                  </button>
+                    <div
+                      key={opt.name}
+                      className={`rounded-sm border text-sm text-taupe ${
+                        selected ? "border-deep-lavender bg-dusty-lavender/25" : "border-gray-line"
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={expanded}
+                        onClick={() => setExpandedCreativeOption(expanded ? null : opt.name)}
+                        className="flex w-full items-start justify-between gap-3 px-4 py-3 text-left"
+                      >
+                        <span>
+                          <span className="font-medium text-ink">{opt.name}</span>
+                          {showPrices && opt.priceFrom != null ? (
+                            <span className="mt-1 block text-xs">From {formatPrice(opt.priceFrom)}</span>
+                          ) : null}
+                          {opt.consultationRequired ? (
+                            <span className="mt-1 block text-xs">Consultation required</span>
+                          ) : null}
+                          {selected ? <span className="mt-1 block text-xs">Added</span> : null}
+                        </span>
+                        <span aria-hidden="true">{expanded ? "−" : "+"}</span>
+                      </button>
+                      {expanded && (
+                        <div className="space-y-3 px-4 pb-4">
+                          {opt.description && <p className="leading-relaxed">{opt.description}</p>}
+                          {guestNotice ? (
+                            <p className="text-ink">{guestNotice}</p>
+                          ) : (
+                            <button
+                              type="button"
+                              className={bookingSecondaryBtnClass}
+                              onClick={() => selected ? onToggle(creative.id) : onOptionChange(creative.id, opt.name)}
+                            >
+                              {selected ? "Remove" : "Add"} {opt.name}
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   );
                 })}
               </div>

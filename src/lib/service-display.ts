@@ -33,7 +33,7 @@ export const SERVICE_DISPLAY_DESCRIPTIONS: Record<string, string> = {
   "luxury-spa-day":
     "A fully customized, relaxing spa experience for your pup. Nail, ear, teeth care and mini trim included.",
   "creative-accent-coloring":
-    "A bespoke pop of pet-appropriate color, tailored to your dog's coat and your preferred look.",
+    "Pet safe non-toxic products, 100% safe for your pup.",
   "deshedding-treatment": "For coats with excess undercoat.",
   "dematting-brush-out":
     "Gentle removal of light to moderate tangles, with your dog's comfort and coat health as the priority.",
