@@ -88,11 +88,7 @@ describe("receipt email subject", () => {
         assert.match(email.text, /\$48\.00/);
         const sms = buildAfterVisitThankYouSms(record, charge);
         assert.equal(sms, [
-          [
-          `We keep a record of all tools and products used, along with your service requests, at every appointment for ${expected}.`,
-          "If you have any questions about the service or would prefer a different fragrance, please feel free to contact us anytime. We have a full range of show dog grooming products and can tailor the products and fragrance to your preferences.",
-          `Thank you for trusting your ${names.length > 1 ? "pups" : "pup"} with K9 Atelier. We look forward to seeing you again!`,
-          ].join(" "),
+          `Thank you for trusting your ${names.length > 1 ? "pups" : "pup"} with K9 Atelier. The receipt is sent to your email. We look forward to seeing you again!💜`,
           "Reply STOP to opt out.",
         ].join("\n"));
       });
@@ -101,8 +97,7 @@ describe("receipt email subject", () => {
 
   it("uses a readable fallback when no pet name is available", () => {
     assert.equal(buildChargeReceiptEmail({ ...appointment, petName: " " }, baseCharge).subject, "Receipt for your pet");
-    assert.match(buildAfterVisitThankYouSms({ ...appointment, petName: " " }), /appointment for your pet\./);
-    assert.match(buildAfterVisitThankYouSms({ ...appointment, petName: " Daisy " }), /appointment for Daisy\./);
+    assert.match(buildAfterVisitThankYouSms({ ...appointment, petName: " " }), /trusting your pup with K9 Atelier\./);
   });
 });
 
