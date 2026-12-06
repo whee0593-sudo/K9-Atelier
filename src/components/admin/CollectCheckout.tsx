@@ -817,7 +817,7 @@ export function CollectCheckout({
             Staff review
           </p>
           <h1 className="font-display mt-3 text-4xl text-ink">
-            {kind === "no_show" ? "Charge no-show" : "Confirm today’s bill"}
+            {kind === "no_show" ? "Charge no-show" : "Review charges"}
           </h1>
           <p className="font-body mt-3 text-sm text-taupe">
             {context.visit
@@ -841,7 +841,6 @@ export function CollectCheckout({
             </p>
           ) : null}
 
-          {context.visit ? <p className="mt-4 text-sm text-taupe">Travel fee is saved for the whole visit. To change it, open Appointment details, save the fee and reload checkout.</p> : null}
           {kind === "no_show" ? (
             <ul className="mt-8 space-y-3">
               {lineItems.map((item) => (
@@ -860,154 +859,178 @@ export function CollectCheckout({
               The visit estimate is not the no-show fee. Confirm the evidence to use the amount below.
             </p>
           ) : null}
-          {kind === "no_show" ? null : (
-          <ul className="mt-8 space-y-4">
-            {lineItems.map((item, index) => (
-              <li
-                key={item.id}
-                className="rounded-2xl border border-lavender/40 bg-cream p-4"
-              >
-                {index === 0 && item.catalogId !== "travel-fee" && (context.catalogGroups?.length ?? 0) > 0 ? (
-                  <ServiceCategoryPicker
-                    groups={context.catalogGroups ?? []}
-                    selectedId={item.catalogId}
-                    selectedLabel={item.label}
-                    onSelect={(catalog) =>
-                      updateItem(item.id, catalogLinePatch(catalog))
-                    }
-                  />
-                ) : (
-                  <input
-                    value={item.label}
-                    readOnly={Boolean(context.visit && item.catalogId === "travel-fee")}
-                    onChange={(event) =>
-                      updateItem(item.id, { label: event.target.value })
-                    }
-                    className="w-full rounded-xl border border-lavender/40 bg-white px-3 py-2 text-sm text-ink"
-                  />
-                )}
-                {hourlyRateForCatalogId(item.catalogId) != null ? (
-                  <HourlyVisitTimer
-                    appointmentId={appointmentId}
-                    preview={preview}
-                    rate={hourlyRateForCatalogId(item.catalogId) ?? 160}
-                    startedAt={serviceStartedAt}
-                    endedAt={serviceEndedAt}
-                    timeZone={appointment.timezone}
-                    onTimesChange={({ startedAt, endedAt }) => {
-                      setServiceStartedAt(startedAt);
-                      setServiceEndedAt(endedAt);
-                      const rate = hourlyRateForCatalogId(item.catalogId);
-                      if (!rate || !startedAt) return;
-                      updateItem(item.id, {
-                        amount: hourlyAmountFromTimes(startedAt, endedAt, rate),
-                      });
-                    }}
-                  />
-                ) : null}
-                <div className="mt-3 flex items-center gap-3">
-                  <label className="font-body text-xs text-taupe">
-                    Amount
-                    <input
-                      type="number"
-                      min="0"
-                      max="5000"
-                      step={hourlyRateForCatalogId(item.catalogId) ? "1" : "0.01"}
-                      value={item.amount}
-                      readOnly={Boolean(context.visit && item.catalogId === "travel-fee")}
-                      onChange={(event) => {
-                        const amount = Math.min(5000, Math.max(0, Number(event.target.value) || 0));
-                        updateItem(item.id, {
-                          amount: hourlyRateForCatalogId(item.catalogId) ? Math.ceil(amount) : amount,
-                        });
-                      }}
-                    className="mt-1 w-full rounded-xl border border-lavender/40 bg-white px-3 py-2 text-sm text-ink"
-                  />
-                  </label>
-                  {listedAmountIfChanged(item) != null ? (
-                    <ChargeMoneyWithList item={item} className="mt-5 text-sm text-ink" />
-                  ) : null}
-                  <label className="font-body text-xs text-taupe">
-                    Referral
+          {kind !== "no_show" ? (
+            <>
+              <div className="mt-6 overflow-hidden rounded-2xl border border-lavender/40 bg-cream">
+                <ul className="divide-y divide-lavender/40 px-4">
+                  {lineItems.map((item) => (
+                    <li key={item.id} className="flex justify-between gap-4 py-3 text-sm text-ink">
+                      <span>
+                        {item.label}
+                        {item.petName && (context.visit?.servicedDogCount ?? 0) > 1 ? (
+                          <span className="block text-xs text-taupe">{item.petName}</span>
+                        ) : null}
+                      </span>
+                      <span className="shrink-0">{formatChargeLineMoney(item)}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="font-display flex justify-between gap-4 bg-lavender/15 px-4 py-3 text-2xl text-ink">
+                  <span>Total</span>
+                  <span>{formatChargeMoney(subtotal)}</span>
+                </div>
+              </div>
+              <details open={kind === "cancellation" ? true : undefined} className="mt-4 rounded-sm border border-lavender/40 px-4">
+                <summary className="min-h-11 cursor-pointer py-3 text-sm text-deep-lavender">
+                  Edit charges
+                </summary>
+                {context.visit ? <p className="mt-4 text-sm text-taupe">Travel fee is saved for the whole visit. To change it, open Appointment details, save the fee and reload checkout.</p> : null}
+                <ul className="mt-8 space-y-4">
+                  {lineItems.map((item, index) => (
+                    <li
+                      key={item.id}
+                      className="rounded-2xl border border-lavender/40 bg-cream p-4"
+                    >
+                      {index === 0 && item.catalogId !== "travel-fee" && (context.catalogGroups?.length ?? 0) > 0 ? (
+                        <ServiceCategoryPicker
+                          groups={context.catalogGroups ?? []}
+                          selectedId={item.catalogId}
+                          selectedLabel={item.label}
+                          onSelect={(catalog) =>
+                            updateItem(item.id, catalogLinePatch(catalog))
+                          }
+                        />
+                      ) : (
+                        <input
+                          value={item.label}
+                          readOnly={Boolean(context.visit && item.catalogId === "travel-fee")}
+                          onChange={(event) =>
+                            updateItem(item.id, { label: event.target.value })
+                          }
+                          className="w-full rounded-xl border border-lavender/40 bg-white px-3 py-2 text-sm text-ink"
+                        />
+                      )}
+                      {hourlyRateForCatalogId(item.catalogId) != null ? (
+                        <HourlyVisitTimer
+                          appointmentId={appointmentId}
+                          preview={preview}
+                          rate={hourlyRateForCatalogId(item.catalogId) ?? 160}
+                          startedAt={serviceStartedAt}
+                          endedAt={serviceEndedAt}
+                          timeZone={appointment.timezone}
+                          onTimesChange={({ startedAt, endedAt }) => {
+                            setServiceStartedAt(startedAt);
+                            setServiceEndedAt(endedAt);
+                            const rate = hourlyRateForCatalogId(item.catalogId);
+                            if (!rate || !startedAt) return;
+                            updateItem(item.id, {
+                              amount: hourlyAmountFromTimes(startedAt, endedAt, rate),
+                            });
+                          }}
+                        />
+                      ) : null}
+                      <div className="mt-3 flex items-center gap-3">
+                        <label className="font-body text-xs text-taupe">
+                          Amount
+                          <input
+                            type="number"
+                            min="0"
+                            max="5000"
+                            step={hourlyRateForCatalogId(item.catalogId) ? "1" : "0.01"}
+                            value={item.amount}
+                            readOnly={Boolean(context.visit && item.catalogId === "travel-fee")}
+                            onChange={(event) => {
+                              const amount = Math.min(5000, Math.max(0, Number(event.target.value) || 0));
+                              updateItem(item.id, {
+                                amount: hourlyRateForCatalogId(item.catalogId) ? Math.ceil(amount) : amount,
+                              });
+                            }}
+                          className="mt-1 w-full rounded-xl border border-lavender/40 bg-white px-3 py-2 text-sm text-ink"
+                        />
+                        </label>
+                        {listedAmountIfChanged(item) != null ? (
+                          <ChargeMoneyWithList item={item} className="mt-5 text-sm text-ink" />
+                        ) : null}
+                        <label className="font-body text-xs text-taupe">
+                          Referral
+                          <select
+                            value={item.referralCategory ?? "other_ineligible"}
+                            disabled={Boolean(context.visit && item.catalogId === "travel-fee")}
+                            onChange={(event) =>
+                              updateItem(item.id, {
+                                referralCategory: event.target
+                                  .value as ReferralChargeCategory,
+                              })
+                            }
+                            className="mt-1 w-full rounded-xl border border-lavender/40 bg-white px-3 py-2 text-sm text-ink"
+                          >
+                            <option value="eligible_service">Eligible service</option>
+                            <option value="travel_fee">Travel fee</option>
+                            <option value="special_handling">Special handling</option>
+                            <option value="gratuity">Gratuity</option>
+                            <option value="other_ineligible">Not eligible</option>
+                          </select>
+                        </label>
+                        <button
+                          type="button"
+                          disabled={Boolean(context.visit && item.catalogId === "travel-fee")}
+                          onClick={() =>
+                            setLineItems((current) =>
+                              current.filter((entry) => entry.id !== item.id),
+                            )
+                          }
+                          className="mt-5 text-sm text-red-800 underline"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <div className="my-6 flex flex-col gap-3">
+                  <label className="font-body text-sm text-taupe">
+                    Add a service
                     <select
-                      value={item.referralCategory ?? "other_ineligible"}
-                      disabled={Boolean(context.visit && item.catalogId === "travel-fee")}
-                      onChange={(event) =>
-                        updateItem(item.id, {
-                          referralCategory: event.target
-                            .value as ReferralChargeCategory,
-                        })
-                      }
+                      defaultValue=""
+                      onChange={(event) => {
+                        const catalog = (context.catalogGroups ?? [])
+                          .flatMap((group) => group.items)
+                          .find((item) => item.id === event.target.value);
+                        if (catalog) addCatalogItem(catalog);
+                        event.target.value = "";
+                      }}
                       className="mt-1 w-full rounded-xl border border-lavender/40 bg-white px-3 py-2 text-sm text-ink"
                     >
-                      <option value="eligible_service">Eligible service</option>
-                      <option value="travel_fee">Travel fee</option>
-                      <option value="special_handling">Special handling</option>
-                      <option value="gratuity">Gratuity</option>
-                      <option value="other_ineligible">Not eligible</option>
+                      <option value="">Choose a service to add</option>
+                      {(context.catalogGroups ?? []).map((group) => (
+                        <optgroup key={group.id} label={group.name}>
+                          {group.items.map((item) => (
+                            <option key={item.id} value={item.id}>
+                              {item.name}
+                              {item.suggestedAmount != null
+                                ? ` · ${formatChargeMoney(item.suggestedAmount)}`
+                                : ""}
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
                     </select>
                   </label>
                   <button
                     type="button"
-                    disabled={Boolean(context.visit && item.catalogId === "travel-fee")}
-                    onClick={() =>
-                      setLineItems((current) =>
-                        current.filter((entry) => entry.id !== item.id),
-                      )
-                    }
-                    className="mt-5 text-sm text-red-800 underline"
+                    onClick={addCustomItem}
+                    className="text-left text-sm text-ink underline"
                   >
-                    Remove
+                    Add a custom line
                   </button>
                 </div>
-              </li>
-            ))}
-          </ul>
+              </details>
+            </>
+          ) : (
+            <p className="font-display mt-8 text-3xl text-ink">
+              {formatChargeMoney(subtotal)}
+            </p>
           )}
-
-          {kind === "no_show" ? null : (
-          <div className="mt-6 flex flex-col gap-3">
-            <label className="font-body text-sm text-taupe">
-              Add a service
-              <select
-                defaultValue=""
-                onChange={(event) => {
-                  const catalog = (context.catalogGroups ?? [])
-                    .flatMap((group) => group.items)
-                    .find((item) => item.id === event.target.value);
-                  if (catalog) addCatalogItem(catalog);
-                  event.target.value = "";
-                }}
-                className="mt-1 w-full rounded-xl border border-lavender/40 bg-white px-3 py-2 text-sm text-ink"
-              >
-                <option value="">Choose a service to add</option>
-                {(context.catalogGroups ?? []).map((group) => (
-                  <optgroup key={group.id} label={group.name}>
-                    {group.items.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.name}
-                        {item.suggestedAmount != null
-                          ? ` · ${formatChargeMoney(item.suggestedAmount)}`
-                          : ""}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-            </label>
-            <button
-              type="button"
-              onClick={addCustomItem}
-              className="text-left text-sm text-ink underline"
-            >
-              Add a custom line
-            </button>
-          </div>
-          )}
-
-          <p className="font-display mt-8 text-3xl text-ink">
-            {formatChargeMoney(subtotal)}
-          </p>
 
           {kind === "no_show" ? (
             <NoShowEvidencePanel
@@ -1086,7 +1109,7 @@ export function CollectCheckout({
                   checkoutTextLock.current = false;
                 }
               }}
-              className="mt-6 w-full rounded-sm border border-deep-lavender px-6 py-4 text-sm text-deep-lavender disabled:opacity-50"
+              className="mt-3 min-h-11 w-full rounded-sm border border-lavender/40 px-4 py-2 text-sm text-deep-lavender disabled:opacity-50"
             >
               {checkoutTextStatus === "sent" ? "Text Sent" : checkoutTextStatus === "sending" ? "Sending…" : "Send Text"}
             </button>

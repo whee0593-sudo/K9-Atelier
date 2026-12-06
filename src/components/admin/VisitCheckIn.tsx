@@ -2,6 +2,7 @@
 import { HourlyVisitTimer } from "@/components/admin/HourlyVisitTimer";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { carePageTiming } from "@/lib/visits/operations";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -25,6 +26,8 @@ export function VisitCheckIn({
   preview?: boolean;
 }) {
   const [selectedPetId, setSelectedPetId] = useState(appointmentId);
+  const router = useRouter();
+  const collectHref = preview ? "/admin/collect/preview" : `/admin/collect/${appointmentId}`;
   const [context, setContext] = useState<CollectContext | null>(null);
   const [startedAt, setStartedAt] = useState<string | null>(null);
   const [endedAt, setEndedAt] = useState<string | null>(null);
@@ -93,6 +96,7 @@ export function VisitCheckIn({
 
   async function setTiming(action: "check_in" | "check_out") {
     if (savingServices || (action === "check_out" && servicesDirty)) return;
+    setError(null);
     const stamp = new Date().toISOString();
     if (preview) {
       if (action === "check_in") {
@@ -100,12 +104,12 @@ export function VisitCheckIn({
         setEndedAt(null);
       } else {
         setEndedAt(stamp);
+        router.push(collectHref);
       }
       return;
     }
 
     setBusy(true);
-    setError(null);
     try {
       const response = await fetch(
         `/api/admin/appointments/${appointmentId}/timing`,
@@ -129,8 +133,13 @@ export function VisitCheckIn({
         setError(body.error ?? "Could not update the visit.");
         return;
       }
+      if (action === "check_out" && !body.endedAt) {
+        setError("Could not confirm check out. Refresh to check the saved visit.");
+        return;
+      }
       setStartedAt(body.startedAt ?? null);
       setEndedAt(body.endedAt ?? null);
+      if (action === "check_out") router.push(collectHref);
     } catch {
       setError("Could not update the visit.");
     } finally {
@@ -363,7 +372,7 @@ export function VisitCheckIn({
               onClick={() => void setTiming("check_out")}
               className="mt-4 w-full rounded-sm bg-gold px-6 py-5 text-[12px] font-medium uppercase tracking-[0.16em] text-white disabled:opacity-50"
             >
-              Check out
+              {busy ? "Checking out…" : "Check out"}
             </button>
           </>
         ) : (
@@ -375,11 +384,7 @@ export function VisitCheckIn({
               Visit timed · {formatVisitDuration(startedAt, endedAt)}
             </p>
             <Link
-              href={
-                preview
-                  ? "/admin/collect/preview"
-                  : `/admin/collect/${appointmentId}`
-              }
+              href={collectHref}
               className="mt-8 inline-flex w-full items-center justify-center rounded-sm bg-deep-lavender px-6 py-5 text-[12px] font-medium uppercase tracking-[0.16em] text-ivory"
             >
               Collect payment
