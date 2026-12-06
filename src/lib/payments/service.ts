@@ -344,7 +344,7 @@ export async function createSetupIntent(): Promise<
   | { error: "unauthenticated" | "misconfigured" | "server" }
 > {
   const user = await requireAuthenticatedUser();
-  if (!user) return { error: "unauthenticated" };
+  if (!user?.email || user.is_anonymous) return { error: "unauthenticated" };
   return issueOffSessionSetupIntent(user.id, user.email);
 }
 
@@ -355,7 +355,7 @@ export async function saveSetupIntentPaymentMethod(
   | { error: "unauthenticated" | "misconfigured" | "conflict" | "server" }
 > {
   const user = await requireAuthenticatedUser();
-  if (!user) return { error: "unauthenticated" };
+  if (!user?.email || user.is_anonymous) return { error: "unauthenticated" };
   return persistSucceededSetupIntent(user.id, setupIntentId);
 }
 

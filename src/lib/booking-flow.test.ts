@@ -18,10 +18,10 @@ import {
 } from "@/lib/services";
 
 describe("booking flow helpers", () => {
-  it("defines six public booking steps in the requested order", () => {
+  it("defines seven public booking steps in the requested order", () => {
     assert.deepEqual(
       BOOKING_STEPS.map((step) => step.short),
-      ["About Your Pup", "Service", "Date & Time", "About You", "Secure Your Appointment", "Confirm"],
+      ["About Your Pup", "Service", "Date & Time", "Contact Details", "Estimate", "Secure Your Appointment", "Confirm"],
     );
   });
 

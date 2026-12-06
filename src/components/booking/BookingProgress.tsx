@@ -8,10 +8,10 @@ type Props = {
 export function BookingProgress({ currentStep }: Props) {
   const step =
     BOOKING_STEPS.find((item) => item.id === currentStep) ?? BOOKING_STEPS[0];
-  // Only the opening overview omits card setup; all six actual steps remain.
+  // The opening overview omits card setup.
   const openingOverview = currentStep === 1;
   const visibleSteps = openingOverview
-    ? BOOKING_STEPS.filter((item) => item.id !== 5)
+    ? BOOKING_STEPS.filter((item) => item.id !== 6)
     : BOOKING_STEPS;
   const total = visibleSteps.length;
   const progress = Math.min(Math.max(currentStep, 1), total) / total;

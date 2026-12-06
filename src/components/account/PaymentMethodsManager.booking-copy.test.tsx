@@ -59,7 +59,7 @@ describe("AddCardForm booking card copy", () => {
 describe("BookingPaymentStep copy", () => {
   it("uses the short reservation copy and leaves out the old notices", () => {
     const html = renderToStaticMarkup(
-      <BookingPaymentStep onBack={() => {}} onComplete={() => {}} />,
+      <BookingPaymentStep accountEmail="customer@example.com" onBack={() => {}} onComplete={() => {}} />,
     );
     const title = html.indexOf(">Payment Method</h2>");
     const notice = html.match(

@@ -227,14 +227,18 @@ describe("booking confirm step", () => {
 });
 
 describe("booking flow wiring", () => {
-  it("passes the selected dogs and travel distance to the owner step before payment", () => {
+  it("shows the standalone estimate after contact details and before payment", () => {
     const flow = readFileSync(new URL("./BookingFlow.tsx", import.meta.url), "utf8");
     const owner = readFileSync(new URL("./BookingOwnerStep.tsx", import.meta.url), "utf8");
-    assert.match(flow, /currentStep === 4 && selectedPet && travelQuote && \(\s*<BookingOwnerStep\s+dogs=\{currentDogs\(\)\}\s+distanceMiles=\{travelQuote.distanceMiles\}/);
+    const estimate = readFileSync(new URL("./BookingEstimateStep.tsx", import.meta.url), "utf8");
+    assert.match(flow, /currentStep === 5 && travelQuote && \(\s*<BookingEstimateStep\s+dogs=\{currentDogs\(\)\}\s+distanceMiles=\{travelQuote.distanceMiles\}/);
     assert.ok(flow.indexOf("<BookingLocationTimeStep") < flow.indexOf("<BookingOwnerStep"));
-    assert.ok(flow.indexOf("<BookingOwnerStep") < flow.indexOf("<BookingPaymentStep"));
-    assert.ok(owner.indexOf("<BookingReviewQuote") < owner.indexOf("How may we reach you?"));
-    assert.match(owner, /<BookingGroupReviewQuote dogs=\{dogs\} quotes=\{quotes\}/);
+    assert.ok(flow.indexOf("<BookingOwnerStep") < flow.indexOf("<BookingEstimateStep"));
+    assert.ok(flow.indexOf("<BookingEstimateStep") < flow.indexOf("<BookingPaymentStep"));
+    assert.match(owner, /How may we reach you\?/);
+    assert.doesNotMatch(owner, /Your booking estimate|About You/);
+    assert.match(flow, /<BookingPaymentStep\s+accountEmail=\{owner.email\}/);
+    assert.match(estimate, /<BookingGroupReviewQuote dogs=\{dogs\} quotes=\{quotes\}/);
   });
 
   it("shows payment before review and does not mount the old review step", () => {

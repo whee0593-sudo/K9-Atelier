@@ -32,6 +32,7 @@ import {
 import { BookingCareOptionsStep } from "@/components/booking/BookingCareOptionsStep";
 import { BookingOwnerStep, type BookingOwnerDetails } from "@/components/booking/BookingOwnerStep";
 import { BookingPaymentStep } from "@/components/booking/BookingPaymentStep";
+import { BookingEstimateStep } from "@/components/booking/BookingEstimateStep";
 import { nextIdempotencyKey } from "@/lib/booking-intent";
 import { BookingConfirmStep } from "@/components/booking/BookingConfirmStep";
 import { BookingGroupConfirmStep } from "@/components/booking/BookingGroupConfirmStep";
@@ -90,6 +91,7 @@ export function BookingFlow({
   );
   const [slotStartMinutes, setSlotStartMinutes] = useState<number | null>(null);
   const [owner, setOwner] = useState<BookingOwnerDetails | null>(null);
+  const [estimateReviewed, setEstimateReviewed] = useState(false);
   const [ownerDraft, setOwnerDraft] = useState<BookingOwnerDetails | null>(null);
   const [addressDraft, setAddressDraft] = useState<ServiceAddress | null>(null);
   const [scheduleDraft, setScheduleDraft] = useState<{ date: string; minutes: number | null } | null>(null);
@@ -374,7 +376,7 @@ export function BookingFlow({
   }, [bookingIntent]);
 
   const currentStep = reserved
-    ? 6
+    ? 7
     : !selectedPet
       ? 1
       : !serviceConfirmed || !careOptionsConfirmed
@@ -383,9 +385,11 @@ export function BookingFlow({
           ? 3
           : !owner
             ? 4
-            : !paymentMethod
+            : !estimateReviewed
               ? 5
-              : 6;
+              : !paymentMethod
+                ? 6
+                : 7;
 
   useEffect(() => {
     if (reserved) {
@@ -467,7 +471,7 @@ export function BookingFlow({
     <div ref={flowRef} className="mt-8 w-full min-w-0 scroll-mt-28 space-y-8">
       {draftStatus === "loading" && <p role="status">Opening your booking draft…</p>}
       {draftStatus === "error" && <p role="status">Your booking draft could not be saved. You can continue booking on this page.</p>}
-      {currentStep <= 6 && <BookingProgress currentStep={Math.min(currentStep, 6)} />}
+      <BookingProgress currentStep={currentStep} />
 
       {currentStep === 1 && draftStatus !== "loading" && (
         <BookingDogStep
@@ -618,8 +622,6 @@ export function BookingFlow({
 
       {currentStep === 4 && selectedPet && travelQuote && (
         <BookingOwnerStep
-          dogs={currentDogs()}
-          distanceMiles={travelQuote.distanceMiles}
           initial={
             ownerDraft ?? owner ?? {
               firstName: "",
@@ -639,14 +641,31 @@ export function BookingFlow({
           }}
           onOpenPolicy={openPolicies}
           onDraftChange={setOwnerDraft}
-          onComplete={setOwner}
+          onComplete={(details) => {
+            setEstimateReviewed(false);
+            setPaymentMethod(null);
+            setOwner(details);
+          }}
         />
       )}
 
-      {currentStep === 5 ? (
-        <BookingPaymentStep
-          initialPaymentMethodId={paymentMethod?.id ?? null}
+      {currentStep === 5 && travelQuote && (
+        <BookingEstimateStep
+          dogs={currentDogs()}
+          distanceMiles={travelQuote.distanceMiles}
           onBack={() => setOwner(null)}
+          onContinue={() => setEstimateReviewed(true)}
+        />
+      )}
+
+      {currentStep === 6 && owner ? (
+        <BookingPaymentStep
+          accountEmail={owner.email}
+          initialPaymentMethodId={paymentMethod?.id ?? null}
+          onBack={() => {
+            setPaymentMethod(null);
+            setEstimateReviewed(false);
+          }}
           onComplete={(method) => {
             setOwner((current) =>
               current ? { ...current, servicePoliciesConsent: true } : current,
@@ -656,7 +675,7 @@ export function BookingFlow({
         />
       ) : null}
 
-      {currentStep === 6 &&
+      {currentStep === 7 &&
         selectedPet &&
         selectedService &&
         address &&
@@ -718,9 +737,9 @@ export function BookingFlow({
           />
         ))}
 
-      {currentStep <= 6 && (
+      {currentStep <= 7 && (
         <div className="border-t border-gray-line/70 pt-6 text-center">
-          {currentStep !== 5 && (
+          {currentStep !== 6 && (
             <>
               <p className="font-body text-[13px] text-taupe">
                 Additional care or travel fees may apply where necessary.

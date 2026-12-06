@@ -320,7 +320,7 @@ export function BookingPoliciesModal({
                   <p className="mt-2">Based on one-way driving distance. Partial billable miles round up.</p>
                 </div>
               ) : (
-                <p>Your travel fee, if any, is shown on Review & Confirm.</p>
+                <p>Your travel fee, if any, is shown on your booking estimate.</p>
               )}
               <p>
                 Beyond {business.serviceArea.standardServiceMiles} miles, please

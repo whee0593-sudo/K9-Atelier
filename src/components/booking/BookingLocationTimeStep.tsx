@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { formatPrice } from "@/lib/business";
 import {
-  formatServiceAddress,
   formatTravelMiles,
   type ServiceAddress,
   type TravelQuote,
@@ -390,14 +389,6 @@ export function BookingLocationTimeStep({
             </>
             );
           })()}
-          {quote.zone !== "complimentary" ? <p className="font-body mt-4 text-xs text-taupe">
-            {formatServiceAddress({
-              street: street.trim(),
-              city: city.trim(),
-              state: state.trim(),
-              zip: zip.trim(),
-            })}
-          </p> : null}
           <button
             type="button"
             onClick={handleContinueToSchedule}

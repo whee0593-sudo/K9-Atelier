@@ -16,9 +16,10 @@ export const BOOKING_STEPS = [
   { id: 1, short: "About Your Pup", label: "01 About Your Pup" },
   { id: 2, short: "Service", label: "02 Service" },
   { id: 3, short: "Date & Time", label: "03 Date & Time" },
-  { id: 4, short: "About You", label: "04 About You" },
-  { id: 5, short: "Secure Your Appointment", label: "05 Secure Your Appointment" },
-  { id: 6, short: "Confirm", label: "06 Confirm" },
+  { id: 4, short: "Contact Details", label: "04 Contact Details" },
+  { id: 5, short: "Estimate", label: "05 Estimate" },
+  { id: 6, short: "Secure Your Appointment", label: "06 Secure Your Appointment" },
+  { id: 7, short: "Confirm", label: "07 Confirm" },
 ] as const;
 
 export const DEFAULT_AVAILABILITY_SERVICE_ID = "signature-bath-care";

@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 (globalThis as { React?: typeof React }).React = React;
 import { BookingCareOptionsStep } from "@/components/booking/BookingCareOptionsStep";
-import { BookingConfirmStep } from "@/components/booking/BookingConfirmStep";
+import { BookingEstimateStep } from "@/components/booking/BookingEstimateStep";
 import { BookingReviewQuote } from "@/components/booking/BookingReviewQuote";
 import { ServiceAreaRates } from "@/components/service-area/ServiceAreaRates";
 import { FeesPoliciesSection } from "@/components/services/FeesPoliciesSection";
@@ -46,7 +46,6 @@ import {
   getServicePriceEstimate,
   resolveAddOnCharges,
 } from "@/lib/services";
-import type { TravelQuote } from "@/lib/travel";
 import { readFileSync } from "node:fs";
 
 const PRIMARIES = [
@@ -371,7 +370,7 @@ describe("service price visibility", () => {
     assert.match(staffArea, /\$85/);
   });
 
-  it("hides mid-booking prices and shows the full quote only on review", () => {
+  it("hides guest prices before contact details and shows the full booking estimate afterward", () => {
     const primary = getServiceById("signature-bath-care");
     assert.ok(primary);
     const care = renderToStaticMarkup(
@@ -395,7 +394,7 @@ describe("service price visibility", () => {
 
     const hiddenTravel = bookingTravelAreaCopy("extended", false);
     const shownTravel = bookingTravelAreaCopy("extended", true);
-    assert.match(hiddenTravel.body, /will appear on Review & Confirm/);
+    assert.equal(hiddenTravel.body, "A travel fee applies. The fee will appear after you provide your contact informations.");
     assert.equal(hiddenTravel.showFee, false);
     assert.equal(shownTravel.showFee, true);
     assert.equal(bookingTravelAreaCopy("complimentary", false).showFee, false);
@@ -407,67 +406,33 @@ describe("service price visibility", () => {
     const priceGate = policies.lastIndexOf("showPrices ?", demattingFee);
     assert.ok(priceGate > 0 && priceGate < demattingFee);
 
-    const review = renderToStaticMarkup(
-      <BookingConfirmStep
-        pet={pet(12)}
-        service={primary}
-        addOnIds={[GENTLE_DEMATTING_ID, MINI_TRIM_ADD_ON_ID]}
-        addOnOptions={{}}
-        address={{
-          street: "100 Olive Ave",
-          city: "West Palm Beach",
-          state: "FL",
-          zip: "33401",
-        }}
-        travelQuote={{
-          distanceMiles: 4,
-          freeMiles: 10,
-          billableMiles: 0,
-          fee: 0,
-          withinServiceArea: true,
-          withinFreeRadius: true,
-          zone: "complimentary",
-          summary: "Within the service area",
-        } satisfies TravelQuote}
-        appointmentDate="2026-10-20"
-        appointmentTime="10:00–11:00 AM"
-        slotStartMinutes={600}
-        owner={{
-          firstName: "Tia",
-          lastName: "Francavilla",
-          email: "tia@example.com",
-          phone: "5613466778",
-          smsConsent: false,
-          photoMarketingConsent: false,
-          servicePoliciesConsent: false,
-        }}
-        paymentMethod={{
-          id: "22222222-2222-4222-8222-222222222222",
-          brand: "visa",
-          last4: "4242",
-          expMonth: 12,
-          expYear: 2030,
-          isDefault: true,
-        }}
-        idempotencyKey="33333333-3333-4333-8333-333333333333"
+    const renderEstimate = (distanceMiles: number) => renderToStaticMarkup(
+      <BookingEstimateStep
+        dogs={[{
+          pet: pet(12),
+          service: primary,
+          addOnIds: [GENTLE_DEMATTING_ID, MINI_TRIM_ADD_ON_ID],
+          addOnOptions: {},
+          spaGoals: [],
+        }]}
+        distanceMiles={distanceMiles}
         onBack={() => {}}
-        onReserved={() => {}}
+        onContinue={() => {}}
       />,
     );
-    assert.match(review, /Review &amp; Confirm/);
+    const review = renderEstimate(4);
+    assert.match(review, /Your booking estimate/);
     assert.match(review, /\$90\.00/);
     assert.match(review, /\$30\.00/);
-    assert.match(review, /Travel Fee/);
-    assert.match(review, /\$0\.00/);
+    assert.doesNotMatch(review, /Travel Fee/);
+    assert.match(renderEstimate(22), /Travel Fee/);
     assert.match(review, /Estimated Total/);
     assert.match(review, new RegExp(formatReviewMoney(120).replace("$", "\\$")));
     const reviewText = review.replaceAll("&#x27;", "'");
     assert.match(reviewText, new RegExp(GENTLE_DEMATTING_ASSESSMENT_NOTE));
     assert.match(reviewText, new RegExp(GENTLE_DEMATTING_EXCLUSION_NOTE));
     assert.match(reviewText, new RegExp(BOOKING_PRICE_DISCLAIMER));
-    assert.match(review, /No charge today/);
-    assert.match(review, /Cash or Zelle/);
-    assert.match(review, /Confirm &amp; Submit Booking/);
+    assert.match(review, /Continue to Payment/);
     assert.equal(review.includes("$0<"), false);
     assert.equal(review.includes("Complimentary"), false);
   });

@@ -22,14 +22,24 @@ import {
   formatPaymentMethodLabel,
   type PaymentMethodRecord,
 } from "@/lib/payments/types";
+import { createClient } from "@/lib/supabase/client";
 
 type Props = {
+  accountEmail: string;
   initialPaymentMethodId?: string | null;
   onBack: () => void;
   onComplete: (method: PaymentMethodRecord) => void;
 };
 
+async function requireBookingAccount(email: string) {
+  const { data: { user } } = await createClient().auth.getUser();
+  if (!email || user?.is_anonymous || user?.email?.toLowerCase() !== email.toLowerCase()) {
+    throw new Error("Go back to sign in with the account you used for this booking.");
+  }
+}
+
 export function BookingPaymentStep({
+  accountEmail,
   initialPaymentMethodId,
   onBack,
   onComplete,
@@ -49,7 +59,8 @@ export function BookingPaymentStep({
 
   useEffect(() => {
     let cancelled = false;
-    fetchCustomerPaymentMethods()
+    requireBookingAccount(accountEmail)
+      .then(fetchCustomerPaymentMethods)
       .then((result) => {
         if (cancelled) return;
         setPaymentMethods(result.methods);
@@ -89,7 +100,7 @@ export function BookingPaymentStep({
     return () => {
       cancelled = true;
     };
-  }, [initialPaymentMethodId]);
+  }, [accountEmail, initialPaymentMethodId]);
 
   const stripePromise = useMemo(
     () => (cardSetup ? stripePromiseFor(cardSetup.publishableKey) : null),
@@ -100,6 +111,7 @@ export function BookingPaymentStep({
     setAddingCard(true);
     setError(null);
     try {
+      await requireBookingAccount(accountEmail);
       const next = await createPaymentSetupIntent();
       setCardSetup(next);
     } catch (startError) {

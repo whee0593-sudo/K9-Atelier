@@ -124,7 +124,7 @@ export function bookingTravelAreaCopy(zone: string, showPrices: boolean) {
     heading: "Travel Fee",
     body: showPrices
       ? "A travel fee applies to this location."
-      : "A travel fee applies. The fee will appear on Review & Confirm.",
+      : "A travel fee applies. The fee will appear after you provide your contact informations.",
     showFee: showPrices,
   };
 }

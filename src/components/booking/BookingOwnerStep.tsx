@@ -10,9 +10,6 @@ import {
   bookingPrimaryBtnClass,
 } from "@/components/booking/booking-ui";
 import type { BookingPolicySectionId } from "@/components/booking/BookingPoliciesModal";
-import { BookingGroupReviewQuote } from "@/components/booking/BookingGroupReviewQuote";
-import { BookingReviewQuote } from "@/components/booking/BookingReviewQuote";
-import { quoteBookingDogs, type BookingDogService } from "@/lib/booking/dogs";
 import { createClient } from "@/lib/supabase/client";
 import { authErrorMessage } from "@/lib/auth/login-errors";
 import { isValidSmsPhone } from "@/lib/sms/phone";
@@ -41,8 +38,6 @@ export type BookingOwnerDetails = {
 };
 
 type Props = {
-  dogs: BookingDogService[];
-  distanceMiles: number;
   initial: BookingOwnerDetails;
   onBack: () => void;
   onOpenPolicy: (section: BookingPolicySectionId) => void;
@@ -73,8 +68,6 @@ function PolicyTermButton({
 }
 
 export function BookingOwnerStep({
-  dogs,
-  distanceMiles,
   initial,
   onBack,
   onOpenPolicy,
@@ -117,9 +110,9 @@ export function BookingOwnerStep({
       const supabase = createClient();
       supabase.auth.getUser().then(async ({ data: { user } }) => {
         if (cancelled) return;
-        setLoggedIn(Boolean(user));
-        if (user) {
-          setEmail(user.email ?? "");
+        setLoggedIn(Boolean(user?.email && !user.is_anonymous));
+        if (user?.email && !user.is_anonymous) {
+          setEmail(user.email);
           const { data } = await supabase
             .from("profiles")
             .select(
@@ -174,7 +167,7 @@ export function BookingOwnerStep({
     setError(null);
     try {
       const supabase = createClient();
-      const { error: signInError } = await supabase.auth.signInWithPassword({
+      const { data: auth, error: signInError } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password: signInPassword,
       });
@@ -182,6 +175,12 @@ export function BookingOwnerStep({
         setError(authErrorMessage(signInError.message));
         return;
       }
+      if (!auth.session || !auth.user?.email || auth.user.is_anonymous) {
+        throw new Error("Sign in with your customer account to continue.");
+      }
+      setEmail(auth.user.email);
+      setPassword("");
+      setSignInPassword("");
       const { data } = await supabase
         .from("profiles")
         .select(
@@ -193,8 +192,8 @@ export function BookingOwnerStep({
       if (data?.phone) setPhone(data.phone);
       setLoggedIn(true);
       setShowSignIn(false);
-    } catch {
-      setError("Could not sign in. Please try again.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not sign in. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -206,7 +205,7 @@ export function BookingOwnerStep({
       firstName,
       lastName,
       phone,
-      email: loggedIn ? undefined : email,
+      email,
     });
     if (missing.length > 0) {
       setError(formatMissingProfileFieldsMessage(missing));
@@ -221,6 +220,7 @@ export function BookingOwnerStep({
 
     setLoading(true);
     setError(null);
+    let accountEmail = email.trim();
     try {
       if (!loggedIn) {
         if (password.length < MIN_CUSTOMER_PASSWORD_LENGTH) {
@@ -247,18 +247,9 @@ export function BookingOwnerStep({
           }),
         });
         if (response.status === 409) {
-          setError(
-            <>
-              An account with this email already exists. Please{" "}
-              <Link
-                href="/login?next=/book"
-                className="inline-flex min-h-8 items-center rounded-sm bg-deep-lavender px-2.5 font-medium text-ivory hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-lavender"
-              >
-                sign in
-              </Link>
-              {" "}to continue.
-            </>,
-          );
+          setPassword("");
+          setShowSignIn(true);
+          setError("An account with this email already exists. Sign in here to keep your booking details and continue.");
           return;
         }
         const body = (await response.json().catch(() => ({}))) as {
@@ -268,13 +259,18 @@ export function BookingOwnerStep({
           throw new Error(body.error ?? "Could not create your account.");
         }
         const supabase = createClient();
-        const { error: signInError } = await supabase.auth.signInWithPassword({
+        const { data: auth, error: signInError } = await supabase.auth.signInWithPassword({
           email: email.trim(),
           password,
         });
-        if (signInError) {
-          throw new Error(authErrorMessage(signInError.message));
+        if (signInError || !auth.session || !auth.user?.email || auth.user.is_anonymous) {
+          setPassword("");
+          setShowSignIn(true);
+          setError("Your account was created. Sign in here to continue.");
+          return;
         }
+        accountEmail = auth.user.email;
+        setPassword("");
       } else {
         await persistLoggedInProfile();
       }
@@ -282,7 +278,7 @@ export function BookingOwnerStep({
       onComplete({
         firstName: firstName.trim(),
         lastName: lastName.trim(),
-        email: email.trim(),
+        email: accountEmail,
         phone: phone.trim(),
         smsConsent,
         photoMarketingConsent,
@@ -303,40 +299,18 @@ export function BookingOwnerStep({
     );
   }
 
-  const quotes = quoteBookingDogs(dogs, distanceMiles);
-  const [firstQuote] = quotes;
-
   return (
     <section>
       <button type="button" onClick={onBack} className={bookingBackLinkClass}>
         ← Back
       </button>
-      <section className="mt-8" aria-labelledby="booking-estimate-heading">
-        <h2 id="booking-estimate-heading" className="font-display text-3xl text-ink md:text-4xl">
-          Your booking estimate
-        </h2>
-        {dogs.length > 1 ? (
-          <BookingGroupReviewQuote dogs={dogs} quotes={quotes} />
-        ) : firstQuote ? (
-          <div className={`${bookingNoticeClass} mt-6`}>
-            <BookingReviewQuote quote={firstQuote} showServiceEstimateNote={false} />
-          </div>
-        ) : (
-          <p role="alert" className="font-body mt-4 text-sm text-ink">
-            Please go back and check your dog&apos;s service and weight to see an estimate.
-          </p>
-        )}
-      </section>
-      <p className="font-body mt-8 text-[12px] font-medium uppercase tracking-[0.18em] text-taupe">
-        About You
-      </p>
-      <h2 className="font-display mt-4 text-3xl text-ink md:text-4xl">
+      <h2 className="font-display mt-8 text-3xl text-ink md:text-4xl">
         How may we reach you?
       </h2>
       <p className="font-body mt-4 text-sm leading-relaxed text-taupe">
         {loggedIn
           ? "Confirm the owner details we should keep on this household profile."
-          : "These details create your K9 Atelier profile. Add a login password so you can return to manage this appointment."}
+          : "Enter your name, email address and mobile number, then choose a password. Your account is required before you can add a card."}
       </p>
 
       {!loggedIn ? (
@@ -377,18 +351,19 @@ export function BookingOwnerStep({
               </button>
               <button
                 type="button"
-                onClick={() => setShowSignIn(false)}
+                onClick={() => { setShowSignIn(false); setError(null); }}
                 className={`${bookingBackLinkClass} mt-2 block`}
               >
-                New here? Create a profile instead
+                New here? Create an account
               </button>
+              {error && <p role="alert" className="font-body text-sm text-red-800">{error}</p>}
             </form>
           ) : (
             <p className="font-body text-sm text-taupe">
               Already have an account?{" "}
               <button
                 type="button"
-                onClick={() => setShowSignIn(true)}
+                onClick={() => { setShowSignIn(true); setError(null); }}
                 className="text-ink underline"
               >
                 Sign in
@@ -453,10 +428,12 @@ export function BookingOwnerStep({
               <span className={bookingLabelClass}>Create a login password *</span>
               <input
                 type="password"
+                name="password"
                 autoComplete="new-password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 minLength={MIN_CUSTOMER_PASSWORD_LENGTH}
+                maxLength={72}
                 className={bookingFieldClass}
                 required
               />
@@ -594,7 +571,7 @@ export function BookingOwnerStep({
             disabled={loading}
             className={`${bookingPrimaryBtnClass} mt-4`}
           >
-            {loading ? "Saving…" : "Continue"}
+            {loading ? "Saving…" : loggedIn ? "View Booking Estimate" : "Create Account & Continue"}
           </button>
         </form>
       )}
