@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { formatPrice } from "@/lib/business";
 import {
   CREATIVE_ACCENT_COLORING_ID,
@@ -35,6 +36,9 @@ import {
   bookingPrimaryBtnClass,
   bookingSecondaryBtnClass,
 } from "@/components/booking/booking-ui";
+
+const creativeActionClass =
+  "inline-flex min-h-9 w-fit items-center justify-center rounded-sm border border-champagne px-3 text-sm font-medium text-ink transition hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-lavender";
 
 type Props = {
   pet: PetProfile;
@@ -293,14 +297,20 @@ export function BookingCareOptionsStep({
                         <div className="space-y-3 px-4 pb-4">
                           {opt.description && <p className="leading-relaxed">{opt.description}</p>}
                           {guestNotice ? (
-                            <p className="text-ink">{guestNotice}</p>
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                              <p className="text-ink">{guestNotice}</p>
+                              <Link href="/contact" className={creativeActionClass}>
+                                Contact
+                              </Link>
+                            </div>
                           ) : (
                             <button
                               type="button"
-                              className={bookingSecondaryBtnClass}
+                              className={creativeActionClass}
+                              aria-label={`${selected ? "Remove" : "Add"} ${opt.name}`}
                               onClick={() => selected ? onToggle(creative.id) : onOptionChange(creative.id, opt.name)}
                             >
-                              {selected ? "Remove" : "Add"} {opt.name}
+                              {selected ? "Remove" : "Add"}
                             </button>
                           )}
                         </div>
