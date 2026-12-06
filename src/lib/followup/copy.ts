@@ -35,14 +35,7 @@ export function buildNextDayFollowUpSms(input: FollowUpNames) {
   const petName = followUpPetName(input.petName);
   const verb = (input.petCount ?? 1) > 1 ? "are" : "is";
   return [
-    `Hi ${firstName}! This is Penny from K9 Atelier. Just checking in to see how ${petName} ${verb} doing after yesterday's groom. 💜`,
-    "",
-    `If you have any questions or feedback, please feel free to text me anytime. And if you loved ${petName}'s experience, I'd really appreciate a quick Google review:`,
-    "",
-    followUpReviewUrl(),
-    "",
-    `Thank you again for trusting me with ${petName}!`,
-    "",
+    `Hi ${firstName}, it's Penny from K9 Atelier! I hope ${petName} ${verb} doing great after yesterday's groom. 💜 Text me anytime with questions or feedback. If you loved the groom, I'd appreciate a Google review: ${followUpReviewUrl()}`,
     SMS_OPT_OUT,
   ].join("\n");
 }
