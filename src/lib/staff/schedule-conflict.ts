@@ -3,6 +3,7 @@ import {
   addressAllowedForPlan,
   chainSameAddressVisits,
   getDayBounds,
+  getRoutingConfig,
   listAvailableHourStarts,
   listBookingStartMinutes,
   zoneLabel,
@@ -11,6 +12,20 @@ import {
   type RouteStop,
 } from "@/lib/booking-schedule";
 import { formatMinutesLabel } from "@/lib/appointments/closures";
+
+export function describeStaffSlotRestrictions(input: {
+  dateClosed: boolean;
+  blocked: boolean;
+  bookedCount: number;
+  driveFits: boolean;
+}) {
+  const config = getRoutingConfig();
+  const warnings: string[] = [];
+  if (input.dateClosed || input.blocked) warnings.push("The visit overlaps closed or blocked calendar time.");
+  if (input.bookedCount >= config.maxAppointmentsPerDay) warnings.push("That date has reached its appointment limit.");
+  if (!input.driveFits) warnings.push("The drive to or from an adjacent appointment exceeds " + config.maxAdjacentDriveMinutes + " minutes or could not be verified.");
+  return warnings.join(" ");
+}
 
 export function describeStaffZoneConflict(
   plan: DayPlanRecord | null,

@@ -32,6 +32,7 @@ import {
 import { applyBlocksToSlots, appointmentOverlapsBlocks, groupBlocksByDate } from "@/lib/appointments/availability-blocks";
 import { loadAvailabilityBlocks } from "@/lib/appointments/availability-block-store";
 import {
+  describeStaffSlotRestrictions,
   describeStaffZoneConflict,
   listStaffOverrideHourStarts,
   retainConflicts,
@@ -466,7 +467,7 @@ export async function getAvailabilityForAddress(input: {
 
     const closure = closures.get(date) ?? null;
     const dayBlocks = blocksByDate.get(date) ?? [];
-    if (closure?.closedAllDay || dayBlocks.some((block) => block.allDay)) {
+    if (!input.staffBooking && (closure?.closedAllDay || dayBlocks.some((block) => block.allDay))) {
       return { date, available: false, slots: [] as number[] };
     }
 
@@ -475,7 +476,7 @@ export async function getAvailabilityForAddress(input: {
       bookedCount: 0,
     };
 
-    if (occupied.bookedCount >= getRoutingConfig().maxAppointmentsPerDay) {
+    if (!input.staffBooking && occupied.bookedCount >= getRoutingConfig().maxAppointmentsPerDay) {
       return { date, available: false, slots: [] as number[] };
     }
 
@@ -499,16 +500,19 @@ export async function getAvailabilityForAddress(input: {
         zoneConflict: describeStaffZoneConflict(plan, input.zip, input.point, route),
         route,
       });
-      const gated = applyClosureToSlots(override.slots.filter((start) =>
-        isBookingStartInFuture(date, start) && adjacentDriveFits(occupied.stops, input.point, start, route)), closure);
-      const withBlocks = applyBlocksToSlots(gated.slots, dayBlocks, 1);
-      const conflicts = retainConflicts(withBlocks.slots, override.conflicts);
-      return {
-        date,
-        available: withBlocks.slots.length > 0,
-        slots: withBlocks.slots,
-        conflicts,
-      };
+      const slots = override.slots.filter((start) => isBookingStartInFuture(date, start));
+      const conflicts = retainConflicts(slots, override.conflicts);
+      const duration = staffDurations.reduce((sum, minutes) => sum + minutes, 0);
+      for (const start of slots) {
+        const warning = describeStaffSlotRestrictions({
+          dateClosed: isSlotClosed(closure, start),
+          blocked: appointmentOverlapsBlocks(dayBlocks, start, duration),
+          bookedCount: occupied.bookedCount,
+          driveFits: adjacentDriveFits(occupied.stops, input.point, start, route),
+        });
+        if (warning) conflicts[String(start)] = [conflicts[String(start)], warning].filter(Boolean).join(" ");
+      }
+      return { date, available: slots.length > 0, slots, conflicts };
     }
 
     const openSlots = listAvailableHourStarts(
@@ -582,14 +586,13 @@ export async function assignArrivalWindow(input: {
   }
 
   const closure = closuresResult.closures.get(input.date) ?? null;
-  if (
-    isSlotClosed(closure, input.slotStartMinutes) ||
-    appointmentOverlapsBlocks(
-      blocksResult.blocks,
-      input.slotStartMinutes,
-      input.allowUnfittedStart ? 1 : input.durationMinutes,
-    )
-  ) {
+  const dateClosed = isSlotClosed(closure, input.slotStartMinutes);
+  const blocked = appointmentOverlapsBlocks(
+    blocksResult.blocks,
+    input.slotStartMinutes,
+    input.allowUnfittedStart && !input.staffBooking ? 1 : input.durationMinutes,
+  );
+  if (!input.staffBooking && (dateClosed || blocked)) {
     return { error: "slot_unavailable" as const };
   }
 
@@ -602,19 +605,17 @@ export async function assignArrivalWindow(input: {
   const plan = resolveOccupiedDayPlan(input.date, stored, occupied);
   const route = await loadRoutes(plan, input.point, occupied.stops);
   const zoneConflict = describeStaffZoneConflict(plan, input.zip, input.point, route);
-  if (zoneConflict) {
-    if (!input.staffBooking) return { error: "slot_unavailable" };
-    if (!input.acknowledgeScheduleConflict) {
-      return { error: "schedule_conflict", message: zoneConflict };
+  const driveFits = adjacentDriveFits(occupied.stops, input.point, input.slotStartMinutes, route);
+  if (input.staffBooking) {
+    const warning = describeStaffSlotRestrictions({
+      dateClosed, blocked, bookedCount: occupied.bookedCount, driveFits,
+    });
+    const conflict = [zoneConflict, warning].filter(Boolean).join(" ");
+    if (conflict && !input.acknowledgeScheduleConflict) {
+      return { error: "schedule_conflict", message: conflict };
     }
-  }
-
-  if (occupied.bookedCount >= getRoutingConfig().maxAppointmentsPerDay) {
-    return { error: "slot_unavailable" as const };
-  }
-
-  if (!adjacentDriveFits(occupied.stops, input.point, input.slotStartMinutes, route)) {
-    return { error: "slot_unavailable" as const };
+  } else if (zoneConflict || !driveFits || occupied.bookedCount >= getRoutingConfig().maxAppointmentsPerDay) {
+    return { error: "slot_unavailable" };
   }
 
   const insertion = findRouteInsertionAtHour(
@@ -626,7 +627,12 @@ export async function assignArrivalWindow(input: {
     route,
   );
   if (!insertion) {
-    if (!input.allowUnfittedStart && !zoneConflict) return { error: "slot_unavailable" as const };
+    if (!input.allowUnfittedStart && !(input.staffBooking && input.acknowledgeScheduleConflict)) {
+      if (input.staffBooking) {
+        return { error: "schedule_conflict", message: "The visit does not fit the estimated route schedule." };
+      }
+      return { error: "slot_unavailable" };
+    }
     return {
       insertion: {
         scheduledStart: input.slotStartMinutes,

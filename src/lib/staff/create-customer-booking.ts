@@ -612,9 +612,7 @@ export async function createStaffCustomerBooking(
     durations: plannedVisits.durations,
     stops: occupied.stops,
   });
-  const overrideSchedule = Boolean(
-    scheduleConflict && input.acknowledgeScheduleConflict,
-  );
+  const overrideSchedule = input.acknowledgeScheduleConflict;
   if (scheduleConflict && !input.acknowledgeScheduleConflict) {
     return { error: "schedule_conflict", message: scheduleConflict };
   }

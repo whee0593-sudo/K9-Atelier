@@ -6,7 +6,8 @@ import {
   type AvailabilityBlock,
 } from "@/lib/appointments/availability-blocks";
 import { isOperationalAdminAppointment } from "@/lib/appointments/operational-visibility";
-import { findRouteInsertionAtHour } from "@/lib/booking-schedule";
+import { describeStaffSlotRestrictions } from "@/lib/staff/schedule-conflict";
+import { adjacentDriveFits, findRouteInsertionAtHour } from "@/lib/booking-schedule";
 
 const base = { lat: 26.845, lon: -80.107 };
 const jupiter = { lat: 26.934, lon: -80.094 };
@@ -21,6 +22,18 @@ const middayBlock: AvailabilityBlock = {
 };
 
 describe("staff reschedule availability", () => {
+  it("warns about the return drive for a 2 p.m. staff booking after a 10 a.m. visit", () => {
+    const morning = { ...jupiter, scheduledStart: 600, durationMinutes: 83 };
+    const driveFits = adjacentDriveFits([morning], base, 840, () => ({ miles: 12, minutes: 25 }));
+    assert.equal(driveFits, false);
+    assert.match(describeStaffSlotRestrictions({
+      dateClosed: false,
+      blocked: false,
+      bookedCount: 1,
+      driveFits,
+    }), /15 minutes/);
+  });
+
   it("accepts a free arrival window", () => {
     const placed = findRouteInsertionAtHour(base, [], jupiter, 90, 9 * 60);
     assert.ok(placed);
