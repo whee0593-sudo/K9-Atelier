@@ -128,6 +128,7 @@ const ADD_ON_ONLY_SERVICE_IDS = [
   "dematting-brush-out",
   "deshedding-treatment",
   "mini-trim",
+  "nail-trim",
 ];
 
 function isAddOnOnlyService(serviceId: string) {
@@ -380,24 +381,28 @@ const ADD_ON_MATRIX: Record<string, Record<string, AddOnAvailability>> = {
     [DESHEDDING_ADD_ON_ID]: "selectable",
     [SENIOR_CARE_ADD_ON_ID]: "selectable",
     "mini-trim": "selectable",
+    "nail-trim": "selectable",
   },
   "show-level-coat-care": {
     [GENTLE_DEMATTING_ID]: "selectable",
     [DESHEDDING_ADD_ON_ID]: "selectable",
     [SENIOR_CARE_ADD_ON_ID]: "selectable",
     "mini-trim": "included",
+    "nail-trim": "selectable",
   },
   "luxury-spa-day": {
     [GENTLE_DEMATTING_ID]: "selectable",
     [DESHEDDING_ADD_ON_ID]: "included",
     [SENIOR_CARE_ADD_ON_ID]: "selectable",
     "mini-trim": "included",
+    "nail-trim": "selectable",
   },
   "custom-full-haircut": {
     [GENTLE_DEMATTING_ID]: "selectable",
     [DESHEDDING_ADD_ON_ID]: "selectable",
     [SENIOR_CARE_ADD_ON_ID]: "selectable",
     "mini-trim": "included",
+    "nail-trim": "selectable",
   },
   "hand-stripping": {
     [GENTLE_DEMATTING_ID]: "selectable",
@@ -481,6 +486,7 @@ const KNOWN_ADD_ON_IDS = new Set<string>([
   DESHEDDING_ADD_ON_ID,
   SENIOR_CARE_ADD_ON_ID,
   MINI_TRIM_ADD_ON_ID,
+  "nail-trim",
   CREATIVE_ACCENT_COLORING_ID,
 ]);
 

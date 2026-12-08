@@ -581,6 +581,19 @@
           ]
         },
         {
+          "id": "nail-trim",
+          "name": "Nail Trim & File",
+          "nameZh": "剪指甲并磨平",
+          "description": "Gentle nail trimming and filing to smooth the edges.",
+          "descriptionZh": "为狗狗轻柔修剪指甲，并磨平边缘。",
+          "pricingType": "add_on",
+          "tiers": [
+            { "weightTier": "under15", "priceFrom": 30 },
+            { "weightTier": "15to30", "priceFrom": 40 },
+            { "weightTier": "31to45", "priceFrom": 50 }
+          ]
+        },
+        {
           "id": "mini-trim",
           "name": "Mini Trim",
           "description": "Eyes, feet & sanitary areas only.",

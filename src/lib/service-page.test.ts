@@ -230,6 +230,7 @@ describe("service page helpers", () => {
       "dematting-brush-out",
       "deshedding-treatment",
       "mini-trim",
+      "nail-trim",
     ]);
   });
 

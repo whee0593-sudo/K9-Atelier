@@ -218,6 +218,7 @@ export const ADD_ON_IDS = [
   "dematting-brush-out",
   "deshedding-treatment",
   "mini-trim",
+  "nail-trim",
 ] as const;
 
 export const SERVICE_ANCHORS: Record<string, string> = {
