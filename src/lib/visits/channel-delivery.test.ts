@@ -143,6 +143,8 @@ describe("independent email and SMS delivery", () => {
       path.join(process.cwd(), "src/lib/followup/send.ts"),
       "utf8",
     );
+    assert.match(followUp, /sendSmsDelivery\(/);
+    assert.doesNotMatch(followUp, /sendEmailDelivery|buildNextDayFollowUpEmail|email:/);
     assert.match(followUp, /followUpDecision/);
     assert.match(followUp, /service_ended_at/);
     assert.equal(followUp.includes("NEXT_DAY_FOLLOWUP_CATCHUP"), false);

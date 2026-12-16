@@ -3,9 +3,7 @@ import { hasSupabaseAdminConfig } from "@/lib/supabase/env";
 import { mapAppointmentRowToAdminRecord } from "@/lib/appointments/map";
 import type { AppointmentRow } from "@/lib/appointments/types";
 import { buildCommunicationContext } from "@/lib/communications/context";
-import { isEmailConfigured, sendEmailDelivery } from "@/lib/email/resend";
 import {
-  buildNextDayFollowUpEmail,
   buildNextDayFollowUpSms,
 } from "@/lib/followup/copy";
 import {
@@ -72,7 +70,7 @@ export async function sendNextDayFollowUp(
   if (hourInBusinessTimezone(now) !== 10) {
     return { sent: 0, skipped: 0, failed: 0, reason: "outside_10am_window" };
   }
-  if (!isEmailConfigured() && !isSmsConfigured()) {
+  if (!isSmsConfigured()) {
     return {
       sent: 0,
       skipped: 0,
@@ -130,11 +128,8 @@ export async function sendNextDayFollowUp(
       petName: formatVisitPetNames(petNames, anchor.petName),
       petCount: petNames.length,
     };
-    const email = anchor.customerEmail.trim();
     const phone = normalizePhoneToE164(anchor.customerPhone ?? "");
-    const canEmail = Boolean(email) && isEmailConfigured();
-    const canSms = Boolean(phone) && isSmsConfigured();
-    if (!canEmail && !canSms) {
+    if (!phone) {
       skipped += 1;
       continue;
     }
@@ -153,55 +148,35 @@ export async function sendNextDayFollowUp(
         dedupe: anchor.visitId ? "visit" : "appointment",
       });
 
-    const letter = buildNextDayFollowUpEmail(names);
     const smsBody = buildNextDayFollowUpSms(names);
     const channels = await deliverVisitChannels({
       visitId: anchor.visitId,
       event: "next_day_followup",
-      email: canEmail
-        ? () =>
-            sendEmailDelivery({
-              to: email,
-              subject: letter.subject,
-              text: letter.text,
-              html: letter.html,
-              communication: contextFor(email),
-            })
-        : undefined,
-      sms:
-        canSms && phone
-          ? async () => {
-              const smsOutcome = await sendSmsDelivery({
-                to: phone,
-                body: smsBody,
-                communication: contextFor(phone),
-              });
-              if (smsOutcome === "delivered") {
-                await recordCustomerSms({
-                  direction: "outbound",
-                  phone,
-                  body: smsBody,
-                  customerId: anchor.customerId,
-                  customerName: anchor.customerName,
-                  petNames,
-                });
-              }
-              return smsOutcome;
-            }
-          : undefined,
+      sms: async () => {
+        const smsOutcome = await sendSmsDelivery({
+          to: phone,
+          body: smsBody,
+          communication: contextFor(phone),
+        });
+        if (smsOutcome === "delivered") {
+          await recordCustomerSms({
+            direction: "outbound",
+            phone,
+            body: smsBody,
+            customerId: anchor.customerId,
+            customerName: anchor.customerName,
+            petNames,
+          });
+        }
+        return smsOutcome;
+      },
     });
 
-    const attempted = [channels.email, channels.sms].filter(
-      (result) => result !== "absent",
-    );
-    const newlySent = attempted.some((result) => result === "sent");
+    const newlySent = channels.sms === "sent";
     if (newlySent) {
       await recordVisitNotificationSent(anchor.visitId, "google_review_request");
     }
-    const settled = attempted.every(
-      (result) => result === "sent" || result === "skipped",
-    );
-    if (!settled) {
+    if (!newlySent && channels.sms !== "skipped") {
       failed += 1;
       continue;
     }

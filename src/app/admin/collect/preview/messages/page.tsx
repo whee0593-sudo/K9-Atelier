@@ -4,7 +4,6 @@ import {
   buildChargeReceiptEmail,
 } from "@/lib/charges/receipts";
 import {
-  buildNextDayFollowUpEmail,
   buildNextDayFollowUpSms,
 } from "@/lib/followup/copy";
 
@@ -14,12 +13,11 @@ export default function ReceiptMessagePreviewPage() {
   if (!charge) return null;
 
   const email = buildChargeReceiptEmail(context.appointment, charge);
-  const thankYouSms = buildAfterVisitThankYouSms(context.appointment);
+  const thankYouSms = buildAfterVisitThankYouSms(context.appointment, charge);
   const followUp = {
     firstName: context.appointment.customerFirstName,
     petName: context.appointment.petName,
   };
-  const followUpEmail = buildNextDayFollowUpEmail(followUp);
   const followUpSms = buildNextDayFollowUpSms(followUp);
 
   return (
@@ -49,17 +47,6 @@ export default function ReceiptMessagePreviewPage() {
           <div className="mt-4 whitespace-pre-wrap rounded-[18px] rounded-bl-md bg-white px-4 py-3 text-[15px] leading-[1.5] break-words text-[#2F2930] shadow-[0_4px_16px_rgba(47,41,48,0.06)]">
             {followUpSms}
           </div>
-        </div>
-      </section>
-
-      <section>
-        <h2 className="font-display text-3xl text-[#2F2930]">Next-day follow-up email</h2>
-        <div className="mt-6 overflow-hidden rounded-[8px] border border-[#E7DED2] bg-[#FAF6EF]">
-          <iframe
-            title="Next-day follow-up email"
-            srcDoc={followUpEmail.html}
-            className="h-[760px] w-full border-0 bg-[#FAF6EF]"
-          />
         </div>
       </section>
 

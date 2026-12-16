@@ -88,7 +88,8 @@ describe("receipt email subject", () => {
         assert.match(email.text, /\$48\.00/);
         const sms = buildAfterVisitThankYouSms(record, charge);
         assert.equal(sms, [
-          `Thank you for trusting your ${names.length > 1 ? "pups" : "pup"} with K9 Atelier. The receipt is sent to your email. We look forward to seeing you again!💜`,
+          `The receipt is sent to your email. Thank you for trusting your ${names.length > 1 ? "pups" : "pup"} with K9 Atelier.💜`,
+          "",
           "Reply STOP to opt out.",
         ].join("\n"));
       });

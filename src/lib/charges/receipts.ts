@@ -105,7 +105,8 @@ export function buildAfterVisitThankYouSms(
         .map((name) => name?.trim()).filter(Boolean)).size;
   const pups = petCount > 1 ? "pups" : "pup";
   return [
-    `Thank you for trusting your ${pups} with K9 Atelier. The receipt is sent to your email. We look forward to seeing you again!💜`,
+    `The receipt is sent to your email. Thank you for trusting your ${pups} with K9 Atelier.💜`,
+    "",
     "Reply STOP to opt out.",
   ].join("\n");
 }
