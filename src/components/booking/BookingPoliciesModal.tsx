@@ -44,8 +44,6 @@ const fleaLineItems =
   fleaFee && "lineItems" in fleaFee && Array.isArray(fleaFee.lineItems)
     ? (fleaFee.lineItems as Array<{ name: string; rate: number }>)
     : [];
-const medicatedRate = fleaLineItems[0]?.rate ?? 20;
-const sanitationRate = fleaLineItems[1]?.rate ?? 20;
 
 const behaviorFee = business.fees.find((fee) => fee.id === "behavior-fee");
 const behaviorMin =
@@ -339,14 +337,9 @@ export function BookingPoliciesModal({
               <p>{policyCopy.flea}</p>
               {showPrices ? (
                 <div>
-                  <PolicyPriceRow
-                    label="Medicated Treatment"
-                    value={`From ${formatPrice(medicatedRate)}`}
-                  />
-                  <PolicyPriceRow
-                    label="Vehicle Sanitation"
-                    value={`From ${formatPrice(sanitationRate)}`}
-                  />
+                  {fleaLineItems.map((item) => (
+                    <PolicyPriceRow key={item.name} label={item.name} value={formatPrice(item.rate)} />
+                  ))}
                 </div>
               ) : null}
             </div>

@@ -258,14 +258,8 @@
       "description": "Every appointment begins with a thorough health and skin check. If parasites (fleas or ticks) are discovered on your pet, we will notify you immediately and perform a mandatory specialized medicated bath to protect your pet and prevent contamination. This additional fee covers the medicated shampoo treatment and complete sanitation of the mobile vehicle.",
       "lineItems": [
         {
-          "name": "Medicated Flea & Tick Shampoo",
-          "rate": 20,
-          "note": "Mandatory surcharge applied automatically upon discovery of fleas or ticks during pre-groom inspection"
-        },
-        {
-          "name": "Vehicle Sanitation & Deep Clean",
-          "rate": 20,
-          "note": "Required for all parasite encounters to protect subsequent clients"
+          "name": "Flea & Tick Medicated Bath and Vehicle Sanitation",
+          "rate": 40
         }
       ]
     },

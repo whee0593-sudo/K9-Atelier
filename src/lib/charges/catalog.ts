@@ -50,6 +50,11 @@ export function catalogChargeGroups(weightLbs: number | null): CatalogChargeGrou
           // Default price; staff can adjust each line before customer confirmation.
           suggestedAmount: 30,
         });
+        const fee = business.fees.find((entry) => entry.id === "flea-tick-fee");
+        const item = fee?.lineItems?.[0];
+        if (fee && item) {
+          items.push({ id: fee.id, name: item.name, suggestedAmount: item.rate });
+        }
       }
       return {
         id: category.id,

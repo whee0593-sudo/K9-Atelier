@@ -35,20 +35,19 @@ export function FeesPoliciesSection({
         >
           <p className="font-body text-base leading-relaxed text-ink">
             If fleas or ticks are found, we will notify you. A medicated bath
-            and vehicle sanitation are required; both fees apply.
+            and vehicle sanitation are required. One fee covers both.
           </p>
           {showPrices ? (
             <ul className="mt-4 space-y-2 text-base text-ink">
               {fleaItems.map((item) => (
                 <li key={item.name}>
-                  {item.name}: From {formatPrice(item.rate)}
+                  {item.name}: {formatPrice(item.rate)}
                 </li>
               ))}
             </ul>
           ) : (
             <p className="font-body mt-4 text-base text-ink">
-              Any treatment or sanitation charge is included in the estimate
-              when you confirm the appointment.
+              One fee covers the medicated bath and vehicle sanitation.
             </p>
           )}
         </PolicyAccordion>

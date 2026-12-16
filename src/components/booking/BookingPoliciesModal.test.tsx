@@ -51,9 +51,11 @@ describe("concise booking policy modal", () => {
     assert.equal(render("travel").includes("$7"), false);
   });
   it("keeps treatment, sanitation and extra-care fee visibility", () => {
-    assert.match(render("flea", true), /Medicated Treatment/);
+    assert.match(render("flea", true), /Medicated Bath/);
     assert.match(render("flea", true), /Vehicle Sanitation/);
-    assert.equal(render("flea").includes("From $20"), false);
+    assert.match(render("flea", true), /\$40/);
+    assert.doesNotMatch(render("flea", true), /\$20/);
+    assert.doesNotMatch(render("flea"), /\$40/);
     assert.match(render("special-handling", true), /Dematting Fee/);
     assert.match(render("special-handling", true), /Special Handling/);
     assert.equal(render("special-handling").includes("From $30"), false);

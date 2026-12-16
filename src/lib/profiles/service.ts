@@ -12,14 +12,13 @@ import {
 } from "@/lib/profiles/types";
 
 const PROFILE_SELECT =
-  "id, email, first_name, last_name, phone, birthday, preferred_contact, emergency_contact_name, emergency_contact_phone, emergency_contact_relationship, household_allergy_status, household_allergy_details";
+  "id, email, first_name, last_name, phone, preferred_contact, emergency_contact_name, emergency_contact_phone, emergency_contact_relationship, household_allergy_status, household_allergy_details";
 
 function toUpdateRow(input: CustomerProfileWriteInput) {
   const row: Record<string, string | null> = {
     first_name: input.firstName,
     last_name: input.lastName,
     phone: input.phone || null,
-    ...(input.birthday !== undefined ? { birthday: input.birthday } : {}),
     preferred_contact: input.preferredContact,
     emergency_contact_name: input.emergencyContactName,
     emergency_contact_phone: input.emergencyContactPhone,
@@ -86,7 +85,7 @@ export async function updateOwnProfilePatch(input: Partial<CustomerProfileWriteI
   if (!user) return { error: "unauthenticated" as const };
   const db = await createAuthenticatedSupabaseClient();
   const columns = {
-    firstName: "first_name", lastName: "last_name", phone: "phone", birthday: "birthday",
+    firstName: "first_name", lastName: "last_name", phone: "phone",
     preferredContact: "preferred_contact", emergencyContactName: "emergency_contact_name",
     emergencyContactPhone: "emergency_contact_phone", emergencyContactRelationship: "emergency_contact_relationship",
     householdAllergyStatus: "household_allergy_status", householdAllergyDetails: "household_allergy_details",
