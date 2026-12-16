@@ -84,17 +84,51 @@ describe("multi-dog customer booking", () => {
       /\+ Add Another Dog<\/button><button[^>]*>Continue<\/button>/,
     );
   });
-  it("keeps the dog-details step as one dog and offers a way back from an accidental addition", () => {
+  it("offers multi-selection and a way back from an accidental addition", () => {
     const html = renderToStaticMarkup(
       <BookingDogStep
+        picked={[]}
+        onResetDraft={() => {}}
+        onPick={() => {}}
         draftPet={pet}
         onDraftChange={() => {}}
         onContinue={() => {}}
         onBack={() => {}}
       />,
     );
-    assert.equal(html.includes("Add Another Dog"), false);
+    assert.match(html, /Which dogs would you like to book/);
     assert.ok(html.includes("Back to your dogs"));
+  });
+  it("shows both selected dogs and advances to the next dog before scheduling", () => {
+    const html = renderToStaticMarkup(
+      <BookingDogStep
+        picked={[pet, { ...pet, id: "coco", name: "Coco" }]}
+        onResetDraft={() => {}}
+        onPick={() => {}}
+        draftPet={createDraftBookingPet()}
+        onDraftChange={() => {}}
+        onContinue={() => {}}
+      />,
+    );
+    assert.equal(html.match(/type="checkbox"/g)?.length, 2);
+    assert.equal(html.match(/checked=""/g)?.length, 2);
+    assert.match(html, /Continue with 2 Dogs/);
+    assert.match(html, /Add a New Dog/);
+    const care = renderToStaticMarkup(
+      <BookingCareOptionsStep
+        pet={pet}
+        primaryService={service}
+        selectedIds={[]}
+        addOnOptions={{}}
+        onToggle={() => {}}
+        onOptionChange={() => {}}
+        onBack={() => {}}
+        onContinue={() => {}}
+        nextDogName="Coco"
+      />,
+    );
+    assert.match(care, /Next: Coco/);
+    assert.doesNotMatch(care, /Add Another Dog/);
   });
   it("reports every invalid dog before any group save", () => {
     const second = { ...createDraftBookingPet(), name: "Max" };

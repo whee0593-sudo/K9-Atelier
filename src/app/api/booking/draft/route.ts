@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 
 const cookieName = "__Host-k9-booking-draft";
 const maxBytes = 48 * 1024;
-const draftKeys = new Set(["dog", "selectedDog", "dogs", "service", "serviceConfirmed",
+const draftKeys = new Set(["dog", "selectedDog", "pendingDogs", "dogs", "service", "serviceConfirmed",
   "careConfirmed", "addOns", "options", "goals", "address", "schedule", "owner", "referralCode"]);
 const forbiddenKey = /password|secret|cardnumber|verificationcode|cvc|cvv|paymentmethod|fingerprint/i;
 

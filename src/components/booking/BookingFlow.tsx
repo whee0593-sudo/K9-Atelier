@@ -69,6 +69,7 @@ export function BookingFlow({
 }) {
   const [draftPet, setDraftPet] = useState<PetProfile>(() => createDraftBookingPet());
   const [selectedPet, setSelectedPet] = useState<PetProfile | null>(null);
+  const [pendingDogs, setPendingDogs] = useState<PetProfile[]>([]);
   const [bookedDogs, setBookedDogs] = useState<BookingDogService[]>([]);
   const [savingDogs, setSavingDogs] = useState(false);
   const [dogsError, setDogsError] = useState<string | null>(null);
@@ -124,6 +125,7 @@ export function BookingFlow({
   const draftStatus = useBookingDraft({
     dog: draftPet,
     selectedDog: selectedPet,
+    pendingDogs,
     dogs: bookedDogs.map(({ service, ...dog }) => ({ ...dog, serviceId: service.id })),
     service: selectedService?.id ?? null,
     serviceConfirmed,
@@ -136,6 +138,7 @@ export function BookingFlow({
     owner: ownerDraft ?? owner,
     referralCode,
   }, (saved) => {
+    if (Array.isArray(saved.pendingDogs)) setPendingDogs(saved.pendingDogs);
     if (saved.dog) setDraftPet(saved.dog);
     if (saved.selectedDog) setSelectedPet(saved.selectedDog);
     const service = saved.service ? findCatalogService(saved.service) : undefined;
@@ -225,6 +228,11 @@ export function BookingFlow({
 
   async function handleCareContinue() {
     if (!selectedPet || !selectedService || savingDogsRef.current) return;
+    if (pendingDogs.length) {
+      setBookedDogs(currentDogs());
+      handleDogContinue(pendingDogs);
+      return;
+    }
     savingDogsRef.current = true;
     setSavingDogs(true);
     setDogsError(null);
@@ -257,10 +265,13 @@ export function BookingFlow({
     }
   }
 
-  function handleDogContinue(pet: PetProfile) {
+  function handleDogContinue([pet, ...remaining]: PetProfile[]) {
+    if (!pet) return;
     if (bookedDogs.some((dog) => dog.pet.id === pet.id)) {
       throw new Error("This dog is already included in your visit. Please choose another dog.");
     }
+    setPendingDogs(remaining);
+    setDogsError(null);
     setDraftPet(pet);
     resetFromDog();
     setSelectedPet(pet);
@@ -375,6 +386,8 @@ export function BookingFlow({
     );
   }, [bookingIntent]);
 
+  const dogNumber = bookedDogs.filter(dog => dog.pet.id !== selectedPet?.id).length + 1;
+  const dogCount = dogNumber + pendingDogs.length;
   const currentStep = reserved
     ? 7
     : !selectedPet
@@ -477,6 +490,9 @@ export function BookingFlow({
         <BookingDogStep
           draftPet={draftPet}
           onDraftChange={(updates) => setDraftPet((current) => ({ ...current, ...updates }))}
+          onResetDraft={() => setDraftPet(createDraftBookingPet())}
+          picked={pendingDogs}
+          onPick={setPendingDogs}
           excludedPetIds={bookedDogs.map((dog) => dog.pet.id)}
           onBack={bookedDogs.length ? () => {
             const dog = bookedDogs[bookedDogs.length - 1];
@@ -487,6 +503,12 @@ export function BookingFlow({
           } : undefined}
           onContinue={handleDogContinue}
         />
+      )}
+
+      {currentStep === 2 && selectedPet && dogCount > 1 && (
+        <p role="status" className="mb-6 rounded-xl bg-ivory px-5 py-3 font-medium text-ink">
+          Dog {dogNumber} of {dogCount} · {selectedPet.name}
+        </p>
       )}
 
       {currentStep === 2 && selectedPet && !serviceConfirmed && (
@@ -508,7 +530,12 @@ export function BookingFlow({
             onContinue={handleExperienceContinue}
             onBack={() => {
               setSelectedPet(null);
-              setDraftPet(selectedPet);
+              if (isPersistedPetId(selectedPet.id)) {
+                setPendingDogs([selectedPet, ...pendingDogs]);
+                setDraftPet(createDraftBookingPet());
+              } else {
+                setDraftPet(selectedPet);
+              }
               setBookedDogs((current) => current.filter((dog) => dog.pet.id !== selectedPet.id));
               resetFromDog();
             }}
@@ -580,7 +607,8 @@ export function BookingFlow({
             onToggle={toggleAddOn}
             onOptionChange={handleAddOnOptionChange}
             onContinue={handleCareContinue}
-            onAddDog={handleAddDog}
+            nextDogName={pendingDogs[0]?.name}
+            onAddDog={pendingDogs.length ? undefined : handleAddDog}
             saving={savingDogs}
             saveError={dogsError}
             onBack={() => {

@@ -49,6 +49,7 @@ type Props = {
   onToggle: (id: string) => void;
   onOptionChange: (addOnId: string, optionName: string) => void;
   onContinue: () => void;
+  nextDogName?: string;
   onAddDog?: () => void;
   saving?: boolean;
   saveError?: string | null;
@@ -112,6 +113,7 @@ export function BookingCareOptionsStep({
   onToggle,
   onOptionChange,
   onContinue,
+  nextDogName,
   onAddDog,
   saving = false,
   saveError,
@@ -331,9 +333,9 @@ export function BookingCareOptionsStep({
         type="button"
         onClick={onContinue}
         disabled={saving}
-        className={bookingPrimaryBtnClass}
+        className={bookingPrimaryBtnClass + (nextDogName ? " col-span-2" : "")}
       >
-        {saving ? "Saving…" : "Continue"}
+        {saving ? "Saving…" : nextDogName ? "Next: " + nextDogName : "Continue"}
       </button>
       </div>
       </fieldset>
