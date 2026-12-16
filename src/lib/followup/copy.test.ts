@@ -46,7 +46,7 @@ describe("next-day follow-up copy", () => {
     assert.equal(
       buildNextDayFollowUpSms({ firstName: "Maya", petName: "Daisy" }),
       [
-        `Hi Maya, it's Penny from K9 Atelier! I hope Daisy is doing great after yesterday's groom. 💜 Text me anytime with questions or feedback. If you loved the groom, I'd appreciate a Google review: ${followUpReviewUrl()}`,
+        `Hi Maya, it's Penny from K9 Atelier! I hope Daisy is doing great after yesterday's groom. 💜 If you loved the groom, I'd appreciate a Google review: ${followUpReviewUrl()}`,
         "Reply STOP to opt out.",
       ].join("\n"),
     );
