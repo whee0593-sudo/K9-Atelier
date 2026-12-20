@@ -1,5 +1,4 @@
 import { business } from "@/lib/business";
-import { addDaysToIsoDate } from "@/lib/sms/schedule";
 import { siteUrl } from "@/lib/email/site-url";
 import { buildBrandedEmail, escapeHtml } from "@/lib/email/layout";
 
@@ -42,7 +41,15 @@ export function vaccinationDueDate(pet: ReminderPet): string | null {
 }
 
 export function lifecycleCandidates(profiles: ReminderProfile[], pets: ReminderPet[], today: string) {
-  const upcoming = addDaysToIsoDate(today, 14);
+  const [year, month, day] = today.split("-").map(Number);
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const nextLastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  // On the last day, include dates that have no matching day this month.
+  const eventDates: string[] = [];
+  const through = day === lastDay ? nextLastDay : Math.min(day, nextLastDay);
+  for (let d = day; d <= through; d++) {
+    eventDates.push(new Date(Date.UTC(year, month, d)).toISOString().slice(0, 10));
+  }
   const candidates: LifecycleReminder[] = [];
   const byOwner = new Map<string, ReminderPet[]>();
   for (const pet of pets) byOwner.set(pet.customer_id, [...(byOwner.get(pet.customer_id) ?? []), pet]);
@@ -53,11 +60,13 @@ export function lifecycleCandidates(profiles: ReminderProfile[], pets: ReminderP
       candidates.push({ type: "owner_birthday", eventDate: today, profile, petNames });
     }
     for (const pet of ownerPets) {
-      if (birthdayOccursOn(pet.date_of_birth, upcoming)) {
-        candidates.push({ type: "pet_birthday", eventDate: upcoming, profile, pet, petNames });
+      const birthday = eventDates.find(date => birthdayOccursOn(pet.date_of_birth, date));
+      if (birthday) {
+        candidates.push({ type: "pet_birthday", eventDate: birthday, profile, pet, petNames });
       }
-      if (vaccinationDueDate(pet) === upcoming) {
-        candidates.push({ type: "vaccination_due", eventDate: upcoming, profile, pet, petNames });
+      const vaccineDate = vaccinationDueDate(pet);
+      if (vaccineDate && eventDates.includes(vaccineDate)) {
+        candidates.push({ type: "vaccination_due", eventDate: vaccineDate, profile, pet, petNames });
       }
     }
   }
@@ -83,10 +92,10 @@ export function buildLifecycleCopy(reminder: LifecycleReminder) {
   let subject: string;
   let paragraphs: string[];
   if (reminder.type === "pet_birthday") {
-    sms = `Hi ${owner}, ${pet}’s birthday is coming up in two weeks. 🎉 We’d love to help them celebrate with a fresh groom and a birthday gift pack! Book here: ${booking}. — ${brand}`;
+    sms = `Hi ${owner}, ${pet}’s birthday is coming up in one month. 🎉 We’d love to help them celebrate with a fresh groom and a birthday gift pack! Book here: ${booking}. — ${brand}`;
     subject = `${pet}’s birthday is coming up! 🎂`;
     paragraphs = [
-      `${pet}’s birthday is just two weeks away on ${date}! We’d love to help them look and feel their best for their special day. We also have a special birthday gift pack ready just for ${pet}! 💜`,
+      `${pet}’s birthday is just one month away on ${date}! We’d love to help them look and feel their best for their special day. We also have a special birthday gift pack ready just for ${pet}! 💜`,
       `Schedule a birthday groom here: ${booking}`, brand,
     ];
   } else if (reminder.type === "owner_birthday") {
