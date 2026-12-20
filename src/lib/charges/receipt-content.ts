@@ -38,7 +38,7 @@ export function buildChargeReceiptParagraphs(
     `Thank you for trusting K9 Atelier with ${receiptPetNames(appointment, charge) || "your pet"}. Here is your ${kindLabel.toLowerCase()} receipt.`,
     `${formatReceiptDate(snapshot?.serviceDate ?? appointment.appointmentDate)} · ${formatReceiptServiceTime(appointment, charge.paidAt, snapshot?.arrivalLabel) ?? appointment.appointmentTime}`,
     ...itemLines,
-    charge.tipAmount > 0 ? `Tip  ${formatChargeMoney(charge.tipAmount)}` : "",
+    `Tip  ${formatChargeMoney(charge.tipAmount, charge.tipAmount === 0)}`,
     `Total paid  ${formatChargeMoney(charge.total)}`,
     refunded > 0 ? `Refunded  ${formatChargeMoney(refunded)}` : "",
     refunded > 0 ? `Remaining  ${formatChargeMoney(remaining)}` : "",

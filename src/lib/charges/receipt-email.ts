@@ -38,11 +38,11 @@ function moneyCell(amountHtml: string, size: string) {
   return `<td style="padding:4px 0;color:${INK};font-size:${size};line-height:1.6;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-family:${EMAIL_FONT_FAMILY};">${amountHtml}</td>`;
 }
 
-function moneyRow(label: string, amount: number, emphasize = false, columns = 3) {
+function moneyRow(label: string, amount: number, emphasize = false, columns = 3, wholeDollars = false) {
   const size = emphasize ? "18px" : "16px";
   return `<tr>
     <td colspan="${columns - 1}" style="padding:4px 12px 4px 0;color:${INK};font-size:${size};line-height:1.6;font-family:${EMAIL_FONT_FAMILY};">${escapeHtml(label)}</td>
-    ${moneyCell(escapeHtml(formatChargeMoney(amount)), size)}
+    ${moneyCell(escapeHtml(formatChargeMoney(amount, wholeDollars)), size)}
   </tr>`;
 }
 
@@ -86,8 +86,7 @@ export function buildChargeReceiptCardHtml(
       if (!group.petName) return moneyRow(item.label, item.amount);
       return `<tr><td style="padding:4px 10px 4px 0;vertical-align:top;color:${INK};font-size:16px;font-family:${EMAIL_FONT_FAMILY};">${escapeHtml(index === 0 ? group.petName : "")}</td><td style="padding:4px 10px 4px 0;color:${INK};font-size:16px;font-family:${EMAIL_FONT_FAMILY};">${escapeHtml(item.label)}</td>${moneyCell(escapeHtml(formatChargeLineMoney(item)), "16px")}</tr>`;
     })).join("");
-  const tipRow =
-    charge.tipAmount > 0 ? moneyRow("Gratuity", charge.tipAmount) : "";
+  const tipRow = moneyRow("Gratuity", charge.tipAmount, false, 3, charge.tipAmount === 0);
 
   const appointmentBlock =
     appointmentDate || appointmentTime
@@ -201,7 +200,7 @@ export function buildChargeReceiptCardText(
     "", "PET", petName, "", "SERVICE SUMMARY",
     ...items.flatMap(group => group.items.map((item, index) =>
       [index === 0 ? group.petName : "", item.label, formatChargeLineMoney(item)].filter(Boolean).join("  "))),
-    charge.tipAmount > 0 ? "Gratuity  " + formatChargeMoney(charge.tipAmount) : null,
+    "Gratuity  " + formatChargeMoney(charge.tipAmount, charge.tipAmount === 0),
     "TOTAL PAID  " + formatChargeMoney(charge.total),
     "Payment status: " + receiptPaymentStatus(charge),
     charge.paidAt ? "Payment date: " + formatReceiptPaymentDate(charge.paidAt, appointment.timezone) : null,

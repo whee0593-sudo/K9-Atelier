@@ -45,7 +45,6 @@ export function ChargeReceiptLetter({
   const paymentStatus = receiptPaymentStatus(charge);
   const phone = business.brand.phone?.trim() || null;
   const showAppointment = Boolean(appointmentDate || appointmentTime);
-  const showService = receiptItems(charge).length > 0;
   const paymentLabel = snapshot?.paymentMethodLabel || paymentMethodLabel;
   const thankYouBody = petName
     ? `We are truly grateful that you have entrusted ${petName}’s care to K9 Atelier.`
@@ -87,18 +86,14 @@ export function ChargeReceiptLetter({
             </section>
           ) : null}
 
-          {showService ? (
-            <section>
-              <SectionLabel>Service summary</SectionLabel>
-              <ChargeServiceRows lineItems={receiptItems(charge, appointment.petName)}
-                pets={snapshot?.pets.map(pet => ({id:pet.appointmentId, petName:pet.petName}))} />
-              <div className="mt-2 space-y-2">
-                {charge.tipAmount > 0 ? (
-                  <MoneyRow label="Gratuity" amount={charge.tipAmount} />
-                ) : null}
-              </div>
-            </section>
-          ) : null}
+          <section>
+            <SectionLabel>Service summary</SectionLabel>
+            <ChargeServiceRows lineItems={receiptItems(charge, appointment.petName)}
+              pets={snapshot?.pets.map(pet => ({id:pet.appointmentId, petName:pet.petName}))} />
+            <div className="mt-2 space-y-2">
+              <MoneyRow label="Gratuity" amount={charge.tipAmount} wholeDollars={charge.tipAmount === 0} />
+            </div>
+          </section>
 
           <section>
             <div className="border-y border-[#E7DED2] py-4">
@@ -159,12 +154,14 @@ function SectionLabel({ children }: { children: string }) {
 }
 
 function MoneyRow({
+  wholeDollars = false,
   label,
   amount,
   item,
   emphasize = false,
 }: {
   label: string;
+  wholeDollars?: boolean;
   amount?: number;
   item?: { amount: number; listAmount?: number };
   emphasize?: boolean;
@@ -182,7 +179,7 @@ function MoneyRow({
         <ChargeMoneyWithList item={item} showListAmount={false} />
       ) : (
         <span className="whitespace-nowrap text-right tabular-nums">
-          {formatChargeMoney(amount ?? 0)}
+          {formatChargeMoney(amount ?? 0, wholeDollars)}
         </span>
       )}
     </div>
