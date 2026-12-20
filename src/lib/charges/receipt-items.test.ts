@@ -1,3 +1,4 @@
+import { quoteCreditCardFee } from "./credit-card-fee";
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { receiptItems } from "./receipt-items";
@@ -49,4 +50,21 @@ it("uses public Services names for every current booking service with stable ids
     assert.equal(getServiceDisplayName(service.id, "Old label"), publicService.name, service.id);
   }
   assert.equal(getServiceDisplayName("retired-custom-id", "Historical service"), "Historical service");
+});
+
+it("quotes only approved credit and itemizes the fee once on both receipts", () => {
+  for (const type of ["debit", "unknown", "prepaid", undefined] as const) {
+    assert.equal(quoteCreditCardFee(type, 15000, 300), null);
+  }
+  assert.equal(quoteCreditCardFee("credit", 15000, null), null);
+  assert.equal(quoteCreditCardFee("credit", 15000, 290), null);
+  const fee = quoteCreditCardFee("credit", 15000, 300);
+  assert.ok(fee);
+  assert.equal(fee.amount, 4.5);
+  const paid = { ...charge, billSnapshot: null, lineItems: [charge.lineItems[0], fee], subtotal: 154.5, total: 154.5, tipAmount: 0 };
+  const appointment = buildPreviewCollectContext().appointment;
+  for (const output of [buildChargeReceiptCardHtml(appointment, paid), buildChargeReceiptCardText(appointment, paid)]) {
+    assert.equal(output.split("Credit Card Processing Fee").length, 2);
+    assert.ok(output.includes("$4.50"));
+  }
 });

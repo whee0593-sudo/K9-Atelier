@@ -107,10 +107,11 @@
     }
   },
   "booking": {
+    "creditCardFee": { "basisPoints": 300, "label": "Credit Card Processing Fee" },
     "policyModalCopy": {
       "payment": [
         "A valid card is required to reserve your appointment. No charge at booking; payment is due after service.",
-        "We prefer cash or Zelle. Applicable cancellation, rescheduling or no-show fees may be charged to your saved card."
+        "Cash, Zelle, or debit card payments are preferred upon completion of your service. Applicable cancellation, rescheduling or no-show fees may be charged to your saved card."
       ],
       "cancellation": {
         "calendar": "Fees use calendar days in Eastern Time (America/New_York).",
@@ -129,7 +130,7 @@
     },
     "requiresPaymentMethod": true,
     "chargeAtBooking": false,
-    "paymentMethodNote": "Saving a payment method is how the appointment is reserved. You are not charged when you book — payment is settled after your appointment. Two or more calendar days before: No fee. One calendar day before: 50% of the applicable booking total. On the day of the appointment: 100%. No-Show: Groomer arrives, attempts contact, no response within 15 minutes: 100%.",
+    "paymentMethodNote": "Saving a payment method is how the appointment is reserved. You are not charged when you book — payment is due after service. Cash, Zelle, or debit card payments are preferred upon completion of your service. Two or more calendar days before: No fee. One calendar day before: 50% of the applicable booking total. On the day of the appointment: 100%. No-Show: Groomer arrives, attempts contact, no response within 15 minutes: 100%.",
     "availableDays": [
       "monday",
       "tuesday",
@@ -240,7 +241,7 @@
         },
         {
           "heading": "5. Payment Method on File",
-          "body": "A valid payment method is required before you can reserve an appointment. After you choose your appointment date and time, you will add or select which saved card to use for that visit. You are not charged when you book. Payment is settled after your appointment. Late cancellations and no-shows may be charged to the selected card according to the policy above."
+          "body": "A valid payment method is required before you can reserve an appointment. After you choose your appointment date and time, you will add or select which saved card to use for that visit. You are not charged when you book. Cash, Zelle, or debit card payments are preferred upon completion of your service. Late cancellations and no-shows may be charged to the selected card according to the policy above."
         },
         {
           "heading": "6. When a Service Cannot Be Completed",

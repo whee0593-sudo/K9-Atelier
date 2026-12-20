@@ -424,8 +424,7 @@ export function BookingReviewStep({
             </span>
           </div>
           <p className="font-body mt-4 text-xs leading-relaxed text-taupe">
-            You will not be charged when you book. Payment is settled after your
-            appointment. {cancellationPolicySummary()}
+            You will not be charged when you book. Cash, Zelle, or debit card payments are preferred upon completion of your service. {cancellationPolicySummary()}
           </p>
         </div>
       </div>
@@ -513,8 +512,7 @@ export function BookingReviewStep({
           <div>
             <p className="font-body text-sm leading-relaxed text-taupe">
               Add a valid card to complete this reservation. You will not be
-              charged when you book — payment is settled after your
-              appointment.
+              charged when you book — payment is due after service.
             </p>
             <button
               type="button"

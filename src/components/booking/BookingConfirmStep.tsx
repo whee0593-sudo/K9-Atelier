@@ -277,7 +277,7 @@ export function BookingConfirmStep({
             appointment.
           </p>
           <p className="font-body mt-2 text-xs leading-relaxed text-taupe">
-            Cash or Zelle is preferred. Your saved card is kept as a backup.
+            Cash, Zelle, or debit card payments are preferred upon completion of your service. Your saved card is kept as a backup.
           </p>
         </div>
       </div>

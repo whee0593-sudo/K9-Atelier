@@ -194,13 +194,13 @@ const faqGroups: Array<{ title: string; items: FaqItem[] }> = [
       {
         q: "Why do I need to save a credit card?",
         paragraphs: [
-          "A valid card is required to secure your appointment, but you won't be charged when booking. You're welcome to pay with cash or Zelle after grooming. Applicable cancellation, rescheduling, or no-show fees may be charged to your saved card.",
+          "A valid card is required to secure your appointment, but you won't be charged when booking. You're welcome to pay with cash, Zelle, or debit card after grooming. Applicable cancellation, rescheduling, or no-show fees may be charged to your saved card.",
         ],
       },
       {
         q: "Can I pay with cash or Zelle?",
         paragraphs: [
-          "Yes, we prefer cash or Zelle payments. Your payment method on file is to secure the appointment.",
+          "Yes. Cash, Zelle, or debit card payments are preferred upon completion of your service. Your payment method on file is to secure the appointment.",
         ],
       },
     ],

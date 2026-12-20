@@ -136,6 +136,6 @@ export function getPaymentFaqParagraphs() {
   return [
     "A valid payment method is required before you can reserve an appointment.",
     "After you choose your appointment date and time, you will add or select which saved card to use for that visit.",
-    `You are not charged when you book. Payment is settled after your appointment. ${cancellationPolicySummary()}`,
+    `You are not charged when you book. Cash, Zelle, or debit card payments are preferred upon completion of your service. ${cancellationPolicySummary()}`,
   ] as const;
 }

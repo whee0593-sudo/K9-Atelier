@@ -113,3 +113,12 @@ it("keeps same-name dogs separate and visit charges unassigned", () => {
   assert.match(html, /Travel fee/); assert.match(html, /Additional care/);
   assert.equal((html.match(/aria-label="Visit charges"/g) ?? []).length, 2);
 });
+
+it("shows the processing fee as a visit charge", () => {
+  const html = renderToStaticMarkup(<CustomerBillItems lineItems={[{
+    id: "fee", catalogId: "credit-card-processing-fee", label: "Fee", amount: 4.5,
+  }]} fallbackPetName="Pup" />);
+  assert.ok(html.includes("Credit Card Processing Fee"));
+  assert.ok(html.includes("$4.50"));
+  assert.ok(!html.includes("Pup"));
+});

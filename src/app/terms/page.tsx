@@ -124,8 +124,7 @@ export default function TermsPage() {
         <Section title="Appointments and payment">
           <p>
             A valid payment method is required before you can reserve an
-            appointment. You are not charged when you book. Payment is settled after
-            your appointment. Two or more calendar days before: No fee. One
+            appointment. You are not charged when you book. Cash, Zelle, or debit card payments are preferred upon completion of your service. Two or more calendar days before: No fee. One
             calendar day before: 50% of the applicable booking total. On the day
             of the appointment: 100%. No-Show: Groomer arrives, attempts
             contact, no response within 15 minutes: 100%. The same policy is on

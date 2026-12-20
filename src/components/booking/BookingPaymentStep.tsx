@@ -167,10 +167,10 @@ export function BookingPaymentStep({
           A card on file is required to <strong className="font-bold underline decoration-deep-lavender underline-offset-4">secure</strong> your appointment.
         </p>
         <p>
-          You&apos;ll <strong className="font-bold underline decoration-deep-lavender underline-offset-4">not</strong> be charged today.
+          You will <strong className="font-bold underline decoration-deep-lavender underline-offset-4">not</strong> be charged today.
         </p>
         <p>
-          We take <strong className="font-bold underline decoration-deep-lavender underline-offset-4">cash</strong> or <strong className="font-bold underline decoration-deep-lavender underline-offset-4">Zelle</strong> payment after the service is completed.
+          <strong className="font-bold underline decoration-deep-lavender underline-offset-4">Cash, Zelle, or debit card</strong> payments are preferred upon completion of your service.
         </p>
       </div>
 

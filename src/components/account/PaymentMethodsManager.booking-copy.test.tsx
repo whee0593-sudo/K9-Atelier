@@ -29,7 +29,7 @@ describe("AddCardForm booking card copy", () => {
     const html = renderForm(true);
     const preference = html.indexOf("Payment Preference");
     const backup = html.indexOf(
-      "Cash or Zelle is preferred. Your card is securely saved as a backup.",
+      "Cash, Zelle, or debit card payments are preferred upon completion of your service. Your card is securely saved as a backup.",
     );
     const save = html.indexOf("Save Card");
 
@@ -40,13 +40,13 @@ describe("AddCardForm booking card copy", () => {
     assert.equal(html.includes("Apple Pay or Google Pay"), false);
     assert.equal(html.includes("No charge at booking"), false);
     assert.match(html, /font-medium text-ink/);
-    assert.match(html, /class="font-body text-base leading-relaxed text-ink">Cash or Zelle/);
+    assert.match(html, /class="font-body text-base leading-relaxed text-ink">Cash, Zelle, or debit card/);
   });
 
   it("keeps account add-card free of the booking reservation notes", () => {
     const html = renderForm(false);
     assert.equal(html.includes("Payment Preference"), false);
-    assert.equal(html.includes("Cash or Zelle"), false);
+    assert.equal(html.includes("Cash, Zelle, or debit card"), false);
     assert.equal(
       html.includes("A card on file is required to reserve your appointment."),
       false,
@@ -63,7 +63,7 @@ describe("BookingPaymentStep copy", () => {
     );
     const title = html.indexOf(">Payment Method</h2>");
     const notice = html.match(
-      /<div class="font-display mt-3 max-w-xl space-y-2 text-base font-normal leading-relaxed text-black">((?:<p>.*?<\/p>){3})<\/div>/,
+      /<div class="font-body mt-3 max-w-xl space-y-2 text-lg font-normal leading-relaxed text-black md:text-xl">((?:<p>.*?<\/p>){3})<\/div>/,
     );
     const agreement = html.indexOf("I have read and agreed to");
     const reviewButton = html.indexOf(">Review &amp; Submit Booking</button>");
@@ -77,16 +77,16 @@ describe("BookingPaymentStep copy", () => {
       ),
       [
         "A card on file is required to secure your appointment.",
-        "You'll not be charged today.",
-        "We take cash or Zelle payment after the service is completed.",
+        "You will not be charged today.",
+        "Cash, Zelle, or debit card payments are preferred upon completion of your service.",
       ],
     );
     assert.deepEqual(
       [...notice[1].matchAll(/<strong class="font-bold underline decoration-deep-lavender underline-offset-4">(.*?)<\/strong>/g)]
         .map(([, word]) => word),
-      ["secure", "not", "cash", "Zelle"],
+      ["secure", "not", "Cash, Zelle, or debit card"],
     );
-    assert.equal((notice[1].match(/<strong\b/g) ?? []).length, 4);
+    assert.equal((notice[1].match(/<strong\b/g) ?? []).length, 3);
     assert.equal(html.includes("Thank you!"), false);
     assert.ok(agreement > notice.index);
     assert.ok(reviewButton > agreement);

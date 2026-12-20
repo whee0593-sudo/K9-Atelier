@@ -63,9 +63,26 @@ export async function listStaffCustomerPaymentMethods(
     return { error: "server" };
   }
 
-  return {
-    methods: ((data ?? []) as PaymentMethodRow[]).map(mapPaymentMethodRow),
-  };
+  const stripe = getStripe();
+  const methods = await Promise.all(((data ?? []) as PaymentMethodRow[]).map(async (row) => {
+    const method = mapPaymentMethodRow(row);
+    method.funding = "unknown";
+    if (!stripe) return method;
+    try {
+      const pm = await stripe.paymentMethods.retrieve(row.stripe_payment_method_id, {}, {
+        timeout: 3000,
+        maxNetworkRetries: 0,
+      });
+      const funding = pm.card?.funding;
+      if (funding === "credit" || funding === "debit" || funding === "prepaid") {
+        method.funding = funding;
+      }
+    } catch {
+      // A funding lookup failure must not block cash or Zelle checkout.
+    }
+    return method;
+  }));
+  return { methods };
 }
 
 export async function listPaymentMethodsForCustomer(

@@ -33,7 +33,7 @@ describe("concise booking policy modal", () => {
   it("keeps no booking charge, payment preference and saved-card fee disclosure", () => {
     const html = render("payment");
     assert.match(html, /No charge at booking/);
-    assert.match(html, /cash or Zelle/);
+    assert.match(html, /Cash, Zelle, or debit card/);
     assert.match(html, /fees may be charged to your saved card/);
     assert.equal(html.includes("After you choose"), false);
   });

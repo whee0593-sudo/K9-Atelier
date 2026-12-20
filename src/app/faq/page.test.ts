@@ -87,8 +87,8 @@ describe("FAQ page", () => {
     assert.match(page, /When a Service Cannot Be Completed/);
     assert.match(page, /50% of the scheduled service price/);
     assert.match(page, /you will not be charged/);
-    assert.match(page, /cash or Zelle after grooming/);
-    assert.ok(page.includes("Yes, we prefer cash or Zelle payments. Your payment method on file is to secure the appointment."));
+    assert.match(page, /cash, Zelle, or debit card after grooming/);
+    assert.ok(page.includes("Yes. Cash, Zelle, or debit card payments are preferred upon completion of your service. Your payment method on file is to secure the appointment."));
     assert.match(page, /How did you hear about K9 Atelier\?/);
     assert.match(page, /“Referred by a friend or client” and enter their name/);
     assert.doesNotMatch(page, /Referral Credit|Referral Rewards/);

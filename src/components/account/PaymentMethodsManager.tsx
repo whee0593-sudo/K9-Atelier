@@ -119,7 +119,7 @@ function AddCardForm({
             Payment Preference
           </p>
           <p className="font-body text-base leading-relaxed text-ink">
-            Cash or Zelle is preferred. Your card is securely saved as a backup.
+            Cash, Zelle, or debit card payments are preferred upon completion of your service. Your card is securely saved as a backup.
           </p>
         </div>
       ) : null}

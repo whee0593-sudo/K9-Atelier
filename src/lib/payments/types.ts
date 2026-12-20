@@ -5,6 +5,7 @@ export type PaymentMethodRecord = {
   expMonth: number;
   expYear: number;
   isDefault: boolean;
+  funding?: "credit" | "debit" | "prepaid" | "unknown";
 };
 
 export type PaymentMethodRow = {
@@ -21,7 +22,8 @@ export type PaymentMethodRow = {
 export function formatPaymentMethodLabel(method: PaymentMethodRecord) {
   const brand = method.brand ? capitalizeBrand(method.brand) : "Card";
   const exp = `${String(method.expMonth).padStart(2, "0")}/${String(method.expYear).slice(-2)}`;
-  return `${brand} •••• ${method.last4}  Exp ${exp}`;
+  const type = method.funding ? " · " + (method.funding === "unknown" ? "Card type unknown" : capitalizeBrand(method.funding)) : "";
+  return `${brand} •••• ${method.last4}  Exp ${exp}${type}`;
 }
 
 function capitalizeBrand(brand: string) {
