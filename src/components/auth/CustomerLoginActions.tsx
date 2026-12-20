@@ -128,6 +128,10 @@ export function CustomerLoginActions({
 
     setPassword("");
     setConfirmPassword("");
+    if (!adminFlow) {
+      window.location.assign("/book");
+      return;
+    }
     setStep("check-email");
   }
 
