@@ -118,7 +118,16 @@ it("shows the processing fee as a visit charge", () => {
   const html = renderToStaticMarkup(<CustomerBillItems lineItems={[{
     id: "fee", catalogId: "credit-card-processing-fee", label: "Fee", amount: 4.5,
   }]} fallbackPetName="Pup" />);
-  assert.ok(html.includes("Credit Card Processing Fee"));
+  assert.ok(html.includes("Credit Card Surcharge"));
   assert.ok(html.includes("$4.50"));
   assert.ok(!html.includes("Pup"));
+});
+
+it("only shows the right-side surcharge notice on the eligible simulated credit card", () => {
+  const input = props("service");
+  const html = renderToStaticMarkup(<PayStep {...input} />);
+  assert.equal((html.match(/Credit Card Surcharge Applies/g) ?? []).length, 1);
+  assert.match(html, /Visa[^<]*<\/span><span class="ml-auto shrink-0 max-w-\[50%\] text-right">Credit Card Surcharge Applies/);
+  const live = renderToStaticMarkup(<PayStep {...input} context={{ ...input.context, previewSurchargeBasisPoints: undefined }} />);
+  assert.doesNotMatch(live, /Credit Card Surcharge Applies/);
 });

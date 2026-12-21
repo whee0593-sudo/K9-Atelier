@@ -64,7 +64,7 @@ it("quotes only approved credit and itemizes the fee once on both receipts", () 
   const paid = { ...charge, billSnapshot: null, lineItems: [charge.lineItems[0], fee], subtotal: 154.5, total: 154.5, tipAmount: 0 };
   const appointment = buildPreviewCollectContext().appointment;
   for (const output of [buildChargeReceiptCardHtml(appointment, paid), buildChargeReceiptCardText(appointment, paid)]) {
-    assert.equal(output.split("Credit Card Processing Fee").length, 2);
+    assert.equal(output.split("Credit Card Surcharge").length, 2);
     assert.ok(output.includes("$4.50"));
   }
 });
@@ -83,4 +83,11 @@ it("requires both approval and a sufficient Stripe limit and excludes tips", () 
     {surcharge:{status:"available",maximum_amount:449}}]) {
     assert.equal(checkoutFee({ ...input, ...patch }), null);
   }
+});
+
+it("supports configured rates and refuses disabled, excessive or unapproved fees", () => {
+  assert.equal(quoteCreditCardFee("credit", 15000, 295, 300), null);
+  assert.equal(quoteCreditCardFee("credit", 15000, 300, 0), null);
+  assert.equal(quoteCreditCardFee("credit", 15000, 301, 301), null);
+  assert.equal(quoteCreditCardFee("credit", 15000, 300, 250)?.amount, 3.75);
 });

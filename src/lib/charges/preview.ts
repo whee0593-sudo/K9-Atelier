@@ -1,8 +1,9 @@
+import { business } from "@/lib/business";
 import { catalogChargeGroups, catalogChargeItems } from "@/lib/charges/catalog";
 import type { AppointmentChargeRecord, CollectContext } from "@/lib/charges/types";
 
 export function buildPreviewCollectContext(
-  options: { paid?: boolean; firstVisit?: boolean } = {},
+  options: { paid?: boolean; firstVisit?: boolean; surchargeBasisPoints?: number } = {},
 ): CollectContext {
   const petWeightLbs = 18;
   const lineItems = [
@@ -99,6 +100,7 @@ export function buildPreviewCollectContext(
     selectedPaymentMethodId: "preview-card",
     paidKinds: paidCharge ? ["service"] : [],
     paidCharges: paidCharge ? [paidCharge] : [],
+    previewSurchargeBasisPoints: options.surchargeBasisPoints ?? business.booking.creditCardFee.basisPoints,
     stripeConfigured: true,
     stripePublishableKey: "",
     referral: options.firstVisit

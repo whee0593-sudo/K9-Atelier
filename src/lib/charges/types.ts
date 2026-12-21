@@ -73,6 +73,8 @@ export type CollectContext = {
   paidCharges: AppointmentChargeRecord[];
   stripeConfigured: boolean;
   stripePublishableKey: string;
+  /** Simulated rate only. Production must use verified Stripe eligibility. */
+  previewSurchargeBasisPoints?: number;
   visit?: {
     id: string;
     customerName: string;

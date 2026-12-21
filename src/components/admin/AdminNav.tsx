@@ -19,7 +19,7 @@ const links = [
 export function AdminNav({ showTeam = false }: { showTeam?: boolean }) {
   const pathname = usePathname();
   const items = showTeam
-    ? [...links, { href: "/admin/team", label: "Admin Team" }]
+    ? [...links, { href: "/admin/team", label: "Admin Team" }, { href: "/admin/settings", label: "Settings" }]
     : links;
 
   return (

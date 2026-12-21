@@ -4,7 +4,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Elements } from "@stripe/react-stripe-js";
 import { AddCardForm } from "@/components/account/PaymentMethodsManager";
-import { BookingPaymentStep } from "@/components/booking/BookingPaymentStep";
+import { BookingPaymentNotice, BookingPaymentStep } from "@/components/booking/BookingPaymentStep";
 
 const formProps = {
   clientSecret: "seti_test_secret",
@@ -63,7 +63,7 @@ describe("BookingPaymentStep copy", () => {
     );
     const title = html.indexOf(">Payment Method</h2>");
     const notice = html.match(
-      /<div class="font-body mt-3 max-w-xl space-y-2 text-lg font-normal leading-relaxed text-black md:text-xl">((?:<p>.*?<\/p>){3})<\/div>/,
+      /<div class="font-body mt-3 max-w-xl space-y-2 text-lg font-normal leading-relaxed text-black md:text-xl">((?:<p>.*?<\/p>){4})<\/div>/,
     );
     const agreement = html.indexOf("I have read and agreed to");
     const reviewButton = html.indexOf(">Review &amp; Submit Booking</button>");
@@ -78,13 +78,14 @@ describe("BookingPaymentStep copy", () => {
       [
         "A card on file is required to secure your appointment.",
         "You will not be charged today.",
-        "Cash, Zelle, or debit card payments are preferred upon completion of your service.",
+        "Payment is due upon completion of your service.",
+        "Cash, Zelle, debit cards, and prepaid cards are welcome.",
       ],
     );
     assert.deepEqual(
       [...notice[1].matchAll(/<strong class="font-bold underline decoration-deep-lavender underline-offset-4">(.*?)<\/strong>/g)]
         .map(([, word]) => word),
-      ["secure", "not", "Cash, Zelle, or debit card"],
+      ["secure", "not", "Cash, Zelle, debit cards, and prepaid cards"],
     );
     assert.equal((notice[1].match(/<strong\b/g) ?? []).length, 3);
     assert.equal(html.includes("Thank you!"), false);
@@ -100,4 +101,12 @@ describe("BookingPaymentStep copy", () => {
     assert.equal(html.includes("Confirm Appointment"), false);
     assert.equal(html.includes("text-xs italic"), false);
   });
+});
+
+
+it("shows the full approved copy only for a positive surcharge rate", () => {
+  const html = renderToStaticMarkup(<BookingPaymentNotice surchargeBasisPoints={300} />);
+  assert.match(html.replace(/<[^>]+>/g, ""), /A 3% credit card surcharge applies to eligible credit card payments./);
+  assert.match(html.replace(/<[^>]+>/g, ""), /No surcharge applies to debit cards, prepaid cards, cash, or Zelle./);
+  assert.doesNotMatch(renderToStaticMarkup(<BookingPaymentNotice />), /surcharge/i);
 });

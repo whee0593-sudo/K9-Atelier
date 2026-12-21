@@ -162,17 +162,7 @@ export function BookingPaymentStep({
       <h2 className="font-display mt-8 text-3xl text-black md:text-4xl">
         Payment Method
       </h2>
-      <div className="font-body mt-3 max-w-xl space-y-2 text-lg font-normal leading-relaxed text-black md:text-xl">
-        <p>
-          A card on file is required to <strong className="font-bold underline decoration-deep-lavender underline-offset-4">secure</strong> your appointment.
-        </p>
-        <p>
-          You will <strong className="font-bold underline decoration-deep-lavender underline-offset-4">not</strong> be charged today.
-        </p>
-        <p>
-          <strong className="font-bold underline decoration-deep-lavender underline-offset-4">Cash, Zelle, or debit card</strong> payments are preferred upon completion of your service.
-        </p>
-      </div>
+      <BookingPaymentNotice />
 
       {loading ? (
         <p className="font-body mt-8 text-sm text-taupe">Preparing card setup…</p>
@@ -309,5 +299,22 @@ export function BookingPaymentStep({
         Review &amp; Submit Booking
       </button>
     </section>
+  );
+}
+
+
+/** Customer disclosure. A nonzero rate is supplied only after live approval. */
+export function BookingPaymentNotice({ surchargeBasisPoints = 0 }: { surchargeBasisPoints?: number }) {
+  const applies = Number.isInteger(surchargeBasisPoints) && surchargeBasisPoints > 0 && surchargeBasisPoints <= 300;
+  return (
+    <div className="font-body mt-3 max-w-xl space-y-2 text-lg font-normal leading-relaxed text-black md:text-xl">
+      <p>A card on file is required to <strong className="font-bold underline decoration-deep-lavender underline-offset-4">secure</strong> your appointment.</p>
+      <p>You will <strong className="font-bold underline decoration-deep-lavender underline-offset-4">not</strong> be charged today.</p>
+      <p>Payment is due upon completion of your service.</p>
+      {applies ? <>
+        <p>A <strong className="font-bold underline decoration-deep-lavender underline-offset-4">{surchargeBasisPoints / 100}% credit card surcharge</strong> applies to eligible credit card payments.</p>
+        <p>No surcharge applies to <strong className="font-bold underline decoration-deep-lavender underline-offset-4">debit cards, prepaid cards, cash, or Zelle</strong>.</p>
+      </> : <p><strong className="font-bold underline decoration-deep-lavender underline-offset-4">Cash, Zelle, debit cards, and prepaid cards</strong> are welcome.</p>}
+    </div>
   );
 }

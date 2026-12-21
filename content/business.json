@@ -107,7 +107,7 @@
     }
   },
   "booking": {
-    "creditCardFee": { "basisPoints": 300, "label": "Credit Card Processing Fee" },
+    "creditCardFee": { "basisPoints": 300, "label": "Credit Card Surcharge" },
     "policyModalCopy": {
       "payment": [
         "A valid card is required to reserve your appointment. No charge at booking; payment is due after service.",

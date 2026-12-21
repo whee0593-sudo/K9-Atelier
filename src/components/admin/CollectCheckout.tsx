@@ -124,6 +124,7 @@ export function CollectCheckout({
   kind,
   preview = false,
   previewFirstVisit = false,
+  previewSurchargeBasisPoints,
   initialStep = "review",
   brandLinks,
 }: {
@@ -131,6 +132,7 @@ export function CollectCheckout({
   kind: ChargeKind;
   preview?: boolean;
   previewFirstVisit?: boolean;
+  previewSurchargeBasisPoints?: number;
   initialStep?: Step;
   brandLinks?: {
     websiteUrl: string;
@@ -184,6 +186,7 @@ export function CollectCheckout({
       const body = buildPreviewCollectContext({
         paid: initialStep === "receipt" || initialStep === "refund",
         firstVisit: previewFirstVisit,
+        surchargeBasisPoints: previewSurchargeBasisPoints,
       });
       setContext(body);
       setLineItems(
@@ -300,7 +303,7 @@ export function CollectCheckout({
     } finally {
       setLoading(false);
     }
-  }, [appointmentId, kind, preview, previewFirstVisit, initialStep]);
+  }, [appointmentId, kind, preview, previewFirstVisit, previewSurchargeBasisPoints, initialStep]);
 
   useEffect(() => {
     void load();
@@ -353,8 +356,9 @@ export function CollectCheckout({
       methods.find(method => method.id === selectedMethodId)?.funding,
     dueCents: referralQuote.dueCents,
     tipCents: Math.round(tipAmount * 100),
-    approvedBasisPoints: preview ? 300 : null,
-    surcharge: preview ? { status: "available", maximum_amount: Math.floor(referralQuote.dueCents * 3 / 100) } : null,
+    rateBasisPoints: context?.previewSurchargeBasisPoints,
+    approvedBasisPoints: preview ? context?.previewSurchargeBasisPoints ?? null : null,
+    surcharge: preview ? { status: "available", maximum_amount: Math.floor(referralQuote.dueCents * (context?.previewSurchargeBasisPoints ?? 0) / 10000) } : null,
   });
   const payableItems = fee ? [...lineItems, fee] : lineItems;
   const feeCents = Math.round((fee?.amount ?? 0) * 100);
@@ -1568,7 +1572,10 @@ export function PayStep({
               }
               onChange={() => onSelectMethod(method.id)}
             />
-            {formatPaymentMethodLabel(method)}
+            <span className="min-w-0">{formatPaymentMethodLabel(method)}</span>
+            {kind === "service" && (context.previewSurchargeBasisPoints ?? 0) > 0 && method.funding === "credit" ? (
+              <span className="ml-auto shrink-0 max-w-[50%] text-right">Credit Card Surcharge Applies</span>
+            ) : null}
           </label>
         ))}
         {kind === "no_show" ? null : (
