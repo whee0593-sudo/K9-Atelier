@@ -98,8 +98,10 @@ Still booked: Magnolia and Bella`;
     assert.match(submitted, /appointment request/);
     assert.match(submitted, /pending confirmation/);
     assert.match(reminder, /appointment is today/);
-    assert.match(enRoute, /We're on the way/);
-    assert.match(enRoute, /Estimated arrival time: 1:25 PM\./);
+    assert.equal(
+      enRoute,
+      "Hi Jane! We're on the way for Bella's appointment. Estimated arrival time: 1:25 PM.  See you soon!\n\nReply STOP to opt out.",
+    );
     assert.doesNotMatch(enRoute, /between|10–11 AM/);
   });
 

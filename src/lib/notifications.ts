@@ -196,7 +196,7 @@ export function buildAppointmentEnRouteSms(
   const arrival = estimatedArrivalMinutes == null
     ? ""
     : ` Estimated arrival time: ${formatMinutesLabel(estimatedArrivalMinutes)}.`;
-  return `Hi ${name}! We're on the way for ${details.petName}'s K9 Atelier appointment. See you soon!${arrival} ${SMS_OPT_OUT}`;
+  return `Hi ${name}! We're on the way for ${details.petName}'s appointment.${arrival}  See you soon!\n\n${SMS_OPT_OUT}`;
 }
 
 /**
