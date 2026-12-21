@@ -1,4 +1,5 @@
 "use client";
+import { checkoutFee } from "@/lib/charges/credit-card-fee";
 import { ChargeServiceRows as CustomerBillItems } from "./ChargeServiceRows";
 export { ChargeServiceRows as CustomerBillItems } from "./ChargeServiceRows";
 
@@ -345,7 +346,20 @@ export function CollectCheckout({
       kind === "service" && context?.referral?.applyNewClientDiscount,
     ),
   });
-  const total = kind === "no_show" ? subtotal : centsToDollars(referralQuote.dueCents);
+  // Only the simulated checkout has a mock acquirer approval and Stripe limit.
+  const fee = checkoutFee({
+    kind,
+    funding: useCash || useZelle || useNewCard ? undefined :
+      methods.find(method => method.id === selectedMethodId)?.funding,
+    dueCents: referralQuote.dueCents,
+    tipCents: Math.round(tipAmount * 100),
+    approvedBasisPoints: preview ? 300 : null,
+    surcharge: preview ? { status: "available", maximum_amount: Math.floor(referralQuote.dueCents * 3 / 100) } : null,
+  });
+  const payableItems = fee ? [...lineItems, fee] : lineItems;
+  const feeCents = Math.round((fee?.amount ?? 0) * 100);
+  const payableSubtotal = centsToDollars(Math.round(subtotal * 100) + feeCents);
+  const total = kind === "no_show" ? subtotal : centsToDollars(referralQuote.dueCents + feeCents);
   const alreadyPaid = Boolean(paidCharge || context?.paidKinds.includes(kind));
 
   useEffect(() => {
@@ -360,8 +374,8 @@ export function CollectCheckout({
           appointmentId,
           kind,
           status: "paid",
-          lineItems,
-          subtotal,
+          lineItems: payableItems,
+          subtotal: payableSubtotal,
           tipAmount,
           total,
           receiptChannel: null,
@@ -500,8 +514,8 @@ export function CollectCheckout({
           appointmentId,
           kind,
           status: "paid",
-          lineItems,
-          subtotal,
+          lineItems: payableItems,
+          subtotal: payableSubtotal,
           tipAmount,
           total,
           receiptChannel: null,
@@ -1134,8 +1148,8 @@ export function CollectCheckout({
         <PayStep
           kind={kind}
           context={context}
-          lineItems={lineItems}
-          subtotal={subtotal}
+          lineItems={payableItems}
+          subtotal={payableSubtotal}
           tipMode={tipMode}
           customTip={customTip}
           tipAmount={tipAmount}

@@ -1,4 +1,4 @@
-import { quoteCreditCardFee } from "./credit-card-fee";
+import { checkoutFee, isReservedFee, quoteCreditCardFee } from "./credit-card-fee";
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { receiptItems } from "./receipt-items";
@@ -66,5 +66,21 @@ it("quotes only approved credit and itemizes the fee once on both receipts", () 
   for (const output of [buildChargeReceiptCardHtml(appointment, paid), buildChargeReceiptCardText(appointment, paid)]) {
     assert.equal(output.split("Credit Card Processing Fee").length, 2);
     assert.ok(output.includes("$4.50"));
+  }
+});
+
+it("requires both approval and a sufficient Stripe limit and excludes tips", () => {
+  const input = { kind: "service", funding: "credit" as const, dueCents: 18000, tipCents: 3000,
+    approvedBasisPoints: 300, surcharge: { status: "available", maximum_amount: 450 } };
+  const fee = checkoutFee(input);
+  assert.ok(fee && isReservedFee(fee));
+  assert.equal(fee.amount, 4.5);
+  for (const funding of ["unknown", "debit", "prepaid", undefined] as const) {
+    assert.equal(checkoutFee({ ...input, funding }), null);
+  }
+  for (const patch of [{kind:"no_show"}, {kind:"cancellation"}, {approvedBasisPoints:null},
+    {surcharge:null}, {surcharge:{status:"unavailable",maximum_amount:500}},
+    {surcharge:{status:"available",maximum_amount:449}}]) {
+    assert.equal(checkoutFee({ ...input, ...patch }), null);
   }
 });

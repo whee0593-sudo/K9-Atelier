@@ -1,3 +1,4 @@
+import { isReservedFee } from "./credit-card-fee";
 import { receiptEmailAddress } from "@/lib/charges/receipt-recipient";
 import { completedHourlyAmount, hourlyRateForCatalogId } from "@/lib/charges/hourly";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -492,7 +493,7 @@ export async function createAppointmentCharge(
   if ("error" in session) return { error: session.error };
 
   const lineItems = sanitizeLineItems(input.lineItems);
-  if (!lineItems) {
+  if (!lineItems || lineItems.some(isReservedFee)) {
     return { error: "conflict", message: "Check the line items and amounts." };
   }
 

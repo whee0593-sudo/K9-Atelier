@@ -80,6 +80,7 @@ export function buildPreviewCollectContext(
       {
         id: "preview-card",
         brand: "visa",
+        funding: "credit",
         last4: "4242",
         expMonth: 12,
         expYear: 2028,
@@ -88,6 +89,7 @@ export function buildPreviewCollectContext(
       {
         id: "preview-card-b",
         brand: "mastercard",
+        funding: "debit",
         last4: "5555",
         expMonth: 8,
         expYear: 2029,

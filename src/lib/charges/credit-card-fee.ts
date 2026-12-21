@@ -21,3 +21,25 @@ export function quoteCreditCardFee(
     referralCategory: "other_ineligible",
   } : null;
 }
+
+export function checkoutFee(input: {
+  kind: string;
+  funding: PaymentMethodRecord["funding"];
+  dueCents: number;
+  tipCents: number;
+  approvedBasisPoints: number | null;
+  surcharge?: { status?: string; maximum_amount?: number } | null;
+}) {
+  const { kind, funding, dueCents, tipCents, approvedBasisPoints, surcharge } = input;
+  if (kind !== "service" || surcharge?.status !== "available" ||
+      !Number.isSafeInteger(dueCents) || !Number.isSafeInteger(tipCents) || tipCents < 0) return null;
+  const fee = quoteCreditCardFee(funding, dueCents - tipCents, approvedBasisPoints);
+  const cap = surcharge.maximum_amount;
+  return fee && typeof cap === "number" && Number.isSafeInteger(cap) &&
+    Math.round(fee.amount * 100) <= cap ? fee : null;
+}
+
+export function isReservedFee(item: ChargeLineItem) {
+  return item.id === feeId || item.catalogId === feeId ||
+    item.label.trim().replace(/\s+/g, " ").toLowerCase() === feeLabel.toLowerCase();
+}
