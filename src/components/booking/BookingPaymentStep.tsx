@@ -26,6 +26,7 @@ import { createClient } from "@/lib/supabase/client";
 
 type Props = {
   accountEmail: string;
+  surchargeBasisPoints?: number;
   initialPaymentMethodId?: string | null;
   onBack: () => void;
   onComplete: (method: PaymentMethodRecord) => void;
@@ -40,6 +41,7 @@ async function requireBookingAccount(email: string) {
 
 export function BookingPaymentStep({
   accountEmail,
+  surchargeBasisPoints = 0,
   initialPaymentMethodId,
   onBack,
   onComplete,
@@ -56,6 +58,15 @@ export function BookingPaymentStep({
   const [loading, setLoading] = useState(true);
   const [policiesAgreed, setPoliciesAgreed] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [surchargeRate, setSurchargeRate] = useState(surchargeBasisPoints);
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch("/api/booking/surcharge", { cache: "no-store", signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(body => { if (!controller.signal.aborted && body) setSurchargeRate(body.rateBasisPoints); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -162,7 +173,7 @@ export function BookingPaymentStep({
       <h2 className="font-display mt-8 text-3xl text-black md:text-4xl">
         Payment Method
       </h2>
-      <BookingPaymentNotice />
+      <BookingPaymentNotice surchargeBasisPoints={surchargeRate} />
 
       {loading ? (
         <p className="font-body mt-8 text-sm text-taupe">Preparing card setup…</p>

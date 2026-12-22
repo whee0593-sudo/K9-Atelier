@@ -561,3 +561,13 @@ async function waitUntil(ready: () => boolean) {
   }
   throw new Error("timed out waiting for the saved-card charge");
 }
+
+it("includes surcharge in total and explicitly enables Stripe validation", () => {
+  const params = savedCardPaymentIntentParams({
+    amountCents: 10300, surchargeCents: 300, stripeCustomerId: "cus_existing",
+    stripePaymentMethodId: "pm_saved_card", offSession: false,
+    description: "Service", appointmentId: "apt-1", chargeId: "chg-1", kind: "service",
+  });
+  assert.equal(params.amount, 10300);
+  assert.deepEqual(params.amount_details, { surcharge: { amount: 300, enforce_validation: "enabled" } });
+});

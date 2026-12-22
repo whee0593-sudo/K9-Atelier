@@ -75,6 +75,7 @@ export type CollectContext = {
   stripePublishableKey: string;
   /** Simulated rate only. Production must use verified Stripe eligibility. */
   previewSurchargeBasisPoints?: number;
+  activeSurchargeBasisPoints?: number;
   visit?: {
     id: string;
     customerName: string;
@@ -109,4 +110,6 @@ export type CreateChargeInput = {
   referralMode?: "full" | "custom" | "none";
   referralCustomDollars?: number;
   referralCode?: string;
+  expectedSurchargeCents?: number;
+  expectedTotalCents?: number;
 };

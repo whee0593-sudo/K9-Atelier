@@ -1,4 +1,6 @@
-import { isReservedFee } from "./credit-card-fee";
+import { readActiveSurchargeRate } from "./surcharge-settings";
+import { verifiedCardSurcharge, SURCHARGE_API_VERSION } from "./stripe-surcharge";
+import { isReservedFee, storedSurchargeCents, refundSurchargeQuote } from "./credit-card-fee";
 import { receiptEmailAddress } from "@/lib/charges/receipt-recipient";
 import { completedHourlyAmount, hourlyRateForCatalogId } from "@/lib/charges/hourly";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -253,6 +255,7 @@ export async function getCollectContext(
       selectedPaymentMethodId,
       paidKinds: paidRows.map((row) => row.kind),
       paidCharges: paidRows.map((row) => mapCharge(row)),
+      activeSurchargeBasisPoints: await readActiveSurchargeRate(),
       stripeConfigured: isStripeConfigured(),
       stripePublishableKey: getStripePublishableKey(),
       ...(visitCollect
@@ -534,11 +537,11 @@ export async function createAppointmentCharge(
       input.kind === "service" && referralState.applyNewClientDiscount,
   });
 
-  const subtotal = Math.round(sumLineItems(lineItems) * 100) / 100;
+  let subtotal = Math.round(sumLineItems(lineItems) * 100) / 100;
   const newClientDiscount = centsToDollars(quote.discountCents);
   const referralCreditApplied = centsToDollars(quote.creditCents);
-  const total = centsToDollars(quote.dueCents);
-  const cents = quote.dueCents;
+  let total = centsToDollars(quote.dueCents);
+  let cents = quote.dueCents;
   if (cents > 0 && cents < 50) {
     return { error: "conflict", message: "The total must be at least $0.50." };
   }
@@ -646,6 +649,34 @@ export async function createAppointmentCharge(
       return { error: "conflict", message: "That card is no longer on file." };
     }
     stripePaymentMethodId = method.stripe_payment_method_id;
+  }
+
+  const activeRate = input.kind === "service" && !manualTender ? await readActiveSurchargeRate() : 0;
+  if (activeRate && useNewCard && cents > 0) {
+    return { error: "conflict", message: "Save the new card first so we can confirm the total before payment." };
+  }
+  if (!manualTender && input.kind === "service" && !useNewCard) {
+    let fee: ChargeLineItem | null = null;
+    try {
+      if (activeRate && stripe && stripeCustomerId && stripePaymentMethodId) {
+        fee = await verifiedCardSurcharge({ stripe, customerId: stripeCustomerId,
+          paymentMethodId: stripePaymentMethodId, dueCents: cents,
+          tipCents: dollarsToCents(tipAmount), rate: activeRate });
+      }
+    } catch {
+      return { error: "conflict", message: "Card surcharge eligibility could not be verified. Please try again." };
+    }
+    const feeCents = fee ? dollarsToCents(fee.amount) : 0;
+    if ((activeRate > 0 || input.expectedSurchargeCents !== undefined) &&
+        (input.expectedSurchargeCents !== feeCents || input.expectedTotalCents !== cents + feeCents)) {
+      return { error: "conflict", message: "The payment total changed. Reload checkout and confirm the new total." };
+    }
+    if (fee) {
+      lineItems.push(fee);
+      cents += feeCents;
+      subtotal = centsToDollars(dollarsToCents(subtotal) + feeCents);
+      total = centsToDollars(cents);
+    }
   }
 
   const billSnapshot =
@@ -1095,8 +1126,9 @@ async function chargeSavedPaymentMethod(input: {
         return { ok: true };
       },
       createPaymentIntent: async (params, options) => {
-        const paymentIntent = await input.stripe.paymentIntents.create(params, {
+        const paymentIntent = await input.stripe.paymentIntents.create(params as unknown as import("stripe").default.PaymentIntentCreateParams, {
           idempotencyKey: options.idempotencyKey || savedCardIdempotencyKey(params.metadata.charge_id),
+          ...(params.amount_details ? { apiVersion: SURCHARGE_API_VERSION } : {}),
         });
         return {
           id: paymentIntent.id,
@@ -1159,14 +1191,15 @@ export async function confirmAppointmentCharge(
 
   let paymentIntent;
   try {
-    paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+    paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId, {},
+      storedSurchargeCents(row.line_items) ? { apiVersion: SURCHARGE_API_VERSION } : {});
   } catch (retrieveError) {
     console.error("confirmAppointmentCharge retrieve failed:", retrieveError);
     return { error: "server" };
   }
 
   if (paymentIntent.id !== row.stripe_payment_intent_id) return { error: "conflict" };
-  if (paymentIntent.status !== "succeeded") return { error: "conflict" };
+  if (paymentIntent.status !== "succeeded" || paymentIntent.amount_received !== dollarsToCents(Number(row.total))) return { error: "conflict" };
 
   const paymentMethodId =
     typeof paymentIntent.payment_method === "string"
@@ -1370,7 +1403,7 @@ export function noShowLineItemsFor(appointment: CollectContext["appointment"]) {
 export async function refundAppointmentCharge(
   chargeId: string,
   amount: number,
-  options?: { reason?: string; confirmFunds?: boolean },
+  options?: { reason?: string; confirmFunds?: boolean; principalCents?: number | null },
 ): Promise<
   | { charge: AppointmentChargeRecord; refundPending?: boolean }
   | {
@@ -1419,6 +1452,14 @@ export async function refundAppointmentCharge(
 
   const alreadyRefunded = Number(row.refunded_amount ?? 0);
   const remaining = Math.round((Number(row.total) - alreadyRefunded) * 100) / 100;
+  const surcharge = storedSurchargeCents(row.line_items);
+  if (surcharge > 0) {
+    const refund = options?.principalCents === undefined ? null : refundSurchargeQuote(
+      dollarsToCents(Number(row.total)), surcharge, dollarsToCents(alreadyRefunded), options.principalCents);
+    if (!refund || refund.gross !== dollarsToCents(refundAmount)) {
+      return { error: "conflict", message: "Refund total changed. Reload the receipt and confirm the proportional surcharge refund." };
+    }
+  }
   if (refundAmount > remaining) {
     return {
       error: "conflict",

@@ -44,3 +44,24 @@ export function isReservedFee(item: ChargeLineItem) {
   return item.id === feeId || item.catalogId === feeId ||
     [feeLabel.toLowerCase(), "credit card processing fee"].includes(item.label.trim().replace(/\s+/g, " ").toLowerCase());
 }
+
+export function storedSurchargeCents(items: ChargeLineItem[]): number {
+  return items.filter(item => item.id === feeId || item.catalogId === feeId)
+    .reduce((sum, item) => sum + Math.round(item.amount * 100), 0);
+}
+
+/** Allocate cumulative gross refunds proportionally, including rounding, without
+ * using today's rate. Input/principal and return values are integer cents. */
+export function refundSurchargeQuote(total: number, fee: number, alreadyRefunded: number, requestedPrincipal: number | null) {
+  if (![total, fee, alreadyRefunded].every(Number.isSafeInteger) || fee < 0 ||
+      total <= fee || alreadyRefunded < 0 || alreadyRefunded > total) return null;
+  const principal = total - fee;
+  const refundedFee = Math.round(alreadyRefunded * fee / total);
+  const refundedPrincipal = alreadyRefunded - refundedFee;
+  const remainingPrincipal = principal - refundedPrincipal;
+  const base = requestedPrincipal === null ? remainingPrincipal : requestedPrincipal;
+  if (!Number.isSafeInteger(base) || base <= 0 || base > remainingPrincipal) return null;
+  const newRefundedFee = Math.round((refundedPrincipal + base) * fee / principal);
+  const surcharge = base === remainingPrincipal ? fee - refundedFee : Math.max(0, newRefundedFee - refundedFee);
+  return { remainingPrincipal, principal: base, surcharge, gross: base + surcharge };
+}

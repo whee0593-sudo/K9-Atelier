@@ -1,5 +1,6 @@
 "use client";
 
+import { isReservedFee, storedSurchargeCents, refundSurchargeQuote } from "@/lib/charges/credit-card-fee";
 import { useMemo, useState } from "react";
 import { formatChargeLineMoney, formatChargeMoney } from "@/lib/charges/money";
 import type { AppointmentChargeRecord } from "@/lib/charges/types";
@@ -17,12 +18,16 @@ export function ChargeRefundForm({
   charge: AppointmentChargeRecord;
   busy: boolean;
   onBack: () => void;
-  onRefund: (input: { amount: number; reason: string; confirmFunds: boolean }) => void;
+  onRefund: (input: { amount: number; reason: string; confirmFunds: boolean; principalCents?: number | null }) => void;
   tender?: "card" | "cash" | "zelle" | null;
   refundPending?: boolean;
 }) {
   const remaining =
     Math.round((charge.total - (charge.refundedAmount ?? 0)) * 100) / 100;
+  const surchargeCents = storedSurchargeCents(charge.lineItems);
+  const totalCents = Math.round(charge.total * 100);
+  const refundedCents = Math.round((charge.refundedAmount ?? 0) * 100);
+  const remainingPrincipal = (refundSurchargeQuote(totalCents, surchargeCents, refundedCents, null)?.remainingPrincipal ?? 0) / 100;
   const [mode, setMode] = useState<RefundMode>("full");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [includeTip, setIncludeTip] = useState(false);
@@ -32,18 +37,20 @@ export function ChargeRefundForm({
 
   const itemTotal = useMemo(() => {
     const lines = charge.lineItems
-      .filter((item) => selectedIds.includes(item.id))
+      .filter((item) => !isReservedFee(item) && selectedIds.includes(item.id))
       .reduce((sum, item) => sum + item.amount, 0);
     const tip = includeTip ? charge.tipAmount : 0;
     return Math.round((lines + tip) * 100) / 100;
   }, [charge.lineItems, charge.tipAmount, includeTip, selectedIds]);
 
-  const amount =
+  const principalAmount =
     mode === "full"
-      ? remaining
+      ? remainingPrincipal
       : mode === "items"
-        ? Math.min(itemTotal, remaining)
-        : Math.min(Math.max(0, Number(customAmount) || 0), remaining);
+        ? Math.min(itemTotal, remainingPrincipal)
+        : Math.min(Math.max(0, Number(customAmount) || 0), remainingPrincipal);
+  const refund = refundSurchargeQuote(totalCents, surchargeCents, refundedCents, mode === "full" ? null : Math.round(principalAmount * 100));
+  const amount = (refund?.gross ?? 0) / 100;
 
   return (
     <section>
@@ -85,7 +92,7 @@ export function ChargeRefundForm({
 
       {mode === "items" ? (
         <ul className="mt-6 space-y-3">
-          {charge.lineItems.map((item) => (
+          {charge.lineItems.filter(item => !isReservedFee(item)).map((item) => (
             <li key={item.id}>
               <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-lavender/40 bg-cream px-4 py-3 text-sm">
                 <span className="flex items-center gap-3">
@@ -134,7 +141,7 @@ export function ChargeRefundForm({
           <input
             type="number"
             min="0"
-            max={remaining}
+            max={remainingPrincipal}
             step="0.01"
             value={customAmount}
             onChange={(event) => setCustomAmount(event.target.value)}
@@ -160,6 +167,7 @@ export function ChargeRefundForm({
       </p>
       <p className="font-body mt-8 text-lg text-ink">
         Refund {formatChargeMoney(amount)}
+        {surchargeCents > 0 && refund ? <span className="block text-sm">Includes {formatChargeMoney(refund.surcharge / 100)} credit card surcharge refund.</span> : null}
       </p>
       <button
         type="button"
@@ -167,6 +175,7 @@ export function ChargeRefundForm({
         onClick={() =>
           onRefund({
             amount,
+            ...(surchargeCents ? { principalCents: mode === "full" ? null : Math.round(principalAmount * 100) } : {}),
             reason: reason.trim(),
             confirmFunds: manual && refundPending,
           })

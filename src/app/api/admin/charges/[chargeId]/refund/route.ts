@@ -7,7 +7,7 @@ export async function POST(
   context: { params: Promise<{ chargeId: string }> },
 ) {
   const { chargeId } = await context.params;
-  let body: { amount?: number; reason?: string; confirmFunds?: boolean };
+  let body: { amount?: number; reason?: string; confirmFunds?: boolean; principalCents?: number | null };
 
   try {
     body = (await request.json()) as typeof body;
@@ -17,6 +17,7 @@ export async function POST(
 
   const result = await refundAppointmentCharge(chargeId, Number(body.amount ?? 0), {
     reason: body.reason,
+    principalCents: body.principalCents,
     confirmFunds: Boolean(body.confirmFunds),
   });
   if ("error" in result) {

@@ -1,5 +1,5 @@
 "use client";
-import { checkoutFee } from "@/lib/charges/credit-card-fee";
+import { checkoutFee, feeId, feeLabel } from "@/lib/charges/credit-card-fee";
 import { ChargeServiceRows as CustomerBillItems } from "./ChargeServiceRows";
 export { ChargeServiceRows as CustomerBillItems } from "./ChargeServiceRows";
 
@@ -29,6 +29,8 @@ import {
 import { HourlyVisitTimer } from "@/components/admin/HourlyVisitTimer";
 import { ChargeReceiptActions } from "@/components/admin/ChargeReceiptActions";
 import { ChargeReceiptLetter } from "@/components/admin/ChargeReceiptLetter";
+import { AddCardForm } from "@/components/account/PaymentMethodsManager";
+import { createStaffPaymentSetupIntent, saveStaffPaymentSetupIntent } from "@/lib/payments/client";
 import { ChargeRefundForm } from "@/components/admin/ChargeRefundForm";
 import { NoShowEvidencePanel } from "@/components/admin/NoShowEvidencePanel";
 import {
@@ -349,8 +351,33 @@ export function CollectCheckout({
       kind === "service" && context?.referral?.applyNewClientDiscount,
     ),
   });
-  // Only the simulated checkout has a mock acquirer approval and Stripe limit.
-  const fee = checkoutFee({
+  const liveSurcharge = !preview && kind === "service" && Boolean(context?.activeSurchargeBasisPoints);
+  const quoteRequest = JSON.stringify({ appointmentId, lineItems, tipAmount,
+    referralMode, referralCustomDollars: Number(referralCustom) || 0 });
+  const quoteKey = JSON.stringify([quoteRequest, methods.map(method => method.id), context?.activeSurchargeBasisPoints]);
+  const [liveQuote, setLiveQuote] = useState<{ key: string; fees: Record<string, number>; dueCents: number; error?: boolean } | null>(null);
+  useEffect(() => {
+    if (!liveSurcharge || step !== "pay") return;
+    const abort = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await fetch("/api/admin/charges/surcharge-quote", {
+          method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+          body: quoteRequest, signal: abort.signal,
+        });
+        if (!response.ok) throw new Error("Quote failed");
+        const body = await response.json();
+        if (!abort.signal.aborted) setLiveQuote({ key: quoteKey, fees: body.fees, dueCents: body.dueCents });
+      } catch {
+        if (!abort.signal.aborted) setLiveQuote({ key: quoteKey, fees: {}, dueCents: -1, error: true });
+      }
+    }, 350);
+    return () => { window.clearTimeout(timer); abort.abort(); };
+  }, [liveSurcharge, step, quoteKey, quoteRequest]);
+  const currentQuote = liveQuote?.key === quoteKey && liveQuote.dueCents === referralQuote.dueCents ? liveQuote : null;
+  const selectedFee = !useCash && !useZelle && !useNewCard && selectedMethodId ? currentQuote?.fees[selectedMethodId] : undefined;
+  const quoteBlocked = liveSurcharge && !useCash && !useZelle && !useNewCard && selectedFee === undefined;
+  const simulatedFee = checkoutFee({
     kind,
     funding: useCash || useZelle || useNewCard ? undefined :
       methods.find(method => method.id === selectedMethodId)?.funding,
@@ -360,6 +387,9 @@ export function CollectCheckout({
     approvedBasisPoints: preview ? context?.previewSurchargeBasisPoints ?? null : null,
     surcharge: preview ? { status: "available", maximum_amount: Math.floor(referralQuote.dueCents * (context?.previewSurchargeBasisPoints ?? 0) / 10000) } : null,
   });
+  const fee = preview ? simulatedFee : liveSurcharge && selectedFee && selectedFee > 0
+    ? { id: feeId, catalogId: feeId, label: feeLabel, amount: centsToDollars(selectedFee), referralCategory: "other_ineligible" as const }
+    : null;
   const payableItems = fee ? [...lineItems, fee] : lineItems;
   const feeCents = Math.round((fee?.amount ?? 0) * 100);
   const payableSubtotal = centsToDollars(Math.round(subtotal * 100) + feeCents);
@@ -510,6 +540,7 @@ export function CollectCheckout({
       setError(context.visit.blockedMessage);
       return null;
     }
+    if (quoteBlocked || (liveSurcharge && useNewCard)) return null;
     if (!acquirePaymentSubmission(paymentLock)) return null;
     if (preview) {
       try {
@@ -577,6 +608,7 @@ export function CollectCheckout({
           lineItems,
           tipAmount,
           ...paymentFields,
+          ...(liveSurcharge && !useCash && !useZelle ? { expectedSurchargeCents: feeCents, expectedTotalCents: referralQuote.dueCents + feeCents } : {}),
           referralMode: kind === "service" ? referralMode : "none",
           referralCustomDollars: Number(referralCustom) || 0,
           referralCode:
@@ -752,6 +784,7 @@ export function CollectCheckout({
     amount: number;
     reason: string;
     confirmFunds: boolean;
+    principalCents?: number | null;
   }) {
     if (!receiptCharge) return;
     if (preview) {
@@ -1209,7 +1242,14 @@ export function CollectCheckout({
           onBack={() => setStep("review")}
           onPay={() => startPayment()}
           paymentNotice={kind === "no_show" ? noShowPaymentNotice(paymentState) : null}
-          paymentBlocked={kind === "no_show" && openCardPayment(paymentState)}
+          paymentBlocked={quoteBlocked || (kind === "no_show" && openCardPayment(paymentState))}
+          surchargeFees={currentQuote?.fees}
+          surchargeQuoteMessage={quoteBlocked ? liveQuote?.key === quoteKey && (liveQuote.error || liveQuote.dueCents !== referralQuote.dueCents) ? "Unable to verify card surcharge. Reload checkout or select cash or Zelle." : "Checking card surcharge…" : null}
+          onCardSaved={(method) => {
+            setMethods(current => [...current.filter(item => item.id !== method.id), method]);
+            setSelectedMethodId(method.id); setUseNewCard(false); setUseCash(false); setUseZelle(false);
+            setLiveQuote(null);
+          }}
           onCheckPayment={kind === "no_show" ? () => void checkNoShowPayment() : undefined}
           onPaid={() => setStep("receipt")}
           onError={setError}
@@ -1300,6 +1340,9 @@ export function PayStep({
   paymentNotice,
   paymentBlocked,
   onCheckPayment,
+  surchargeFees,
+  surchargeQuoteMessage,
+  onCardSaved,
 }: {
   kind: ChargeKind;
   context: CollectContext;
@@ -1341,11 +1384,18 @@ export function PayStep({
   paymentNotice?: string | null;
   paymentBlocked?: boolean;
   onCheckPayment?: () => void;
+  surchargeFees?: Record<string, number>;
+  surchargeQuoteMessage?: string | null;
+  onCardSaved?: (method: PaymentMethodRecord) => void;
 }) {
   const stripePromise = useMemo(
     () => stripePromiseFor(context.stripePublishableKey),
     [context.stripePublishableKey],
   );
+  const [setup, setSetup] = useState<{ clientSecret: string; publishableKey: string } | null>(null);
+  const [settingUp, setSettingUp] = useState(false);
+  const newCardRequiresSetup = Boolean(context.activeSurchargeBasisPoints && kind === "service");
+  useEffect(() => { if (!useNewCard) setSetup(null); }, [useNewCard]);
   const pets = context.visit?.pets;
   const fallbackPetName = kind === "service" && !context.visit
     ? context.appointment.petName
@@ -1573,7 +1623,7 @@ export function PayStep({
               onChange={() => onSelectMethod(method.id)}
             />
             <span className="min-w-0">{formatPaymentMethodLabel(method)}</span>
-            {kind === "service" && (context.previewSurchargeBasisPoints ?? 0) > 0 && method.funding === "credit" ? (
+            {kind === "service" && (((surchargeFees?.[method.id] ?? 0) > 0) || ((context.previewSurchargeBasisPoints ?? 0) > 0 && method.funding === "credit")) ? (
               <span className="ml-auto shrink-0 max-w-[50%] text-right">Credit Card Surcharge Applies</span>
             ) : null}
           </label>
@@ -1606,7 +1656,22 @@ export function PayStep({
 
       <div className="relative z-10 -mx-5 mt-5 border-t border-[#D3CAD9] bg-white px-5 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 shadow-[0_-4px_16px_rgba(33,29,38,0.06)] sm:sticky sm:bottom-0">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1"><span className="text-sm font-medium">Total to pay</span><strong className="text-[clamp(1.125rem,0.875rem+1vw,1.5rem)] tabular-nums">{formatChargeMoney(total)}</strong></div>
-      {useNewCard ? (
+      {surchargeQuoteMessage ? <p role="status" className="text-sm mb-2">{surchargeQuoteMessage}</p> : null}
+      {useNewCard && newCardRequiresSetup ? (
+        <div className="mt-4">
+          <p className="mb-3 text-sm">Save the card first. No charge is made until you confirm the final total.</p>
+          {setup ? <Elements stripe={stripePromiseFor(setup.publishableKey)} options={{ clientSecret: setup.clientSecret, appearance: { theme: "stripe" } }}>
+            <AddCardForm clientSecret={setup.clientSecret} saveSetupIntent={id => saveStaffPaymentSetupIntent(context.appointment.customerId, id)}
+              onSaved={method => { setSetup(null); onCardSaved?.(method); }} onCancel={() => setSetup(null)} />
+          </Elements> : <button type="button" disabled={settingUp || busy} className="min-h-[48px] w-full rounded-xl bg-[#4C3758] px-6 py-3 text-base font-semibold text-white disabled:opacity-50"
+            onClick={async () => {
+              setSettingUp(true); onError(null);
+              try { setSetup(await createStaffPaymentSetupIntent(context.appointment.customerId)); }
+              catch { onError("Could not prepare this card. Please try again."); }
+              finally { setSettingUp(false); }
+            }}>{settingUp ? "Preparing…" : "Save a different card"}</button>}
+        </div>
+      ) : useNewCard ? (
         <div className="mt-4">
           {clientSecret && chargeId ? (
             <Elements

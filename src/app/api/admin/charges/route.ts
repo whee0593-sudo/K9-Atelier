@@ -17,6 +17,8 @@ export async function POST(request: Request) {
     referralMode?: "full" | "custom" | "none";
     referralCustomDollars?: number;
     referralCode?: string;
+    expectedSurchargeCents?: number;
+    expectedTotalCents?: number;
   };
 
   try {
@@ -77,6 +79,8 @@ export async function POST(request: Request) {
     referralMode: body.referralMode,
     referralCustomDollars: body.referralCustomDollars,
     referralCode: body.referralCode,
+    expectedSurchargeCents: body.expectedSurchargeCents,
+    expectedTotalCents: body.expectedTotalCents,
   });
 
   if ("error" in result) {

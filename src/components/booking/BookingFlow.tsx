@@ -62,10 +62,12 @@ export function BookingFlow({
   initialReferralCode = "",
   showPrices = false,
   startAnother = false,
+  surchargeBasisPoints = 0,
 }: {
   initialReferralCode?: string;
   showPrices?: boolean;
   startAnother?: boolean;
+  surchargeBasisPoints?: number;
 }) {
   const [draftPet, setDraftPet] = useState<PetProfile>(() => createDraftBookingPet());
   const [selectedPet, setSelectedPet] = useState<PetProfile | null>(null);
@@ -689,6 +691,7 @@ export function BookingFlow({
       {currentStep === 6 && owner ? (
         <BookingPaymentStep
           accountEmail={owner.email}
+          surchargeBasisPoints={surchargeBasisPoints}
           initialPaymentMethodId={paymentMethod?.id ?? null}
           onBack={() => {
             setPaymentMethod(null);

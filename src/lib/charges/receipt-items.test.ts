@@ -1,4 +1,4 @@
-import { checkoutFee, isReservedFee, quoteCreditCardFee } from "./credit-card-fee";
+import { checkoutFee, isReservedFee, quoteCreditCardFee, refundSurchargeQuote } from "./credit-card-fee";
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { receiptItems } from "./receipt-items";
@@ -90,4 +90,14 @@ it("supports configured rates and refuses disabled, excessive or unapproved fees
   assert.equal(quoteCreditCardFee("credit", 15000, 300, 0), null);
   assert.equal(quoteCreditCardFee("credit", 15000, 301, 301), null);
   assert.equal(quoteCreditCardFee("credit", 15000, 300, 250)?.amount, 3.75);
+});
+
+it("refunds original surcharges proportionally and exactly on the final refund", () => {
+  const first = refundSurchargeQuote(10300, 300, 0, 6000);
+  assert.deepEqual(first, { remainingPrincipal: 10000, principal: 6000, surcharge: 180, gross: 6180 });
+  const second = refundSurchargeQuote(10300, 300, 6180, null);
+  assert.deepEqual(second, { remainingPrincipal: 4000, principal: 4000, surcharge: 120, gross: 4120 });
+  assert.equal(refundSurchargeQuote(10300, 300, 6180, 4001), null);
+  assert.equal(refundSurchargeQuote(10300, 300, 0, null)?.gross, 10300);
+  assert.equal(refundSurchargeQuote(10000, 0, 3000, null)?.gross, 7000);
 });

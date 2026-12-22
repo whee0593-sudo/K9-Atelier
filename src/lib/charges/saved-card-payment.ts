@@ -1,3 +1,4 @@
+import { storedSurchargeCents } from "./credit-card-fee";
 import type { ChargeKind, ChargeLineItem, ChargeTender } from "@/lib/charges/types";
 
 /** Shown when Stripe returns an API or configuration error, never the raw Stripe text. */
@@ -36,6 +37,7 @@ const TECHNICAL_STRIPE_TEXT =
 
 export type SavedCardPaymentIntentParams = {
   amount: number;
+  amount_details?: { surcharge: { amount: number; enforce_validation: "enabled" } };
   currency: "usd";
   customer: string;
   payment_method: string;
@@ -130,12 +132,14 @@ export function savedCardPaymentIntentParams(input: {
   description: string;
   appointmentId: string;
   chargeId: string;
+  surchargeCents?: number;
   kind: string;
   visitId?: string | null;
   customerId?: string | null;
 }): SavedCardPaymentIntentParams {
   return {
     amount: input.amountCents,
+    ...(input.surchargeCents ? { amount_details: { surcharge: { amount: input.surchargeCents, enforce_validation: "enabled" as const } } } : {}),
     currency: "usd",
     customer: input.stripeCustomerId,
     payment_method: input.stripePaymentMethodId,
@@ -319,6 +323,11 @@ async function runSavedCardAttempt<TCharge extends AttemptCharge>(
   let charge: TCharge | null = null;
 
   if (pending) {
+    if ((storedSurchargeCents(pending.lineItems) || storedSurchargeCents(input.lineItems)) &&
+        (pending.paymentMethodId !== input.paymentMethodId || pending.total !== input.total ||
+         storedSurchargeCents(pending.lineItems) !== storedSurchargeCents(input.lineItems))) {
+      return { ok: false, error: "conflict", message: SAVED_CARD_IN_PROGRESS_MESSAGE };
+    }
     if (!pending.stripePaymentIntentId) {
       if (pendingWithoutIntentAction(pending.createdAt, now) === "in_progress") {
         return {
@@ -400,6 +409,7 @@ async function runSavedCardAttempt<TCharge extends AttemptCharge>(
         description: input.description,
         appointmentId: input.appointmentId,
         chargeId: charge.id,
+        surchargeCents: storedSurchargeCents(input.lineItems),
         kind: input.kind,
         visitId: input.visitId,
         customerId: input.customerId,
@@ -407,7 +417,9 @@ async function runSavedCardAttempt<TCharge extends AttemptCharge>(
       { idempotencyKey: savedCardIdempotencyKey(charge.id) },
     );
   } catch (error) {
-    await deps.markFailed(charge.id);
+    // A surcharge intent may have been accepted despite an ambiguous transport error.
+    // Keep the original idempotency key and pending record for reconciliation.
+    if (!storedSurchargeCents(input.lineItems)) await deps.markFailed(charge.id);
     return {
       ok: false,
       error: "declined",

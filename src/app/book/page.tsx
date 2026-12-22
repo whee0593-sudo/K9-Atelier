@@ -1,3 +1,4 @@
+import { readActiveSurchargeRate } from "@/lib/charges/surcharge-settings";
 import { Container } from "@/components/luxury/Container";
 import { BookingFlow } from "@/components/booking/BookingFlow";
 import { viewerCanViewServicePrices } from "@/lib/pricing-access";
@@ -10,6 +11,7 @@ export default async function BookPage({ searchParams }: Props) {
   const { ref, new: newBooking } = await searchParams;
   const initialReferralCode = (ref ?? "").trim();
   const showPrices = await viewerCanViewServicePrices();
+  const surchargeBasisPoints = await readActiveSurchargeRate();
 
   return (
     <Container className="py-10 md:py-20 [&:has([data-booking-confirmed])>header]:hidden">
@@ -23,6 +25,7 @@ export default async function BookPage({ searchParams }: Props) {
         <BookingFlow
           initialReferralCode={initialReferralCode}
           showPrices={showPrices}
+          surchargeBasisPoints={surchargeBasisPoints}
           startAnother={newBooking === "1"}
         />
       </div>
