@@ -38,7 +38,7 @@ export async function POST(request: Request) {
       if (!stripe || !customerId) throw new Error("Stripe unavailable");
       for (const method of methods ?? []) {
         const fee = await verifiedCardSurcharge({ stripe, customerId, paymentMethodId: method.stripe_payment_method_id,
-          dueCents: quote.dueCents, tipCents: Math.round(tip * 100), rate });
+          dueCents: quote.dueCents, rate });
         fees[method.id] = Math.round((fee?.amount ?? 0) * 100);
       }
     } else for (const method of methods ?? []) fees[method.id] = 0;

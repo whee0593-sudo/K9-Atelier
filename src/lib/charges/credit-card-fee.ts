@@ -25,16 +25,16 @@ export function quoteCreditCardFee(
 export function checkoutFee(input: {
   kind: string;
   funding: PaymentMethodRecord["funding"];
+  /** Entire card-payable amount before surcharge, including tip and all fees after discounts. */
   dueCents: number;
-  tipCents: number;
   approvedBasisPoints: number | null;
   rateBasisPoints?: number;
   surcharge?: { status?: string; maximum_amount?: number } | null;
 }) {
-  const { kind, funding, dueCents, tipCents, approvedBasisPoints, surcharge } = input;
+  const { kind, funding, dueCents, approvedBasisPoints, surcharge } = input;
   if (kind !== "service" || surcharge?.status !== "available" ||
-      !Number.isSafeInteger(dueCents) || !Number.isSafeInteger(tipCents) || tipCents < 0) return null;
-  const fee = quoteCreditCardFee(funding, dueCents - tipCents, approvedBasisPoints, input.rateBasisPoints);
+      !Number.isSafeInteger(dueCents)) return null;
+  const fee = quoteCreditCardFee(funding, dueCents, approvedBasisPoints, input.rateBasisPoints);
   const cap = surcharge.maximum_amount;
   return fee && typeof cap === "number" && Number.isSafeInteger(cap) &&
     Math.round(fee.amount * 100) <= cap ? fee : null;

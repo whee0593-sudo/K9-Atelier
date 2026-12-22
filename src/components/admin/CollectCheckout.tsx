@@ -382,7 +382,6 @@ export function CollectCheckout({
     funding: useCash || useZelle || useNewCard ? undefined :
       methods.find(method => method.id === selectedMethodId)?.funding,
     dueCents: referralQuote.dueCents,
-    tipCents: Math.round(tipAmount * 100),
     rateBasisPoints: context?.previewSurchargeBasisPoints,
     approvedBasisPoints: preview ? context?.previewSurchargeBasisPoints ?? null : null,
     surcharge: preview ? { status: "available", maximum_amount: Math.floor(referralQuote.dueCents * (context?.previewSurchargeBasisPoints ?? 0) / 10000) } : null,

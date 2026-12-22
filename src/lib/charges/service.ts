@@ -660,8 +660,7 @@ export async function createAppointmentCharge(
     try {
       if (activeRate && stripe && stripeCustomerId && stripePaymentMethodId) {
         fee = await verifiedCardSurcharge({ stripe, customerId: stripeCustomerId,
-          paymentMethodId: stripePaymentMethodId, dueCents: cents,
-          tipCents: dollarsToCents(tipAmount), rate: activeRate });
+          paymentMethodId: stripePaymentMethodId, dueCents: cents, rate: activeRate });
       }
     } catch {
       return { error: "conflict", message: "Card surcharge eligibility could not be verified. Please try again." };

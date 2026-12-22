@@ -11,10 +11,9 @@ export async function verifiedCardSurcharge(input: {
   customerId: string;
   paymentMethodId: string;
   dueCents: number;
-  tipCents: number;
   rate: number;
 }): Promise<ChargeLineItem | null> {
-  const { stripe, customerId, paymentMethodId, dueCents, tipCents, rate } = input;
+  const { stripe, customerId, paymentMethodId, dueCents, rate } = input;
   if (!rate || dueCents < 50) return null;
   const method = await stripe.paymentMethods.retrieve(paymentMethodId);
   const owner = typeof method.customer === "string" ? method.customer : method.customer?.id;
@@ -32,7 +31,7 @@ export async function verifiedCardSurcharge(input: {
   const intent = await stripe.paymentIntents.create(params as unknown as Stripe.PaymentIntentCreateParams, { apiVersion: SURCHARGE_API_VERSION });
   try {
     const details = (intent as unknown as { amount_details?: { surcharge?: SurchargeDetails } }).amount_details?.surcharge;
-    return checkoutFee({ kind: "service", funding: "credit", dueCents, tipCents,
+    return checkoutFee({ kind: "service", funding: "credit", dueCents,
       rateBasisPoints: rate, approvedBasisPoints: rate, surcharge: details });
   } finally {
     await stripe.paymentIntents.cancel(intent.id, {}, { apiVersion: SURCHARGE_API_VERSION });
