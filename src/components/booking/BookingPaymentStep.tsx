@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { POLICY_SURCHARGE_TERMS } from "@/lib/charges/policy-surcharge-terms";
+import { setPolicySurchargeConsent } from "@/lib/charges/policy-surcharge-client";
 import React from "react";
 import { Elements } from "@stripe/react-stripe-js";
 import { useEffect, useMemo, useState } from "react";
@@ -57,6 +59,7 @@ export function BookingPaymentStep({
   const [addingCard, setAddingCard] = useState(false);
   const [loading, setLoading] = useState(true);
   const [policiesAgreed, setPoliciesAgreed] = useState(false);
+  const [savingConsent, setSavingConsent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [surchargeRate, setSurchargeRate] = useState(surchargeBasisPoints);
   useEffect(() => {
@@ -147,7 +150,7 @@ export function BookingPaymentStep({
     setAddingCard(false);
   }
 
-  function handleReviewBooking() {
+  async function handleReviewBooking() {
     if (!policiesAgreed) {
       setError("Please agree to the Service Policies and Fees to continue.");
       return;
@@ -162,7 +165,13 @@ export function BookingPaymentStep({
       if (!cardSetup && !addingCard) void startAddCard();
       return;
     }
-    onComplete(selected);
+    if (savingConsent) return;
+    setSavingConsent(true);
+    try {
+      await setPolicySurchargeConsent(selected.id, true);
+      onComplete(selected);
+    } catch { setError("Could not save your payment authorization. Please try again."); }
+    finally { setSavingConsent(false); }
   }
 
   return (
@@ -288,6 +297,7 @@ export function BookingPaymentStep({
           </Link>
         </div>
       </div>
+      <p className="font-body mt-3 text-sm leading-relaxed text-ink">{POLICY_SURCHARGE_TERMS}</p>
       <div aria-live="polite">
         {!loading && selectedPaymentMethodId ? (
           <div className={`${bookingNoticeClass} mt-6`}>
@@ -304,7 +314,7 @@ export function BookingPaymentStep({
       <button
         type="button"
         onClick={handleReviewBooking}
-        disabled={loading || !policiesAgreed}
+        disabled={loading || savingConsent || !policiesAgreed}
         className={`${bookingPrimaryBtnClass} mt-4 w-full`}
       >
         Review &amp; Submit Booking

@@ -76,6 +76,7 @@ export type CollectContext = {
   /** Simulated rate only. Production must use verified Stripe eligibility. */
   previewSurchargeBasisPoints?: number;
   activeSurchargeBasisPoints?: number;
+  activePolicySurchargeBasisPoints?: number;
   visit?: {
     id: string;
     customerName: string;

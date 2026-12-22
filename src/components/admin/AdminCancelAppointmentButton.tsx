@@ -6,6 +6,8 @@ import type { AdminAppointmentRecord } from "@/lib/appointments/types";
 
 type CancellationQuote = {
   fee: number;
+  surchargeCents?: number;
+  surchargeRateBasisPoints?: number;
   locked: boolean;
   needsPriceReview: boolean;
   hasPaymentMethod: boolean;
@@ -60,6 +62,9 @@ export function AdminCancelAppointmentButton({
   const [reason, setReason] = useState("");
   const [quote, setQuote] = useState<CancellationQuote | null>(null);
   const [amount, setAmount] = useState("");
+  const [surchargeNoticeConfirmed, setSurchargeNoticeConfirmed] = useState(false);
+  useEffect(() => setSurchargeNoticeConfirmed(false), [amount, quote]);
+  const surchargeCents = quote?.locked ? (quote.surchargeCents ?? 0) : Math.floor(Math.round(Number(amount) * 100) * (quote?.surchargeRateBasisPoints ?? 0) / 10000);
 
   useEffect(() => {
     if (!open) return;
@@ -119,6 +124,7 @@ export function AdminCancelAppointmentButton({
     }
 
     if (!canConfirm || busy) return;
+    if (surchargeCents > 0 && !surchargeNoticeConfirmed) { setError("Disclose the total and offer alternate payment before charging."); return; }
     setBusy(true);
     setError(null);
 
@@ -134,6 +140,8 @@ export function AdminCancelAppointmentButton({
             ...(removeDogOnly ? { action: "remove_dog" } : {}),
             expectedPolicyFee: quote?.fee,
             amount: enteredFee,
+            expectedSurchargeCents: surchargeCents,
+            surchargeNoticeConfirmed,
           }),
         },
       );
@@ -269,6 +277,11 @@ export function AdminCancelAppointmentButton({
             ) : quote ? (
               <p className="mt-4 text-sm">No cancellation fee applies.</p>
             ) : null}
+            {surchargeCents > 0 ? <div className="space-y-2 text-sm mt-4">
+              <p>Credit Card Surcharge: ${(surchargeCents / 100).toFixed(2)}</p>
+              <p className="font-semibold">Total: ${(Number(amount) + surchargeCents / 100).toFixed(2)}</p>
+              <label className="flex gap-2"><input type="checkbox" checked={surchargeNoticeConfirmed} onChange={e => setSurchargeNoticeConfirmed(e.target.checked)} /> I have disclosed this exact total and offered another payment method before collection.</label>
+            </div> : null}
             {showReason ? (
               <div className="mt-4">
                 <label

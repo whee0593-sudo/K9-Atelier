@@ -1,3 +1,4 @@
+import { POLICY_SURCHARGE_TERMS } from "@/lib/charges/policy-surcharge-terms";
 import {
   APPLICABLE_BOOKING_TOTAL_NOTE,
   CANCELLATION_POLICY_ROWS,
@@ -47,7 +48,7 @@ const cancellationPolicy = {
     },
     {
       heading: "5. Payment Method on File",
-      body: "A valid payment method must remain on file and may be charged for applicable cancellation, rescheduling, or no-show fees.",
+      body: "A valid payment method must remain on file and may be charged for applicable cancellation, rescheduling, or no-show fees.\n\n" + POLICY_SURCHARGE_TERMS,
     },
     {
       heading: "6. When a Service Cannot Be Completed",

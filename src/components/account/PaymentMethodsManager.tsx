@@ -1,4 +1,5 @@
 "use client";
+import { PolicySurchargeAuthorization } from "@/components/account/PolicySurchargeAuthorization";
 
 import {
   Elements,
@@ -332,6 +333,7 @@ export function PaymentMethodsManager({
           </button>
         )
       )}
+      <PolicySurchargeAuthorization methods={methods} />
     </div>
   );
 }

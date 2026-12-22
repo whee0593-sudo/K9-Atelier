@@ -42,6 +42,7 @@ type VisitContext = {
 
 type ChangeFeeQuote = {
   fee: number;
+  surchargeCents?: number;
   needsPriceReview: boolean;
   hasSavedPaymentMethod?: boolean;
 };
@@ -383,6 +384,7 @@ export function AppointmentChangeForm({
             addOnOptions: addSelection.addOnOptions,
             removeAppointmentId: removeId,
             expectedAmount: serverQuote?.fee,
+            expectedSurchargeCents: serverQuote?.surchargeCents ?? 0,
           }),
         },
       );
@@ -640,6 +642,11 @@ export function AppointmentChangeForm({
             Cancellation &amp; Rescheduling Policy
           </button>
           {error ? <p className="text-sm text-red-700" role="alert">{error}</p> : null}
+          {(serverQuote?.surchargeCents ?? 0) > 0 ? <section className="space-y-1 text-sm text-ink border-t border-lavender/40 pt-3">
+            <p>Credit Card Surcharge: ${(Number(serverQuote?.surchargeCents) / 100).toFixed(2)}</p>
+            <p className="font-semibold">Total to pay: ${(fee + Number(serverQuote?.surchargeCents) / 100).toFixed(2)}</p>
+            <p>To use a different payment method, contact us before confirming.</p>
+          </section> : null}
           {action !== "cancel" || preview || serverQuote ? (
             <button
               type="button"

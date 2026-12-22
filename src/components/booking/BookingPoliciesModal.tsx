@@ -1,4 +1,5 @@
 "use client";
+import { POLICY_SURCHARGE_TERMS } from "@/lib/charges/policy-surcharge-terms";
 
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import { CANCELLATION_POLICY_ROWS } from "@/lib/appointments/policy-copy";
@@ -240,6 +241,7 @@ export function BookingPoliciesModal({
           >
             <div className="space-y-3">
               {policyCopy.payment.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+              <p>{POLICY_SURCHARGE_TERMS}</p>
             </div>
           </AccordionPanel>
 

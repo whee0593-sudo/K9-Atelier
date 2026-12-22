@@ -1,4 +1,4 @@
-import { readActiveSurchargeRate } from "./surcharge-settings";
+import { readActiveSurchargeRate, readActivePolicySurchargeRate } from "./surcharge-settings";
 import { verifiedCardSurcharge, SURCHARGE_API_VERSION } from "./stripe-surcharge";
 import { isReservedFee, storedSurchargeCents, refundSurchargeQuote } from "./credit-card-fee";
 import { receiptEmailAddress } from "@/lib/charges/receipt-recipient";
@@ -256,6 +256,7 @@ export async function getCollectContext(
       paidKinds: paidRows.map((row) => row.kind),
       paidCharges: paidRows.map((row) => mapCharge(row)),
       activeSurchargeBasisPoints: await readActiveSurchargeRate(),
+      activePolicySurchargeBasisPoints: await readActivePolicySurchargeRate(),
       stripeConfigured: isStripeConfigured(),
       stripePublishableKey: getStripePublishableKey(),
       ...(visitCollect

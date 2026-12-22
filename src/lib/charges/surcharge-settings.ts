@@ -35,3 +35,9 @@ export async function readActiveSurchargeRate(): Promise<number> {
     return !error && Number.isInteger(rate) && rate > 0 && rate <= cap ? rate : 0;
   } catch { return 0; }
 }
+
+/** Off-session policy fees require separate confirmation that this collection
+ * model and its advance disclosures are permitted (in addition to live readiness). */
+export async function readActivePolicySurchargeRate(): Promise<number> {
+  return process.env.STRIPE_POLICY_SURCHARGE_READY === "true" ? readActiveSurchargeRate() : 0;
+}

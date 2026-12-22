@@ -47,9 +47,9 @@ export async function PATCH(request: Request, context: RouteContext) {
       return staffJsonError('Status must be "confirmed" or "cancelled".', 400);
     }
 
-    const fee = body as { expectedPolicyFee?: unknown; amount?: unknown; action?: unknown };
+    const fee = body as { expectedPolicyFee?: unknown; amount?: unknown; action?: unknown; expectedSurchargeCents?: unknown; surchargeNoticeConfirmed?: unknown };
     const result = status === "cancelled"
-      ? await cancelStaffAppointment(appointmentId, fee.expectedPolicyFee, fee.amount, fee.action === "remove_dog")
+      ? await cancelStaffAppointment(appointmentId, fee.expectedPolicyFee, fee.amount, fee.action === "remove_dog", fee.expectedSurchargeCents, fee.surchargeNoticeConfirmed)
       : await setAppointmentStatus(appointmentId, status);
 
     if ("error" in result) {

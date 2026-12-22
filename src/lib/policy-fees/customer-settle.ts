@@ -1,3 +1,5 @@
+import { quotePolicySurcharge, freezePolicySurcharge, policySurchargeIntentParams, policySurchargeReceipt, loadPolicySurchargeDisclosure } from "./surcharge";
+import { dollarsToCents } from "@/lib/charges/money";
 import { randomUUID } from "crypto";
 import Stripe from "stripe";
 import type { AppointmentChangeAction } from "@/lib/appointments/change-policy";
@@ -108,6 +110,7 @@ export async function previewCustomerPolicyFee(input: {
   rows: SettleRow[];
   visitId: string | null;
   rescheduleTo?: { date: string; slotStartMinutes: number };
+  customerId?: string;
 }) {
   if (input.action === "add_dog") {
     return { fee: 0, needsPriceReview: false, collectCap: null as number | null, waiver: 0 };
@@ -139,15 +142,20 @@ export async function previewCustomerPolicyFee(input: {
   });
   const existing = await loadOpenPolicyChangeClaim(key);
   if (existing) {
-    return { fee: existing.chargedAmount, needsPriceReview: false, collectCap: null, waiver: 0 };
+    const frozen = await loadPolicySurchargeDisclosure(existing.stripeIdempotencyKey);
+    return { fee: existing.chargedAmount, needsPriceReview: false, collectCap: null, waiver: 0, surchargeCents: frozen?.surcharge_cents ?? 0, surchargeRateBasisPoints: 0 };
   }
   const cap = await loadAuthorizedCap(key);
   const net = priceWithCap(priced.computed, cap);
   if (!net.ok) {
     return { fee: 0, needsPriceReview: true, collectCap: null, waiver: 0 };
   }
+  const method = input.customerId && net.charged > 0 ? await resolvePolicyPaymentMethod(input.customerId, first?.payment_method_id ?? null) : null;
+  const surcharge = input.customerId && method ? await quotePolicySurcharge({ customerId: input.customerId, paymentMethodId: method.id, principalCents: dollarsToCents(net.charged) }) : null;
   return {
     fee: net.charged,
+    surchargeCents: surcharge?.surchargeCents ?? 0,
+    surchargeRateBasisPoints: surcharge?.rateBasisPoints ?? 0,
     needsPriceReview: false,
     collectCap: net.collectCap,
     waiver: net.waiver,
@@ -190,6 +198,8 @@ export async function settleCustomerPolicyFee(input: {
   customerId: string;
   customerEmail?: string;
   expectedAmount?: number | null;
+  expectedSurchargeCents?: number;
+  surchargeNoticeConfirmed?: boolean;
   staff?: { actorId: string; collectCap: number; expectedPolicyFee: number };
   rescheduleTo?: { date: string; slotStartMinutes: number };
 }): Promise<CustomerPolicySettlement> {
@@ -267,6 +277,17 @@ export async function settleCustomerPolicyFee(input: {
       input.customerEmail,
     );
     if (!stripeCustomerId) return { error: "server" };
+  }
+
+  const needsQuote = net.charged > 0 && (!existing || (existing.paymentState === "none" && !existing.stripeSubmittedAt && !existing.stripePaymentIntentId));
+  if (needsQuote && !method) method = await resolvePolicyPaymentMethod(input.customerId, first.payment_method_id ?? null);
+  let surchargeQuote = { surchargeCents: 0, rateBasisPoints: 0 } as Awaited<ReturnType<typeof quotePolicySurcharge>>;
+  if (needsQuote && method) {
+    try {
+      surchargeQuote = await quotePolicySurcharge({ customerId: input.customerId, paymentMethodId: method.id, principalCents: dollarsToCents(existing?.chargedAmount ?? net.charged) });
+    } catch { return { error: "server" }; }
+    if (surchargeQuote.surchargeCents !== (input.expectedSurchargeCents ?? 0) ||
+        (surchargeQuote.surchargeCents > 0 && input.staff && input.surchargeNoticeConfirmed !== true)) return { error: "fee_changed" };
   }
 
   let begun;
@@ -347,6 +368,14 @@ export async function settleCustomerPolicyFee(input: {
   const stripe = getStripe();
   if (!stripe || !isStripeConfigured()) return { error: "misconfigured" };
 
+  if (needsNewCardCharge) {
+    try {
+      await freezePolicySurcharge({ quote: surchargeQuote, claimId: claim.id, key: claim.stripeIdempotencyKey,
+        customerId: input.customerId, actorId: input.staff?.actorId ?? input.customerId,
+        principalCents: dollarsToCents(claim.chargedAmount), expectedSurchargeCents: input.expectedSurchargeCents,
+        disclosed: !input.staff || input.surchargeNoticeConfirmed === true, customerConfirmation: !input.staff });
+    } catch { return { error: "fee_changed" }; }
+  }
   const admin = createAdminClient();
   const execution = await executePolicyFee(
     {
@@ -362,9 +391,11 @@ export async function settleCustomerPolicyFee(input: {
           throw new Error("saved card is required for a new charge");
         }
         try {
-          const intent = await stripe.paymentIntents.create(
-            {
-              amount: payment.amountCents,
+          const surcharge = await policySurchargeIntentParams({ key: payment.idempotencyKey, claimId: claim.id,
+            baseCents: payment.amountCents, stripePaymentMethodId: savedMethod.stripePaymentMethodId });
+          const params = {
+              amount: surcharge.amount,
+              ...(surcharge.amount_details ? { amount_details: surcharge.amount_details } : {}),
               currency: "usd",
               customer: savedCustomerId,
               payment_method: savedMethod.stripePaymentMethodId,
@@ -378,9 +409,9 @@ export async function settleCustomerPolicyFee(input: {
                 appointmentId: first.id,
                 kind: "cancellation",
               }),
-            },
-            { idempotencyKey: payment.idempotencyKey },
-          );
+            };
+          const intent = await stripe.paymentIntents.create(params as unknown as Stripe.PaymentIntentCreateParams,
+            { idempotencyKey: payment.idempotencyKey, ...surcharge.options });
           return { id: intent.id, status: intent.status };
         } catch (error) {
           if (error instanceof Stripe.errors.StripeCardError && error.payment_intent) {
@@ -399,6 +430,8 @@ export async function settleCustomerPolicyFee(input: {
           label: feeLabel(input.action),
           amount: claim.chargedAmount,
         };
+        const receipt = await policySurchargeReceipt({ stripe, intentId: paymentIntentId, key: claim.stripeIdempotencyKey,
+          claimId, principalCents: dollarsToCents(claim.chargedAmount) });
         const { data, error } = await admin
           .from("appointment_charges")
           .insert({
@@ -407,10 +440,10 @@ export async function settleCustomerPolicyFee(input: {
             claim_id: claimId,
             kind: "cancellation",
             status: "paid",
-            line_items: [line],
-            subtotal: claim.chargedAmount,
+            line_items: receipt.surcharge ? [line, receipt.surcharge] : [line],
+            subtotal: receipt.total,
             tip_amount: 0,
-            total: claim.chargedAmount,
+            total: receipt.total,
             created_by: input.staff?.actorId ?? input.customerId,
             payment_method_id: savedMethod?.id ?? null,
             tender: "card",
@@ -458,12 +491,12 @@ export async function settleCustomerPolicyFee(input: {
 export async function loadOpenPolicyChangeClaim(key: string) {
   const { data, error } = await createAdminClient()
     .from("policy_fee_claims")
-    .select("charged_amount")
+    .select("id")
     .eq("idempotency_key", key)
     .neq("status", "failed")
     .maybeSingle();
   if (error) throw error;
-  return data ? { chargedAmount: Number(data.charged_amount) } : null;
+  return data ? await loadPolicyFeeClaim(data.id) : null;
 }
 
 export async function finishCustomerPolicyChange(claimId: string) {

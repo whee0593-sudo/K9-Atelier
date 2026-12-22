@@ -19,6 +19,7 @@ export async function POST(request: Request) {
     referralCode?: string;
     expectedSurchargeCents?: number;
     expectedTotalCents?: number;
+    surchargeNoticeConfirmed?: boolean;
   };
 
   try {
@@ -37,6 +38,9 @@ export async function POST(request: Request) {
       tender: readChargeTender(body.tender),
       paymentMethodId: body.paymentMethodId,
       useNewCard: Boolean(body.useNewCard),
+      expectedSurchargeCents: body.expectedSurchargeCents,
+      expectedTotalCents: body.expectedTotalCents,
+      surchargeNoticeConfirmed: body.surchargeNoticeConfirmed === true,
     });
     if ("error" in noShow) {
       if (

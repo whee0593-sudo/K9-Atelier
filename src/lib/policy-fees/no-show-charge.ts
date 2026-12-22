@@ -1,3 +1,5 @@
+import { quotePolicySurcharge, freezePolicySurcharge, policySurchargeIntentParams, policySurchargeReceipt } from "./surcharge";
+import type Stripe from "stripe";
 import { randomUUID } from "crypto";
 import { dollarsToCents } from "@/lib/charges/money";
 import type {
@@ -155,6 +157,9 @@ export async function chargeNoShow(input: {
   tender: ChargeTender;
   paymentMethodId?: string;
   useNewCard?: boolean;
+  expectedSurchargeCents?: number;
+  expectedTotalCents?: number;
+  surchargeNoticeConfirmed?: boolean;
 }) {
   const session = await getStaffSession();
   if ("error" in session) return { error: session.error };
@@ -171,6 +176,19 @@ export async function chargeNoShow(input: {
   const manual = isManualTender(input.tender);
   if (!manual && !input.paymentMethodId) {
     return { error: "conflict" as const, message: "Select a saved card." };
+  }
+
+  let surchargeQuote = { surchargeCents: 0, rateBasisPoints: 0 } as Awaited<ReturnType<typeof quotePolicySurcharge>>;
+  if (!manual) {
+    try {
+      surchargeQuote = await quotePolicySurcharge({ customerId: loaded.opened.customer_id, paymentMethodId: input.paymentMethodId,
+        principalCents: dollarsToCents(preview.charged) });
+    } catch { return { error: "conflict" as const, message: "Could not verify card surcharge eligibility." }; }
+    if (surchargeQuote.surchargeCents !== (input.expectedSurchargeCents ?? 0) ||
+        (input.expectedTotalCents !== undefined && input.expectedTotalCents !== dollarsToCents(preview.charged) + surchargeQuote.surchargeCents) ||
+        (surchargeQuote.surchargeCents > 0 && (input.expectedTotalCents !== dollarsToCents(preview.charged) + surchargeQuote.surchargeCents || !input.surchargeNoticeConfirmed))) {
+      return { error: "conflict" as const, message: "Disclose and confirm the updated total before charging." };
+    }
   }
 
   let begun;
@@ -319,6 +337,14 @@ export async function chargeNoShow(input: {
   );
   if (!stripeCustomerId) return { error: "server" as const };
 
+  if (claim.paymentState === "none" && !claim.stripeSubmittedAt && !claim.stripePaymentIntentId) {
+    try {
+      await freezePolicySurcharge({ quote: surchargeQuote, claimId: claim.id, key: claim.stripeIdempotencyKey,
+        customerId: loaded.opened.customer_id, actorId: session.user.id, principalCents: dollarsToCents(claim.chargedAmount),
+        expectedSurchargeCents: input.expectedSurchargeCents, disclosed: input.surchargeNoticeConfirmed === true,
+        customerConfirmation: false });
+    } catch { return { error: "conflict" as const, message: "The fee or its disclosure changed. Review the total again." }; }
+  }
   const execution = await executePolicyFee(
     {
       loadClaim: async () => ({
@@ -332,9 +358,11 @@ export async function chargeNoShow(input: {
       markUnknown: markPolicyFeePaymentUnknown,
       claimAppointmentChange: acquirePolicyFeeChange,
       createPaymentIntent: async (payment) => {
-        const intent = await stripe.paymentIntents.create(
-          {
-            amount: payment.amountCents || dollarsToCents(claim.chargedAmount),
+        const surcharge = await policySurchargeIntentParams({ key: payment.idempotencyKey, claimId: claim.id,
+          baseCents: payment.amountCents || dollarsToCents(claim.chargedAmount), stripePaymentMethodId });
+        const params = {
+            amount: surcharge.amount,
+            ...(surcharge.amount_details ? { amount_details: surcharge.amount_details } : {}),
             currency: "usd",
             customer: stripeCustomerId,
             payment_method: stripePaymentMethodId,
@@ -347,9 +375,9 @@ export async function chargeNoShow(input: {
               appointmentId: input.appointmentId,
               kind: "no_show",
             }),
-          },
-          { idempotencyKey: payment.idempotencyKey },
-        );
+          };
+        const intent = await stripe.paymentIntents.create(params as unknown as Stripe.PaymentIntentCreateParams,
+          { idempotencyKey: payment.idempotencyKey, ...surcharge.options });
         return { id: intent.id, status: intent.status };
       },
       retrievePaymentIntent: async (id) => {
@@ -364,6 +392,7 @@ export async function chargeNoShow(input: {
           amount: claim.chargedAmount,
           actorId: session.user.id,
           tender: "card",
+          stripeKey: claim.stripeIdempotencyKey,
           paymentIntentId,
           paymentMethodId: input.paymentMethodId ?? null,
           status: "paid",
@@ -457,6 +486,7 @@ export async function reviewNoShowPayment(appointmentId: string) {
           amount: claim.chargedAmount,
           actorId: session.user.id,
           tender: "card",
+          stripeKey: claim.stripeIdempotencyKey,
           paymentIntentId,
           paymentMethodId: null,
           status: "paid",
@@ -497,6 +527,7 @@ async function insertNoShowCharge(input: {
   tender: ChargeTender;
   paymentIntentId: string | null;
   paymentMethodId: string | null;
+  stripeKey?: string;
   status: "paid" | "pending";
 }) {
   const admin = createAdminClient();
@@ -506,6 +537,11 @@ async function insertNoShowCharge(input: {
     amount: input.amount,
     catalogId: "no-show",
   };
+  const stripe = getStripe();
+  const receipt = input.tender === "card" && input.paymentIntentId && input.stripeKey && stripe
+    ? await policySurchargeReceipt({ stripe, intentId: input.paymentIntentId, key: input.stripeKey,
+        claimId: input.claimId, principalCents: dollarsToCents(input.amount) })
+    : { surcharge: null, total: input.amount };
   const { data, error } = await admin
     .from("appointment_charges")
     .insert({
@@ -514,10 +550,10 @@ async function insertNoShowCharge(input: {
       claim_id: input.claimId,
       kind: "no_show",
       status: input.status,
-      line_items: [line],
-      subtotal: input.amount,
+      line_items: receipt.surcharge ? [line, receipt.surcharge] : [line],
+      subtotal: receipt.total,
       tip_amount: 0,
-      total: input.amount,
+      total: receipt.total,
       created_by: input.actorId,
       payment_method_id: input.paymentMethodId,
       tender: input.tender,

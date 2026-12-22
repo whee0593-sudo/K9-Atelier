@@ -351,8 +351,8 @@ export function CollectCheckout({
       kind === "service" && context?.referral?.applyNewClientDiscount,
     ),
   });
-  const liveSurcharge = !preview && kind === "service" && Boolean(context?.activeSurchargeBasisPoints);
-  const quoteRequest = JSON.stringify({ appointmentId, lineItems, tipAmount,
+  const liveSurcharge = !preview && Boolean(kind === "no_show" ? context?.activePolicySurchargeBasisPoints : kind === "service" ? context?.activeSurchargeBasisPoints : 0);
+  const quoteRequest = JSON.stringify({ appointmentId, kind, lineItems, tipAmount,
     referralMode, referralCustomDollars: Number(referralCustom) || 0 });
   const quoteKey = JSON.stringify([quoteRequest, methods.map(method => method.id), context?.activeSurchargeBasisPoints]);
   const [liveQuote, setLiveQuote] = useState<{ key: string; fees: Record<string, number>; dueCents: number; error?: boolean } | null>(null);
@@ -392,7 +392,9 @@ export function CollectCheckout({
   const payableItems = fee ? [...lineItems, fee] : lineItems;
   const feeCents = Math.round((fee?.amount ?? 0) * 100);
   const payableSubtotal = centsToDollars(Math.round(subtotal * 100) + feeCents);
-  const total = kind === "no_show" ? subtotal : centsToDollars(referralQuote.dueCents + feeCents);
+  const total = kind === "no_show" ? centsToDollars(Math.round(subtotal * 100) + feeCents) : centsToDollars(referralQuote.dueCents + feeCents);
+  const [surchargeNoticeConfirmed, setSurchargeNoticeConfirmed] = useState(false);
+  useEffect(() => setSurchargeNoticeConfirmed(false), [quoteKey, selectedMethodId, feeCents]);
   const alreadyPaid = Boolean(paidCharge || context?.paidKinds.includes(kind));
 
   useEffect(() => {
@@ -540,6 +542,7 @@ export function CollectCheckout({
       return null;
     }
     if (quoteBlocked || (liveSurcharge && useNewCard)) return null;
+    if (kind === "no_show" && feeCents > 0 && !surchargeNoticeConfirmed) { setError("Disclose the total and offer another payment method before collecting."); return null; }
     if (!acquirePaymentSubmission(paymentLock)) return null;
     if (preview) {
       try {
@@ -607,7 +610,7 @@ export function CollectCheckout({
           lineItems,
           tipAmount,
           ...paymentFields,
-          ...(liveSurcharge && !useCash && !useZelle ? { expectedSurchargeCents: feeCents, expectedTotalCents: referralQuote.dueCents + feeCents } : {}),
+          ...(liveSurcharge && !useCash && !useZelle ? { expectedSurchargeCents: feeCents, expectedTotalCents: referralQuote.dueCents + feeCents, surchargeNoticeConfirmed } : {}),
           referralMode: kind === "service" ? referralMode : "none",
           referralCustomDollars: Number(referralCustom) || 0,
           referralCode:
@@ -1243,6 +1246,9 @@ export function CollectCheckout({
           paymentNotice={kind === "no_show" ? noShowPaymentNotice(paymentState) : null}
           paymentBlocked={quoteBlocked || (kind === "no_show" && openCardPayment(paymentState))}
           surchargeFees={currentQuote?.fees}
+          policySurchargeNoticeRequired={kind === "no_show" && feeCents > 0}
+          surchargeNoticeConfirmed={surchargeNoticeConfirmed}
+          onSurchargeNoticeConfirmed={setSurchargeNoticeConfirmed}
           surchargeQuoteMessage={quoteBlocked ? liveQuote?.key === quoteKey && (liveQuote.error || liveQuote.dueCents !== referralQuote.dueCents) ? "Unable to verify card surcharge. Reload checkout or select cash or Zelle." : "Checking card surcharge…" : null}
           onCardSaved={(method) => {
             setMethods(current => [...current.filter(item => item.id !== method.id), method]);
@@ -1340,6 +1346,9 @@ export function PayStep({
   paymentBlocked,
   onCheckPayment,
   surchargeFees,
+  policySurchargeNoticeRequired,
+  surchargeNoticeConfirmed,
+  onSurchargeNoticeConfirmed,
   surchargeQuoteMessage,
   onCardSaved,
 }: {
@@ -1384,6 +1393,9 @@ export function PayStep({
   paymentBlocked?: boolean;
   onCheckPayment?: () => void;
   surchargeFees?: Record<string, number>;
+  policySurchargeNoticeRequired?: boolean;
+  surchargeNoticeConfirmed?: boolean;
+  onSurchargeNoticeConfirmed?: (value: boolean) => void;
   surchargeQuoteMessage?: string | null;
   onCardSaved?: (method: PaymentMethodRecord) => void;
 }) {
@@ -1622,7 +1634,7 @@ export function PayStep({
               onChange={() => onSelectMethod(method.id)}
             />
             <span className="min-w-0">{formatPaymentMethodLabel(method)}</span>
-            {kind === "service" && (((surchargeFees?.[method.id] ?? 0) > 0) || ((context.previewSurchargeBasisPoints ?? 0) > 0 && method.funding === "credit")) ? (
+            {(((surchargeFees?.[method.id] ?? 0) > 0) || (kind === "service" && (context.previewSurchargeBasisPoints ?? 0) > 0 && method.funding === "credit")) ? (
               <span className="ml-auto shrink-0 max-w-[50%] text-right">Credit Card Surcharge Applies</span>
             ) : null}
           </label>
@@ -1655,6 +1667,7 @@ export function PayStep({
 
       <div className="relative z-10 -mx-5 mt-5 border-t border-[#D3CAD9] bg-white px-5 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 shadow-[0_-4px_16px_rgba(33,29,38,0.06)] sm:sticky sm:bottom-0">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1"><span className="text-sm font-medium">Total to pay</span><strong className="text-[clamp(1.125rem,0.875rem+1vw,1.5rem)] tabular-nums">{formatChargeMoney(total)}</strong></div>
+      {policySurchargeNoticeRequired ? <label className="flex gap-2 mb-3 text-sm"><input type="checkbox" checked={Boolean(surchargeNoticeConfirmed)} onChange={e => onSurchargeNoticeConfirmed?.(e.target.checked)} /> I have disclosed this exact total and offered another payment method before collection.</label> : null}
       {surchargeQuoteMessage ? <p role="status" className="text-sm mb-2">{surchargeQuoteMessage}</p> : null}
       {useNewCard && newCardRequiresSetup ? (
         <div className="mt-4">
@@ -1700,7 +1713,7 @@ export function PayStep({
           type="button"
           disabled={
             busy ||
-            Boolean(paymentBlocked) ||
+            Boolean(paymentBlocked) || (Boolean(policySurchargeNoticeRequired) && !surchargeNoticeConfirmed) ||
             Boolean(context.visit?.blockedMessage) ||
             (!useCash && !useZelle && !selectedMethodId)
           }

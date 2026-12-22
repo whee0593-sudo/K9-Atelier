@@ -81,6 +81,7 @@ export async function POST(
       addOnOptions?: unknown;
       removeAppointmentId?: unknown;
       expectedAmount?: unknown;
+      expectedSurchargeCents?: unknown;
     };
     const action = readAction(body.action);
     if (!action) {
@@ -116,6 +117,7 @@ export async function POST(
         typeof body.removeAppointmentId === "string"
           ? body.removeAppointmentId
           : undefined,
+      expectedSurchargeCents: typeof body.expectedSurchargeCents === "number" ? body.expectedSurchargeCents : undefined,
       expectedAmount:
         typeof body.expectedAmount === "number" ? body.expectedAmount : undefined,
     });

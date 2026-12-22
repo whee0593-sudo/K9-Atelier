@@ -123,6 +123,7 @@ export type ChangeQuote = {
   collectCap?: number | null;
   waiverAmount?: number;
   hasSavedPaymentMethod?: boolean;
+  surchargeCents?: number;
 };
 
 export type ChangeVisitContext = {
@@ -147,6 +148,7 @@ export type ApplyAppointmentChangeInput = {
   removeAppointmentId?: string;
   /** Amount the customer just reviewed. The server still calculates the fee. */
   expectedAmount?: number;
+  expectedSurchargeCents?: number;
 };
 
 function asChangeRow(row: ChangeRow): AppointmentRecord {
@@ -321,11 +323,13 @@ export async function quoteAppointmentChange(
           scheduled_start: row.scheduled_start ?? null,
         })),
         visitId: loaded.row.visit_id ?? null,
+        customerId: user.id,
         rescheduleTo,
       });
       quote = {
         ...baseQuote,
         fee: preview.fee,
+        surchargeCents: "surchargeCents" in preview ? preview.surchargeCents : 0,
         needsPriceReview: preview.needsPriceReview || baseQuote.needsPriceReview,
         collectCap: preview.collectCap,
         waiverAmount: preview.waiver,
@@ -630,6 +634,7 @@ export async function applyAppointmentChange(
     customerId: user.id,
     customerEmail: contact?.email ?? user.email,
     expectedAmount: input.expectedAmount,
+    expectedSurchargeCents: input.expectedSurchargeCents,
     rescheduleTo,
   });
   if ("error" in charged) return charged;

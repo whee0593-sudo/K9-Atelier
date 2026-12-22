@@ -47,9 +47,7 @@ async function loadStaffCancellation(appointmentId: string, removeDogOnly = fals
   const visitId = appointment.visitId;
   const rows = [row];
   const existing = await loadOpenPolicyChangeClaim(policyChangeOperationKey({ action, visitId, rows }));
-  const pricing = existing
-    ? { fee: existing.chargedAmount, needsPriceReview: false }
-    : await previewCustomerPolicyFee({ action, visitId, rows });
+  const pricing = await previewCustomerPolicyFee({ action, visitId, rows, customerId: appointment.customerId });
   const contact = contactFromAdminAppointment(appointment);
   const method = pricing.fee > 0 && !existing
     ? await resolvePolicyPaymentMethod(appointment.customerId, row.payment_method_id ?? null)
@@ -83,6 +81,8 @@ export async function cancelStaffAppointment(
   expectedPolicyFee: unknown,
   amount: unknown,
   removeDogOnly = false,
+  expectedSurchargeCents?: unknown,
+  surchargeNoticeConfirmed?: unknown,
 ) {
   const loaded = await loadStaffCancellation(appointmentId, removeDogOnly);
   if (loaded.error) return { error: loaded.error };
@@ -107,6 +107,8 @@ export async function cancelStaffAppointment(
     customerId: appointment.customerId,
     customerEmail: contact?.email,
     expectedAmount: amount,
+    expectedSurchargeCents: typeof expectedSurchargeCents === "number" ? expectedSurchargeCents : undefined,
+    surchargeNoticeConfirmed: surchargeNoticeConfirmed === true,
     staff: { actorId, collectCap: amount, expectedPolicyFee: quote.fee },
   });
   if ("error" in payment) return payment;

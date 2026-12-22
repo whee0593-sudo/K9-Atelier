@@ -1,3 +1,5 @@
+import { previewNoShowFee } from "@/lib/policy-fees/no-show-charge";
+import { quotePolicySurcharge } from "@/lib/policy-fees/surcharge";
 import { NextResponse } from "next/server";
 import { getStaffSession } from "@/lib/staff/auth";
 import { fetchAppointmentAdminRecord } from "@/lib/email/appointment-context";
@@ -19,6 +21,17 @@ export async function POST(request: Request) {
     if (!items || items.some(isReservedFee)) return NextResponse.json({ error: "Invalid bill." }, { status: 400 });
     const appointment = await fetchAppointmentAdminRecord(body.appointmentId);
     if (!appointment) return NextResponse.json({ error: "Appointment not found." }, { status: 404 });
+    if (body.kind === "no_show") {
+      const preview = await previewNoShowFee(body.appointmentId);
+      if ("error" in preview) throw new Error("No-show fee unavailable");
+      const dueCents = Math.round(preview.charged * 100);
+      const { data: methods, error } = await createAdminClient().from("payment_methods").select("id").eq("customer_id", appointment.customerId);
+      if (error) throw error;
+      const fees: Record<string, number> = {};
+      for (const method of methods ?? []) fees[method.id] = (await quotePolicySurcharge({ customerId: appointment.customerId,
+        paymentMethodId: method.id, principalCents: dueCents })).surchargeCents;
+      return NextResponse.json({ fees, dueCents }, { headers: { "Cache-Control": "no-store" } });
+    }
     const tip = Math.round(Number(body.tipAmount) * 100) / 100;
     if (!Number.isFinite(tip) || tip < 0 || tip > 2000) return NextResponse.json({ error: "Invalid tip." }, { status: 400 });
     const state = await getCollectReferralState({ customerId: appointment.customerId,

@@ -1,3 +1,4 @@
+import { POLICY_SURCHARGE_TERMS } from "@/lib/charges/policy-surcharge-terms";
 import Link from "next/link";
 import { PageShell } from "@/components/luxury/PageShell";
 import { business } from "@/lib/business";
@@ -137,6 +138,10 @@ export default function TermsPage() {
             </Link>
             .
           </p>
+        </Section>
+
+        <Section title="Credit card surcharge and saved-card authorization">
+          <p>{POLICY_SURCHARGE_TERMS}</p>
         </Section>
 
         <Section title="Contact">
