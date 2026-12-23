@@ -302,6 +302,8 @@ export function AdminMessageComposer({
   const [importingPhotos, setImportingPhotos] = useState(false);
   const [importNote, setImportNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const photoDialog = useRef<HTMLDialogElement>(null);
+  const [photoSrc, setPhotoSrc] = useState<string | null>(null);
   const replyDialog = useRef<HTMLDialogElement>(null);
   const replyInput = useRef<HTMLTextAreaElement>(null);
   const [replyTarget, setReplyTarget] = useState<StaffSmsInboxItem | null>(null);
@@ -651,6 +653,31 @@ export function AdminMessageComposer({
 
   return (
     <div className="space-y-8">
+      <dialog
+        ref={photoDialog}
+        aria-label="Customer photo"
+        onClose={() => setPhotoSrc(null)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+        className="fixed inset-0 m-auto max-h-none max-w-none bg-transparent p-0 backdrop:bg-black/90 open:flex open:flex-col open:items-end"
+      >
+        <button
+          type="button"
+          onClick={() => photoDialog.current?.close()}
+          className="mb-2 flex h-12 items-center gap-2 rounded-full bg-white px-5 font-semibold text-black"
+        >
+          <span aria-hidden="true" className="text-2xl">×</span>
+          Close
+        </button>
+        {photoSrc && (
+          <img
+            src={photoSrc}
+            alt="Customer photo"
+            className="max-h-[calc(100dvh-8rem)] max-w-[94vw] object-contain"
+          />
+        )}
+      </dialog>
       <dialog
         ref={replyDialog}
         aria-labelledby="sms-reply-title"
@@ -1028,11 +1055,15 @@ export function AdminMessageComposer({
                   {item.mediaUrls?.length ? (
                     <div className="mt-3 flex flex-wrap gap-2">
                       {item.mediaUrls.map((url) => (
-                        <a
+                        <button
                           key={url}
-                          href={inboxMediaSrc(url, preview)}
-                          target="_blank"
-                          rel="noreferrer"
+                          type="button"
+                          aria-label="View customer photo"
+                          aria-haspopup="dialog"
+                          onClick={() => {
+                            setPhotoSrc(inboxMediaSrc(url, preview));
+                            photoDialog.current?.showModal();
+                          }}
                           className="block overflow-hidden rounded-xl border border-lavender/40"
                         >
                           <img
@@ -1040,7 +1071,7 @@ export function AdminMessageComposer({
                             alt="Customer photo"
                             className="h-36 w-36 object-cover"
                           />
-                        </a>
+                        </button>
                       ))}
                     </div>
                   ) : null}
