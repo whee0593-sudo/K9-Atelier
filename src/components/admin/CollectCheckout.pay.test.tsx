@@ -82,6 +82,19 @@ it("keeps cash and Zelle visible when no saved card exists", () => {
   assert.match(html, /Payment method[\s\S]*Cash[\s\S]*Zelle[\s\S]*Use a different card/);
 });
 
+it("requires new cards to be saved and quoted before the customer can confirm payment", () => {
+  const input = props("service");
+  const context = { ...input.context, activeSurchargeBasisPoints: 300 };
+  const setup = renderToStaticMarkup(<PayStep {...input} context={context}
+    useNewCard selectedMethodId={null} />);
+  assert.match(setup, /including any credit card surcharge, before paying/);
+  assert.match(setup, /Save a different card/);
+  assert.doesNotMatch(setup, />Pay \$140\.00<|>Pay now</);
+  const checking = renderToStaticMarkup(<PayStep {...input} context={context}
+    paymentBlocked surchargeQuoteMessage="Checking card surcharge…" />);
+  assert.match(checking, /<button[^>]*disabled=""[^>]*>Pay \$140\.00/);
+});
+
 
 it("presents the two-dog bill in the requested order with the final total", () => {
   const input = props("service");

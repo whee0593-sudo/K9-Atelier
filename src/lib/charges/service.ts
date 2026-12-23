@@ -245,7 +245,7 @@ export async function getCollectContext(
       appointment: appointmentWithTiming,
       petWeightLbs: weightLbs,
       petWeightStatus,
-      lineItems: defaultItems,
+      lineItems: paidBillItems ? defaultItems : defaultItems.filter(item => !isReservedFee(item)),
       careLineItems: readStoredVisitLineItems((timing?.add_on_options as Record<string, unknown> | null) ?? null)
         ?? buildDefaultLineItems(appointment, weightLbs).map((item) => item.catalogId === appointment.serviceId && appointmentRow?.service_price != null
           ? { ...item, amount: Number(appointmentRow.service_price) } : item),
@@ -496,8 +496,8 @@ export async function createAppointmentCharge(
   const session = await getStaffSession();
   if ("error" in session) return { error: session.error };
 
-  const lineItems = sanitizeLineItems(input.lineItems);
-  if (!lineItems || lineItems.some(isReservedFee)) {
+  const lineItems = sanitizeLineItems(input.lineItems)?.filter(item => !isReservedFee(item));
+  if (!lineItems?.length) {
     return { error: "conflict", message: "Check the line items and amounts." };
   }
 

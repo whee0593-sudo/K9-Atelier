@@ -25,7 +25,7 @@ export async function verifiedCardSurcharge(input: {
     currency: "usd",
     customer: customerId,
     payment_method: paymentMethodId,
-    payment_method_types: ["card"],
+    automatic_payment_methods: { enabled: true, allow_redirects: "never" },
     amount_details: { surcharge: { enforce_validation: "enabled" } },
   };
   const intent = await stripe.paymentIntents.create(params as unknown as Stripe.PaymentIntentCreateParams, { apiVersion: SURCHARGE_API_VERSION });

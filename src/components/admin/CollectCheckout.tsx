@@ -1,5 +1,5 @@
 "use client";
-import { checkoutFee, feeId, feeLabel } from "@/lib/charges/credit-card-fee";
+import { checkoutFee, feeId, feeLabel, isReservedFee } from "@/lib/charges/credit-card-fee";
 import { ChargeServiceRows as CustomerBillItems } from "./ChargeServiceRows";
 export { ChargeServiceRows as CustomerBillItems } from "./ChargeServiceRows";
 
@@ -1171,11 +1171,14 @@ export function CollectCheckout({
             type="button"
             disabled={
               busy ||
-              lineItems.length === 0 ||
+              lineItems.every(isReservedFee) ||
               Boolean(context.visit?.blockedMessage) ||
               (kind === "no_show" && !preview && !noShowConfirmed)
             }
-            onClick={() => setStep("pay")}
+            onClick={() => {
+              setLineItems(items => items.filter(item => !isReservedFee(item)));
+              setStep("pay");
+            }}
             className="mt-6 w-full rounded-sm bg-deep-lavender px-6 py-4 text-[11px] font-medium uppercase tracking-[0.16em] text-ivory disabled:opacity-50"
           >
             {kind === "no_show" ? "Continue to payment" : "Present to customer"}
@@ -1671,9 +1674,9 @@ export function PayStep({
       {surchargeQuoteMessage ? <p role="status" className="text-sm mb-2">{surchargeQuoteMessage}</p> : null}
       {useNewCard && newCardRequiresSetup ? (
         <div className="mt-4">
-          <p className="mb-3 text-sm">Save the card first. No charge is made until you confirm the final total.</p>
+          <p className="mb-3 text-sm">Save and verify the card to see the final total, including any credit card surcharge, before paying.</p>
           {setup ? <Elements stripe={stripePromiseFor(setup.publishableKey)} options={{ clientSecret: setup.clientSecret, appearance: { theme: "stripe" } }}>
-            <AddCardForm clientSecret={setup.clientSecret} saveSetupIntent={id => saveStaffPaymentSetupIntent(context.appointment.customerId, id)}
+            <AddCardForm clientSecret={setup.clientSecret} submitLabel="Save card and review total" saveSetupIntent={id => saveStaffPaymentSetupIntent(context.appointment.customerId, id)}
               onSaved={method => { setSetup(null); onCardSaved?.(method); }} onCancel={() => setSetup(null)} />
           </Elements> : <button type="button" disabled={settingUp || busy} className="min-h-[48px] w-full rounded-xl bg-[#4C3758] px-6 py-3 text-base font-semibold text-white disabled:opacity-50"
             onClick={async () => {

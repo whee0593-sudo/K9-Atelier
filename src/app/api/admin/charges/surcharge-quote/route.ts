@@ -17,8 +17,8 @@ export async function POST(request: Request) {
   if ("error" in session) return NextResponse.json({ error: "Access denied." }, { status: 403 });
   try {
     const body = await request.json();
-    const items = sanitizeLineItems(body.lineItems);
-    if (!items || items.some(isReservedFee)) return NextResponse.json({ error: "Invalid bill." }, { status: 400 });
+    const items = sanitizeLineItems(body.lineItems)?.filter(item => !isReservedFee(item));
+    if (!items?.length) return NextResponse.json({ error: "Invalid bill." }, { status: 400 });
     const appointment = await fetchAppointmentAdminRecord(body.appointmentId);
     if (!appointment) return NextResponse.json({ error: "Appointment not found." }, { status: 404 });
     if (body.kind === "no_show") {

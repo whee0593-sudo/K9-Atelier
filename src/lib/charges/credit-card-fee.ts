@@ -41,8 +41,13 @@ export function checkoutFee(input: {
 }
 
 export function isReservedFee(item: ChargeLineItem) {
+  const label = item.label.trim().replace(/\s+/g, " ").toLowerCase();
+  const petPrefix = item.petName?.trim().replace(/\s+/g, " ").toLowerCase();
+  const serviceLabel = petPrefix && label.startsWith(`${petPrefix} — `)
+    ? label.slice(petPrefix.length + 3)
+    : label;
   return item.id === feeId || item.catalogId === feeId ||
-    [feeLabel.toLowerCase(), "credit card processing fee"].includes(item.label.trim().replace(/\s+/g, " ").toLowerCase());
+    [feeLabel.toLowerCase(), "credit card processing fee"].includes(serviceLabel);
 }
 
 export function storedSurchargeCents(items: ChargeLineItem[]): number {

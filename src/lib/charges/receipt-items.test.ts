@@ -124,3 +124,19 @@ it("assesses the entire card-payable bill including travel, extras and tips, aft
       approvedBasisPoints: 300, surcharge: { status: "available", maximum_amount: surcharge } }), null);
   }
 });
+
+it("replaces legacy fee rows with one canonical surcharge calculated on the full payable bill", () => {
+  const items = [
+    { id: "care", label: "Gentle DeMatting", amount: 200 },
+    { id: "fee", label: "  Credit Card Processing Fee  ", amount: 6.60 },
+    { id: "extra", label: "Capri — Credit Card Processing Fee", petName: "Capri", amount: 6.60 },
+  ];
+  const quote = quoteReferralApplication({
+    lineItems: items.filter(item => !isReservedFee(item)), tipAmount: 20,
+    availableCreditCents: 0, mode: "none", applyNewClientDiscount: false,
+  });
+  const fee = checkoutFee({ kind: "service", funding: "credit", dueCents: quote.dueCents,
+    approvedBasisPoints: 300, surcharge: { status: "available", maximum_amount: 660 } });
+  assert.equal(quote.dueCents, 22000);
+  assert.equal(fee?.amount, 6.60);
+});
