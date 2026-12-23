@@ -58,30 +58,30 @@ it("quotes only approved credit and itemizes the fee once on both receipts", () 
     assert.equal(quoteCreditCardFee(type, 15000, 300), null);
   }
   assert.equal(quoteCreditCardFee("credit", 15000, null), null);
-  assert.equal(quoteCreditCardFee("credit", 15000, 289), null);
-  const fee = quoteCreditCardFee("credit", 15000, 290);
+  assert.equal(quoteCreditCardFee("credit", 15000, 294), null);
+  const fee = quoteCreditCardFee("credit", 15000, 295);
   assert.ok(fee);
-  assert.equal(fee.amount, 4.35);
-  const paid = { ...charge, billSnapshot: null, lineItems: [charge.lineItems[0], fee], subtotal: 154.35, total: 154.35, tipAmount: 0 };
+  assert.equal(fee.amount, 4.42);
+  const paid = { ...charge, billSnapshot: null, lineItems: [charge.lineItems[0], fee], subtotal: 154.42, total: 154.42, tipAmount: 0 };
   const appointment = buildPreviewCollectContext().appointment;
   for (const output of [buildChargeReceiptCardHtml(appointment, paid), buildChargeReceiptCardText(appointment, paid)]) {
     assert.equal(output.split("Credit Card Surcharge").length, 2);
-    assert.ok(output.includes("$4.35"));
+    assert.ok(output.includes("$4.42"));
   }
 });
 
 it("requires both approval and a sufficient Stripe limit and includes tips", () => {
   const input = { kind: "service", funding: "credit" as const, dueCents: 18000,
-    approvedBasisPoints: 290, surcharge: { status: "available", maximum_amount: 522 } };
+    approvedBasisPoints: 295, surcharge: { status: "available", maximum_amount: 531 } };
   const fee = checkoutFee(input);
   assert.ok(fee && isReservedFee(fee));
-  assert.equal(fee.amount, 5.22);
+  assert.equal(fee.amount, 5.31);
   for (const funding of ["unknown", "debit", "prepaid", undefined] as const) {
     assert.equal(checkoutFee({ ...input, funding }), null);
   }
   for (const patch of [{kind:"no_show"}, {kind:"cancellation"}, {approvedBasisPoints:null},
     {surcharge:null}, {surcharge:{status:"unavailable",maximum_amount:500}},
-    {surcharge:{status:"available",maximum_amount:521}}]) {
+    {surcharge:{status:"available",maximum_amount:530}}]) {
     assert.equal(checkoutFee({ ...input, ...patch }), null);
   }
 });
@@ -136,9 +136,9 @@ it("replaces legacy fee rows with one canonical surcharge calculated on the full
     availableCreditCents: 0, mode: "none", applyNewClientDiscount: false,
   });
   const fee = checkoutFee({ kind: "service", funding: "credit", dueCents: quote.dueCents,
-    approvedBasisPoints: 290, surcharge: { status: "available", maximum_amount: 660 } });
+    approvedBasisPoints: 295, surcharge: { status: "available", maximum_amount: 660 } });
   assert.equal(quote.dueCents, 22000);
   assert.ok(fee);
-  assert.equal(fee.amount, 6.38);
-  assert.equal(quote.dueCents + Math.round(fee.amount * 100), 22638);
+  assert.equal(fee.amount, 6.49);
+  assert.equal(quote.dueCents + Math.round(fee.amount * 100), 22649);
 });
