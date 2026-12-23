@@ -148,6 +148,21 @@ export async function sendNextDayFollowUp(
         dedupe: anchor.visitId ? "visit" : "appointment",
       });
 
+    const { data: review, error: reviewError } = await admin
+      .from("customer_google_reviews")
+      .select("customer_id")
+      .eq("customer_id", anchor.customerId)
+      .maybeSingle();
+    if (reviewError) {
+      console.error("sendNextDayFollowUp review status lookup failed:", reviewError.message);
+      failed += 1;
+      continue;
+    }
+    if (review) {
+      skipped += 1;
+      continue;
+    }
+
     const smsBody = buildNextDayFollowUpSms(names);
     const channels = await deliverVisitChannels({
       visitId: anchor.visitId,

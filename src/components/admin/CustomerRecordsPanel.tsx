@@ -20,6 +20,7 @@ import { formatStaffVisitTiming } from "@/lib/charges/hourly";
 import { AppointmentCornerMark } from "@/components/admin/AppointmentCornerMark";
 import { CallCustomerButton } from "@/components/admin/CallCustomerButton";
 import { CustomerAdminNotesEditor } from "@/components/admin/CustomerAdminNotesEditor";
+import { CustomerGoogleReview } from "@/components/admin/CustomerGoogleReview";
 import { StaffCustomerPassword } from "@/components/admin/StaffCustomerPassword";
 import { StaffCustomerReferrals } from "@/components/admin/StaffCustomerReferrals";
 import { StaffCustomerPayments } from "@/components/admin/StaffCustomerPayments";
@@ -1065,6 +1066,9 @@ export function CustomerRecordCard({
                 <OwnerProfileDetails profile={profile} />
               )}
             </div>
+            {customer.kind === "customer" && (
+              <CustomerGoogleReview customerId={profile.id} preview={preview} />
+            )}
           </section>
           {customer.kind === "customer" ? (
             <StaffCustomerReferrals customerId={customer.profile.id} preview={preview} />
