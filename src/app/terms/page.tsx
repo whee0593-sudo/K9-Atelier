@@ -141,7 +141,7 @@ export default function TermsPage() {
         </Section>
 
         <Section title="Credit card surcharge and saved-card authorization">
-          <p>{POLICY_SURCHARGE_TERMS}</p>
+          <p id="saved-card-authorization" className="scroll-mt-32">{POLICY_SURCHARGE_TERMS}</p>
         </Section>
 
         <Section title="Contact">

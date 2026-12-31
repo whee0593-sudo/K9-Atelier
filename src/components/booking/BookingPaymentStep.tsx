@@ -294,6 +294,16 @@ export function BookingPaymentStep({
           >
             Service Policies and Fees
           </Link>
+          {" and the "}
+          <Link
+            href="/terms#saved-card-authorization"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline decoration-champagne underline-offset-4 hover:text-deep-lavender"
+          >
+            saved-card authorization terms
+          </Link>
+          {" for the card selected above."}
         </div>
       </div>
       <button
