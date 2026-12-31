@@ -18,6 +18,7 @@ import { formatChargeLineMoney, formatChargeMoney, sumLineItems } from "@/lib/ch
 import { getCatalogItemDisplayLabel } from "@/lib/service-display";
 import {
   centsToDollars,
+  eligibleServiceCents,
   quoteReferralApplication,
   type ReferralApplyMode,
 } from "@/lib/referrals/eligible";
@@ -65,7 +66,8 @@ import {
   type PaymentMethodRecord,
 } from "@/lib/payments/types";
 
-const TIP_PERCENTS = [15, 18, 20] as const;
+const TIP_PERCENTS = ["15", "20"] as const;
+type TipMode = (typeof TIP_PERCENTS)[number] | "custom";
 
 const stripePromiseCache = new Map<string, Promise<Stripe | null>>();
 
@@ -150,7 +152,7 @@ export function CollectCheckout({
   const [useCash, setUseCash] = useState(false);
   const [useZelle, setUseZelle] = useState(false);
   const [chargedTender, setChargedTender] = useState<ChargeTender>("card");
-  const [tipMode, setTipMode] = useState<"15" | "18" | "20" | "custom" | null>(null);
+  const [tipMode, setTipMode] = useState<TipMode | null>(null);
   const [customTip, setCustomTip] = useState("0");
   const [step, setStep] = useState<Step>(initialStep);
   const [chargeId, setChargeId] = useState<string | null>(null);
@@ -340,7 +342,7 @@ export function CollectCheckout({
       ? 0
       : tipMode === "custom"
         ? Math.max(0, Number(customTip) || 0)
-        : Math.round(subtotal * (Number(tipMode) / 100) * 100) / 100;
+        : centsToDollars((eligibleServiceCents(lineItems) * Number(tipMode)) / 100);
   const referralQuote = quoteReferralApplication({
     lineItems,
     tipAmount,
@@ -1359,7 +1361,7 @@ export function PayStep({
   context: CollectContext;
   lineItems: ChargeLineItem[];
   subtotal: number;
-  tipMode: "15" | "18" | "20" | "custom" | null;
+  tipMode: TipMode | null;
   customTip: string;
   tipAmount: number;
   total: number;
@@ -1377,7 +1379,7 @@ export function PayStep({
   busy: boolean;
   clientSecret: string | null;
   chargeId: string | null;
-  onTipMode: (value: "15" | "18" | "20" | "custom" | null) => void;
+  onTipMode: (value: TipMode | null) => void;
   onCustomTip: (value: string) => void;
   onReferralMode: (value: ReferralApplyMode) => void;
   onReferralCustom: (value: string) => void;
@@ -1444,18 +1446,21 @@ export function PayStep({
       ) : (
       <>
       <p className="font-sans mt-5 flex flex-wrap items-baseline justify-between gap-x-3 text-sm text-[#211D26] sm:text-base">
-        <span>Would you like to leave a gratitude?</span>
+        <span>Would you like to leave a tip?</span>
         <span className="tabular-nums">{formatChargeMoney(tipAmount)}</span>
       </p>
-      <div className="mt-3 grid grid-cols-2 gap-2 min-[360px]:grid-cols-4">
+      <p className="font-body mt-1 text-sm text-taupe">
+        Tip percentages are based on grooming services and add-ons.
+      </p>
+      <div className="mt-3 grid grid-cols-3 gap-2">
         {TIP_PERCENTS.map((percent) => (
           <button
             key={percent}
-            aria-pressed={tipMode === String(percent)}
+            aria-pressed={tipMode === percent}
             type="button"
-            onClick={() => onTipMode(String(percent) as "15" | "18" | "20")}
+            onClick={() => onTipMode(percent)}
             className={`min-h-[44px] rounded-lg py-2 text-base font-semibold ${
-              tipMode === String(percent)
+              tipMode === percent
                 ? "bg-[#4C3758] text-white"
                 : "border border-[#8C7D95] bg-white text-[#211D26]"
             }`}
