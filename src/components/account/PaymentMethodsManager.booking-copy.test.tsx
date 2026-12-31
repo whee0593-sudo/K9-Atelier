@@ -92,6 +92,7 @@ describe("BookingPaymentStep copy", () => {
     assert.ok(agreement > notice.index);
     assert.ok(reviewButton > agreement);
     assert.match(html, /href="\/faq#fees-policies"/);
+    assert.doesNotMatch(html, /When enabled and permitted/);
     assert.match(html, /type="checkbox" required=""/);
     assert.match(html, /<button[^>]*disabled=""[^>]*>Review &amp; Submit Booking<\/button>/);
     assert.equal(html.includes("Two or more calendar days before"), false);
@@ -104,9 +105,10 @@ describe("BookingPaymentStep copy", () => {
 });
 
 
-it("shows the full approved copy only for a positive surcharge rate", () => {
-  const html = renderToStaticMarkup(<BookingPaymentNotice surchargeBasisPoints={300} />);
-  assert.match(html.replace(/<[^>]+>/g, ""), /A 3% credit card surcharge applies to eligible credit card payments./);
-  assert.match(html.replace(/<[^>]+>/g, ""), /No surcharge applies to debit cards, prepaid cards, cash, or Zelle./);
+it("shows the short surcharge notice with underlined credit card payments", () => {
+  const html = renderToStaticMarkup(<BookingPaymentNotice surchargeBasisPoints={295} />);
+  assert.match(html.replace(/<[^>]+>/g, "").replace(/<!--.*?-->/g, ""), /A 2\.95% credit card surcharge applies to credit card payments\./);
+  assert.match(html, /<strong class="font-bold underline [^"]+">credit card payments<\/strong>/);
+  assert.doesNotMatch(html, /No surcharge applies/);
   assert.doesNotMatch(renderToStaticMarkup(<BookingPaymentNotice />), /surcharge/i);
 });

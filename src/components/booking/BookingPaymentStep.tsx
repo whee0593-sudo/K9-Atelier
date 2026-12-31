@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { POLICY_SURCHARGE_TERMS } from "@/lib/charges/policy-surcharge-terms";
 import { setPolicySurchargeConsent } from "@/lib/charges/policy-surcharge-client";
 import React from "react";
 import { Elements } from "@stripe/react-stripe-js";
@@ -297,20 +296,6 @@ export function BookingPaymentStep({
           </Link>
         </div>
       </div>
-      <p className="font-body mt-3 text-sm leading-relaxed text-ink">{POLICY_SURCHARGE_TERMS}</p>
-      <div aria-live="polite">
-        {!loading && selectedPaymentMethodId ? (
-          <div className={`${bookingNoticeClass} mt-6`}>
-            <p className="font-body text-sm font-semibold text-ink">
-              Payment method saved
-            </p>
-            <p className="font-body mt-1 text-sm leading-relaxed text-ink">
-              Your booking hasn’t been submitted yet. Review the date, time,
-              and services before submitting.
-            </p>
-          </div>
-        ) : null}
-      </div>
       <button
         type="button"
         onClick={handleReviewBooking}
@@ -332,10 +317,12 @@ export function BookingPaymentNotice({ surchargeBasisPoints = 0 }: { surchargeBa
       <p>A card on file is required to <strong className="font-bold underline decoration-deep-lavender underline-offset-4">secure</strong> your appointment.</p>
       <p>You will <strong className="font-bold underline decoration-deep-lavender underline-offset-4">not</strong> be charged today.</p>
       <p>Payment is due upon completion of your service.</p>
-      {applies ? <>
-        <p>A <strong className="font-bold underline decoration-deep-lavender underline-offset-4">{surchargeBasisPoints / 100}% credit card surcharge</strong> applies to eligible credit card payments.</p>
-        <p>No surcharge applies to <strong className="font-bold underline decoration-deep-lavender underline-offset-4">debit cards, prepaid cards, cash, or Zelle</strong>.</p>
-      </> : <p><strong className="font-bold underline decoration-deep-lavender underline-offset-4">Cash, Zelle, debit cards, and prepaid cards</strong> are welcome.</p>}
+      {applies ? (
+        <p>
+          A <strong className="font-bold underline decoration-deep-lavender underline-offset-4">{surchargeBasisPoints / 100}% credit card surcharge</strong>
+          {" "}applies to <strong className="font-bold underline decoration-deep-lavender underline-offset-4">credit card payments</strong>.
+        </p>
+      ) : <p><strong className="font-bold underline decoration-deep-lavender underline-offset-4">Cash, Zelle, debit cards, and prepaid cards</strong> are welcome.</p>}
     </div>
   );
 }
