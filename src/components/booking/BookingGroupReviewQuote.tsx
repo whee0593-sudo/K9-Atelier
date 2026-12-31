@@ -27,7 +27,7 @@ export function BookingGroupReviewQuote({ dogs, quotes }: {
           const quote = quotes[index];
           const serviceAmount = !quote ? "" : quote.servicePriceLabel === "Complimentary"
             ? "Complimentary"
-            : `${formatReviewMoney(quote.servicePrice)}${quote.pricingBasis === "hourly" ? "/hour" : ""}`;
+            : `${quote.pricingBasis === "fixed" ? "" : "From "}${formatReviewMoney(quote.servicePrice)}${quote.pricingBasis === "hourly" ? "/hour" : ""}`;
           return (
             <article key={dog.pet.id} className="space-y-4">
               <h3 className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -62,7 +62,7 @@ export function BookingGroupReviewQuote({ dogs, quotes }: {
         {ready ? (
           <div className="flex items-baseline justify-between gap-4 border-t border-gray-line/70 pt-6 font-semibold">
             <span>Estimated Total</span>
-            <span className="shrink-0 text-right tabular-nums">{formatReviewMoney(total)}</span>
+            <span className="shrink-0 text-right tabular-nums">From {formatReviewMoney(total)}</span>
           </div>
         ) : null}
       </div>

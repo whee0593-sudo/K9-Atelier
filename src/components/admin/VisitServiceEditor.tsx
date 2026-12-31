@@ -168,7 +168,7 @@ export function VisitServiceEditor({
       </label>
 
       <p className="font-display mt-6 text-center text-3xl text-ink">
-        {formatChargeMoney(estimatedTotal)}
+        From {formatChargeMoney(estimatedTotal)}
       </p>
       <p className="mt-1 text-center text-xs text-taupe">Estimated total</p>
 

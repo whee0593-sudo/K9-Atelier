@@ -183,7 +183,7 @@ export function buildStaffNewAppointmentEmail(
           appointment.serviceId,
           appointment.estimatedTotal,
           appointment.travelFee,
-        ) ?? formatPrice(appointment.estimatedTotal)
+        ) ?? `From ${formatPrice(appointment.estimatedTotal)}`
       : "—";
 
   const allergy = allergyWarning(appointment.allergySnapshot ?? null);

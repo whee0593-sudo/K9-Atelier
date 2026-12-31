@@ -284,7 +284,7 @@ export function ConfirmAccountForm({ token, preview }: Props) {
           </button>
         </fieldset>
       ) : null}
-      {addressSaved ? <p role="status" className="font-body text-sm text-ink">Address saved. Travel fee: {formatPrice(appointments.reduce((sum, row) => sum + row.travelFee, 0))}. Estimated total: {formatPrice(appointments.reduce((sum, row) => sum + (row.estimatedTotal ?? 0), 0))}.</p> : null}
+      {addressSaved ? <p role="status" className="font-body text-sm text-ink">Address saved. Travel fee: {formatPrice(appointments.reduce((sum, row) => sum + row.travelFee, 0))}. Estimated total: From {formatPrice(appointments.reduce((sum, row) => sum + (row.estimatedTotal ?? 0), 0))}.</p> : null}
 
       {requiresPassword ? (
         <>

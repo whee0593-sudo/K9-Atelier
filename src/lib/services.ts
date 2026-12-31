@@ -286,7 +286,7 @@ export function formatServicePrice(
   }
 
   if (service.pricingType === "hourly" && service.hourlyRate) {
-    return `${formatPrice(service.hourlyRate)}/hr · est. ${formatDuration(service.durationMin ?? 90, service.durationMax)}`;
+    return `From ${formatPrice(service.hourlyRate)}/hr · est. ${formatDuration(service.durationMin ?? 90, service.durationMax)}`;
   }
 
   if (service.pricingType === "add_on") {
@@ -771,7 +771,7 @@ export function formatServicePriceFrom(service: BookableService) {
     return `From ${formatPrice(min)}`;
   }
   if (service.pricingType === "hourly" && service.hourlyRate) {
-    return `${formatPrice(service.hourlyRate)}/hr`;
+    return `From ${formatPrice(service.hourlyRate)}/hr`;
   }
   if (service.pricingType === "options" && service.options?.length) {
     const priced = service.options.filter((o) => o.priceFrom != null);

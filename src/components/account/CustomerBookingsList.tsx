@@ -60,7 +60,7 @@ export function CustomerVisitCard({ appointments }: { appointments: AppointmentR
       {travelFee > 0 ? <div className="mt-5 flex justify-between gap-4 text-sm text-text"><span>Travel Fee</span><span className="shrink-0">{formatReviewMoney(travelFee)}</span></div> : null}
       {total != null ? (
         <div className="mt-5 flex items-baseline justify-between gap-4 border-t border-lavender/30 pt-4 text-sm font-semibold text-text">
-          <span>Estimated Total</span><span className="shrink-0 text-right tabular-nums">{formatReviewMoney(total)}</span>
+          <span>Estimated Total</span><span className="shrink-0 text-right tabular-nums">From {formatReviewMoney(total)}</span>
         </div>
       ) : active.length ? <p className="mt-5 text-sm text-text-muted">Estimate to be confirmed.</p> : null}
       {manageableAppointment ? (

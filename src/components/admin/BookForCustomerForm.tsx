@@ -1641,7 +1641,7 @@ export function BookForCustomerForm({
         </div>
         {estimatedTotal != null ? (
           <div className="text-sm text-text-muted">
-            <p>Estimated total: from {formatPrice(estimatedTotal)}</p>
+            <p>Estimated total: From {formatPrice(estimatedTotal)}</p>
           </div>
         ) : null}
       </section>

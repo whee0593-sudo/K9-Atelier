@@ -8,7 +8,7 @@ import {
 function serviceAmount(quote: BookingPriceQuote) {
   if (quote.servicePriceLabel === "Complimentary") return "Complimentary";
   const money = formatReviewMoney(quote.servicePrice);
-  return quote.pricingBasis === "hourly" ? `${money}/hour` : money;
+  return quote.pricingBasis === "hourly" ? `From ${money}/hour` : quote.pricingBasis === "fixed" ? money : `From ${money}`;
 }
 
 export function BookingReviewQuote({
@@ -59,7 +59,7 @@ export function BookingReviewQuote({
             Estimated Total
           </span>
           <span className="font-display text-2xl text-ink">
-            {formatReviewMoney(quote.estimatedTotal)}
+            {quote.pricingBasis === "fixed" || quote.servicePriceLabel === "Complimentary" ? "" : "From "}{formatReviewMoney(quote.estimatedTotal)}
           </span>
         </div>
         {quote.assessmentExclusionNote ? (

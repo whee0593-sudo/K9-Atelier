@@ -910,7 +910,7 @@ export function AdminCalendar({
                 </p>
                 {group.length === 1 && appointment.estimatedTotal != null ? (
                   <p className="mt-2 text-sm text-text">
-                    Estimated {formatPrice(appointment.estimatedTotal)}
+                    Estimated · From {formatPrice(appointment.estimatedTotal)}
                   </p>
                 ) : null}
                 <p className="mt-2 text-sm text-gold-dark">
