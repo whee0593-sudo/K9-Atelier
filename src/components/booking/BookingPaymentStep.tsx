@@ -317,6 +317,7 @@ export function BookingPaymentNotice({ surchargeBasisPoints = 0 }: { surchargeBa
       <p>A card on file is required to <strong className="font-bold underline decoration-deep-lavender underline-offset-4">secure</strong> your appointment.</p>
       <p>You will <strong className="font-bold underline decoration-deep-lavender underline-offset-4">not</strong> be charged today.</p>
       <p>Payment is due upon completion of your service.</p>
+      <p><strong className="font-bold underline decoration-deep-lavender underline-offset-4">Cash</strong> or <strong className="font-bold underline decoration-deep-lavender underline-offset-4">Zelle</strong> payment is preferred.</p>
       {applies ? (
         <p>
           A <strong className="font-bold underline decoration-deep-lavender underline-offset-4">{surchargeBasisPoints / 100}% credit card surcharge</strong>
