@@ -1,7 +1,7 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AccountShell } from "@/components/account/AccountNav";
 import { CustomerSignOutButton } from "@/components/auth/CustomerSignOutButton";
-import { BookServiceLink } from "@/components/booking/BookServiceLink";
 import { accountConfig } from "@/lib/account-fields";
 import { getAccountNavSummaries } from "@/lib/account-nav-summaries-load";
 import { readRequestPathname } from "@/lib/request-path";
@@ -34,9 +34,9 @@ export default async function AccountLayout({
       </header>
 
       <div className="mb-6 flex justify-end">
-        <BookServiceLink className="inline-flex shrink-0 items-center justify-center rounded-2xl bg-gold px-6 py-3 text-sm font-medium text-white transition hover:bg-gold-dark">
+        <Link href="/book?from=account" className="inline-flex shrink-0 items-center justify-center rounded-2xl bg-gold px-6 py-3 text-sm font-medium text-white transition hover:bg-gold-dark">
           Book an Appointment
-        </BookServiceLink>
+        </Link>
       </div>
 
       <AccountShell summaries={summaries}>{children}</AccountShell>

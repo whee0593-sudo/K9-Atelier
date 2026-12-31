@@ -63,11 +63,13 @@ export function BookingFlow({
   showPrices = false,
   startAnother = false,
   surchargeBasisPoints = 0,
+  savedContact = null,
 }: {
   initialReferralCode?: string;
   showPrices?: boolean;
   startAnother?: boolean;
   surchargeBasisPoints?: number;
+  savedContact?: Pick<BookingOwnerDetails, "firstName" | "lastName" | "email" | "phone"> | null;
 }) {
   const [draftPet, setDraftPet] = useState<PetProfile>(() => createDraftBookingPet());
   const [selectedPet, setSelectedPet] = useState<PetProfile | null>(null);
@@ -486,7 +488,7 @@ export function BookingFlow({
     <div ref={flowRef} className="mt-8 w-full min-w-0 scroll-mt-28 space-y-8">
       {draftStatus === "loading" && <p role="status">Opening your booking draft…</p>}
       {draftStatus === "error" && <p role="status">Your booking draft could not be saved. You can continue booking on this page.</p>}
-      <BookingProgress currentStep={currentStep} />
+      <BookingProgress currentStep={currentStep} skipContactDetails={Boolean(savedContact)} />
 
       {currentStep === 1 && draftStatus !== "loading" && (
         <BookingDogStep
@@ -646,6 +648,16 @@ export function BookingFlow({
             setAppointmentTime(time);
             setTimePreference(preference);
             setSlotStartMinutes(slotStart);
+            if (savedContact) {
+              setOwner({
+                ...savedContact,
+                smsConsent: false,
+                photoMarketingConsent: false,
+                servicePoliciesConsent: false,
+              });
+              setEstimateReviewed(false);
+              setPaymentMethod(null);
+            }
           }}
         />
       )}
@@ -683,7 +695,15 @@ export function BookingFlow({
         <BookingEstimateStep
           dogs={currentDogs()}
           distanceMiles={travelQuote.distanceMiles}
-          onBack={() => setOwner(null)}
+          onBack={() => {
+            setOwner(null);
+            if (savedContact) {
+              setAppointmentDate(null);
+              setAppointmentTime(null);
+              setTimePreference(null);
+              setSlotStartMinutes(null);
+            }
+          }}
           onContinue={() => setEstimateReviewed(true)}
         />
       )}

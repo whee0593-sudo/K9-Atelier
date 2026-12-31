@@ -25,6 +25,20 @@ describe("BookingProgress", () => {
     assert.match(html, /sm:hidden/);
     assert.match(html, /hidden flex-wrap gap-x-4 gap-y-3 sm:flex/);
   });
+
+  it("omits contact details and renumbers steps when saved contact details are used", () => {
+    const intro = renderToStaticMarkup(<BookingProgress currentStep={1} skipContactDetails />);
+    assert.doesNotMatch(intro, /Contact Details/);
+    assert.match(intro, /04 Estimate/);
+
+    const estimate = renderToStaticMarkup(<BookingProgress currentStep={5} skipContactDetails />);
+    assert.doesNotMatch(estimate, /Contact Details/);
+    assert.match(estimate, /Step 4 of 6/);
+    assert.match(estimate, /aria-valuenow="4"/);
+    assert.match(estimate, /05 Secure Your Appointment/);
+    assert.match(estimate, /06 Confirm/);
+  });
+
   it("includes the estimate in the introductory overview", () => {
     const intro = renderToStaticMarkup(<BookingProgress currentStep={1} />);
     assert.match(intro, /01 About Your Pup/);

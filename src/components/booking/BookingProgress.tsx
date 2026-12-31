@@ -3,18 +3,19 @@ import { BOOKING_STEPS } from "@/lib/booking-flow";
 
 type Props = {
   currentStep: number;
+  skipContactDetails?: boolean;
 };
 
-export function BookingProgress({ currentStep }: Props) {
-  const step =
-    BOOKING_STEPS.find((item) => item.id === currentStep) ?? BOOKING_STEPS[0];
+export function BookingProgress({ currentStep, skipContactDetails = false }: Props) {
   // The opening overview omits card setup.
   const openingOverview = currentStep === 1;
-  const visibleSteps = openingOverview
-    ? BOOKING_STEPS.filter((item) => item.id !== 6)
-    : BOOKING_STEPS;
+  const visibleSteps = BOOKING_STEPS.filter(
+    (item) => !(openingOverview && item.id === 6) && !(skipContactDetails && item.id === 4),
+  );
+  const stepNumber = Math.max(visibleSteps.findIndex((item) => item.id === currentStep), 0) + 1;
+  const step = visibleSteps[stepNumber - 1];
   const total = visibleSteps.length;
-  const progress = Math.min(Math.max(currentStep, 1), total) / total;
+  const progress = stepNumber / total;
 
   return (
     <nav
@@ -23,7 +24,7 @@ export function BookingProgress({ currentStep }: Props) {
     >
       <div className="sm:hidden">
         <p className="font-body text-[12px] font-medium uppercase tracking-[0.16em] text-taupe">
-          Step {step.id} of {total}
+          Step {stepNumber} of {total}
         </p>
         <p className="font-body mt-2 text-[12px] font-medium uppercase tracking-[0.14em] text-ink">
           {step.short}
@@ -33,8 +34,8 @@ export function BookingProgress({ currentStep }: Props) {
           role="progressbar"
           aria-valuemin={1}
           aria-valuemax={total}
-          aria-valuenow={step.id}
-          aria-label={`Step ${step.id} of ${total}`}
+          aria-valuenow={stepNumber}
+          aria-label={`Step ${stepNumber} of ${total}`}
         >
           <div
             className="h-full bg-champagne"
@@ -59,7 +60,7 @@ export function BookingProgress({ currentStep }: Props) {
                     : "text-taupe"
               }`}
             >
-              {openingOverview ? `${String(index + 1).padStart(2, "0")} ${item.short}` : item.label}
+              {`${String(index + 1).padStart(2, "0")} ${item.short}`}
             </li>
           );
         })}
