@@ -1,4 +1,3 @@
-import { POLICY_SURCHARGE_TERMS } from "@/lib/charges/policy-surcharge-terms";
 import { PolicyAccordion } from "@/components/services/PolicyAccordion";
 import {
   APPLICABLE_BOOKING_TOTAL_NOTE,
@@ -350,9 +349,11 @@ export default async function FaqPage() {
           Fees &amp; Policies
         </h2>
         <div className="mt-8 space-y-4">
-          <PolicyAccordion title="Saved Card Authorization and Credit Card Surcharge">
+          <PolicyAccordion title="Credit Card Surcharge">
             <p className="font-body text-base leading-relaxed text-ink">
-              {POLICY_SURCHARGE_TERMS}
+              A surcharge of up to 3% applies to eligible credit card payments.
+              We’ll show you the surcharge and total before you pay.
+              Debit cards, prepaid cards, cash, and Zelle carry no surcharge.
             </p>
           </PolicyAccordion>
           <FeesPoliciesSection showPrices={showPrices} />
