@@ -1,6 +1,5 @@
 import { EMAIL_FONT_FAMILY } from "@/lib/email/typography";
 import { business, formatDuration, getBrandWebsiteLabel } from "@/lib/business";
-import { formatChargeMoney } from "@/lib/charges/money";
 import type { AppointmentRecord } from "@/lib/appointments/types";
 import type { CustomerContact } from "@/lib/email/appointment-context";
 import {
@@ -127,16 +126,6 @@ export function remainingDetailRows(
       value: durationRows
         .map((row) => `${row.petName} · ${row.duration}`)
         .join("; "),
-    });
-  }
-
-  const totals = appointments
-    .map((row) => row.estimatedTotal)
-    .filter((value): value is number => typeof value === "number" && Number.isFinite(value));
-  if (totals.length > 0) {
-    rows.push({
-      label: "Updated estimated total",
-      value: formatChargeMoney(totals.reduce((sum, value) => sum + value, 0)),
     });
   }
 

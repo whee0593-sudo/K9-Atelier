@@ -732,15 +732,15 @@ it("binds reminder links to the booking, date and original confirmation hash", (
   assert.ok(!matchesCustomerReminderToken(original.token, id, "2026-11-10", original.hash));
 });
 
-it("orders visit details before pets and totals all services in both staff email formats", () => {
+it("orders visit details before pets and omits estimated prices in both email formats", () => {
   const first = { ...sampleAppointment(), visitId: "shared", petName: "LYCHEE", estimatedTotal: 140, scheduledStart: 840, estimatedDurationMinutes: 83, appointmentTime: "2:00–3:23 PM" };
   const second = { ...first, id: "second", petId: "yoyo", petName: "YOYO", serviceName: "Signature Bath", scheduledStart: 923, estimatedDurationMinutes: 60, appointmentTime: "3:23–4:23 PM", estimatedTotal: 80 };
-  assert.deepEqual(staffCreatedVisitDetailRows(first, [second, first]).map(([label]) => label), ["Date & Time", "Estimated Service Duration", "Address", "Pet", "Services", "Pet", "Services", "Estimated Total"]);
+  assert.deepEqual(staffCreatedVisitDetailRows(first, [second, first]).map(([label]) => label), ["Date & Time", "Estimated Service Duration", "Address", "Pet", "Services", "Pet", "Services"]);
   for (const requiresProfileCompletion of [false, true]) {
     const email = buildStaffCreatedBookingEmail(first, { firstName: "Penny", confirmUrl: "https://example.com/confirm", createdAccount: false, requiresProfileCompletion }, [second, first]);
     for (const body of [email.text, email.html]) {
-      for (const value of ["LYCHEE", "YOYO", "Signature Bath", "2:00 PM", "2 hr 23 min", "$220"]) assert.ok(body.includes(value), value);
-      assert.doesNotMatch(body, /Pet estimate|Travelling Fee|Complimentary|3:23–4:23 PM|\$140|\$80/);
+      for (const value of ["LYCHEE", "YOYO", "Signature Bath", "2:00 PM", "2 hr 23 min"]) assert.ok(body.includes(value), value);
+      assert.doesNotMatch(body, /Estimated total|\$220|Pet estimate|Travelling Fee|Complimentary|3:23–4:23 PM|\$140|\$80/);
     }
   }
   const unrelated = { ...second, visitId: "other", petName: "Unrelated" };
@@ -755,14 +755,13 @@ it("combines multiple services per pet, includes paid travel once and excludes c
   const rows = staffCreatedVisitDetailRows(first, [first, extra, third, cancelled]);
   assert.equal(rows.filter(([label]) => label === "Pet").length, 2);
   assert.ok(rows.find(([label]) => label === "Services")![1].includes("Extra Care"));
-  assert.deepEqual(rows.slice(-2), [["Travelling Fee", "$10"], ["Estimated Total", "From $190.35"]]);
+  assert.deepEqual(rows.at(-1), ["Travelling Fee", "$10"]);
   assert.ok(!JSON.stringify(rows).includes("Cancelled"));
   const single = staffCreatedVisitDetailRows(first, [first]);
   assert.equal(single[0]![0], "Date & Time");
   assert.equal(single[1]![1], "1 hr");
   const unknown = staffCreatedVisitDetailRows({...first, estimatedDurationMinutes: null, estimatedTotal: null}, []);
   assert.equal(unknown[1]![1], "To be confirmed");
-  assert.equal(unknown.at(-1)![1], "To be confirmed");
 });
 
 it("uses the website purple for Confirm and sends the exact link-free visit SMS", () => {
@@ -778,7 +777,7 @@ it("uses the website purple for Confirm and sends the exact link-free visit SMS"
   assert.ok(buildStaffCreatedBookingSms(appointment, "unused", ["LYCHEE", "YOYO", "MILO"]).includes("LYCHEE, YOYO, and MILO"));
 });
 
- it("uses edited prices ahead of saved fixed prices in appointment and notification estimates", () => {
+ it("uses edited prices ahead of saved fixed prices in appointment estimates", () => {
    const priced = staffAppointmentPriceDrafts([{
      weightLbs: 60, serviceIds: ["signature-bath-care", "mini-trim"], serviceOptionNames: [null, null],
      servicePrices: [135.5, 0], fixedServicePrices: {"signature-bath-care": 95, "mini-trim": 30},
@@ -790,7 +789,7 @@ it("uses the website purple for Confirm and sends the exact link-free visit SMS"
    assert.deepEqual(drafts.map(row => row.estimatedTotal), [145.5, 0]);
    const appointments = drafts.map((row, i) => ({...sampleAppointment(), id: String(i), visitId: "visit", serviceId: row.serviceId, serviceName: row.serviceName, servicePrice: row.servicePrice, estimatedTotal: row.estimatedTotal, travelFee: row.travelFee}));
    const notice = {firstName: "Ada", confirmUrl: "https://k9atelier.com/confirm-account?token=test", createdAccount: false};
-   assert.match(buildStaffCreatedBookingEmail(appointments[0], notice, appointments).text, /145.50/);
+   assert.doesNotMatch(buildStaffCreatedBookingEmail(appointments[0], notice, appointments).text, /estimated total|145\.50/i);
 
    const prices = mapFixedServicePrices([{service_id: "signature-bath-care", amount: 135.5}, {service_id: "mini-trim", amount: 0}]);
    assert.equal(fixedPriceForService(prices, "mini-trim"), 0);

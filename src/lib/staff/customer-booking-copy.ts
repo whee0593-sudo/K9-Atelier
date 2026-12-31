@@ -6,9 +6,8 @@ import {
   formatAppointmentDateLabel,
 } from "@/lib/email/html-templates";
 import { buildCustomerLetterEmail } from "@/lib/email/layout";
-import { estimateNote } from "@/lib/notifications";
 import { formatPrice } from "@/lib/business";
-import { customerAppointmentServiceLines, customerVisitEstimate } from "@/lib/appointments/customer-visits";
+import { customerAppointmentServiceLines } from "@/lib/appointments/customer-visits";
 import { formatEstimatedDuration } from "@/lib/staff/schedule-conflict";
 import { formatMinutesLabel } from "@/lib/appointments/closures";
 
@@ -39,11 +38,8 @@ export function staffCreatedVisitDetailRows(appointment: AppointmentRecord, sibl
     rows.push(["Pet", `${pet.petName}${pet.petBreed ? ` (${pet.petBreed})` : ""}`]);
     rows.push(["Services", services.flatMap((service) => customerAppointmentServiceLines(service).map((line) => line.name)).join(" · ")]);
   }
-  // Stored appointment estimates already include their allocated share of travel.
   const travelFee = ordered.reduce((sum, pet) => sum + Math.round(pet.travelFee * 100), 0) / 100;
   if (travelFee > 0) rows.push(["Travelling Fee", formatPrice(travelFee)]);
-  const total = customerVisitEstimate(ordered);
-  rows.push(["Estimated Total", total == null ? "To be confirmed" : `From ${formatPrice(total)}${appointmentNeedsAddress(appointment) ? " · Travel fee to be calculated after your address is added" : ""}`]);
   return rows;
 }
 
@@ -86,8 +82,6 @@ export function buildStaffCreatedBookingEmail(
       ([label, value]) => `${label}: ${value}`,
     ),
     "",
-    estimateNote,
-    "",
     closingParagraph,
     "",
     `Confirm: ${confirmUrl.toString()}`,
@@ -102,7 +96,6 @@ export function buildStaffCreatedBookingEmail(
         label,
         value,
       })),
-      estimateNote,
       closingParagraph,
       cta: {
         href: confirmUrl.toString(),
@@ -178,7 +171,6 @@ export function buildStaffBookingInviteEmail(notice: StaffBookingInviteNotice) {
       greetingName,
       introParagraph,
       detailRows: [],
-      estimateNote: "",
       closingParagraph,
       cta: {
         href: notice.bookUrl,

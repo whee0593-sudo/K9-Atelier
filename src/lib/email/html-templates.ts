@@ -82,17 +82,6 @@ function confirmedAppointmentDetailRows(
       label: "Estimated duration",
       value: appointmentDurationLabel(appointment),
     },
-    {
-      label: "Estimated total",
-      value:
-        appointment.estimatedTotal == null
-          ? "—"
-          : confirmationEstimateLabel(
-              appointment.serviceId,
-              appointment.estimatedTotal,
-              appointment.travelFee,
-            ) ?? formatPrice(appointment.estimatedTotal),
-    },
   ];
 }
 
@@ -153,14 +142,6 @@ export function bookingDetailsFromAppointment(
     dateLabel: formatAppointmentDateLabel(appointment.appointmentDate),
     timeLabel: appointment.appointmentTime,
     addressLabel: formatAppointmentAddress(appointment),
-    priceLabel:
-      appointment.estimatedTotal != null
-        ? confirmationEstimateLabel(
-            appointment.serviceId,
-            appointment.estimatedTotal,
-            appointment.travelFee,
-          ) ?? formatPrice(appointment.estimatedTotal)
-        : undefined,
     durationLabel: appointmentDurationLabel(appointment),
     isNewClient: false,
   };
@@ -281,17 +262,6 @@ function customerAppointmentDetailRows(
     { label: "Time", value: appointment.appointmentTime },
     { label: "Address", value: formatAppointmentAddress(appointment) },
     { label: "Travel", value: travelLabel },
-    {
-      label: "Estimated total",
-      value:
-        appointment.estimatedTotal == null
-          ? "—"
-          : confirmationEstimateLabel(
-              appointment.serviceId,
-              appointment.estimatedTotal,
-              appointment.travelFee,
-            ) ?? formatPrice(appointment.estimatedTotal),
-    },
   ];
 }
 
@@ -303,8 +273,6 @@ export function buildCustomerAppointmentSubmittedEmail(
   const greetingName = customer.name ?? "Client";
   const introParagraph =
     "We have received your appointment request. Your selected appointment is pending confirmation, and we will notify you once it has been confirmed.";
-  const estimateDisclaimer =
-    "An estimate, subject to coat condition and temperament on the day.";
   const closingParagraph =
     "Thank you for your patience while we complete this review.";
 
@@ -317,8 +285,6 @@ export function buildCustomerAppointmentSubmittedEmail(
       ({ label, value }) => `${label}: ${value}`,
     ),
     "",
-    estimateDisclaimer,
-    "",
     closingParagraph,
     "",
     `View bookings: ${siteUrl("/account/bookings")}`,
@@ -330,7 +296,6 @@ export function buildCustomerAppointmentSubmittedEmail(
       greetingName,
       introParagraph,
       detailRows: customerAppointmentDetailRows(appointment),
-      estimateNote: estimateDisclaimer,
       closingParagraph,
       cta: {
         href: siteUrl("/account/bookings"),
@@ -434,8 +399,6 @@ export function buildCustomerAppointmentConfirmedEmail(
   const details = bookingDetailsFromAppointment(appointment, customer);
   const { subject, body: text } = buildBookingConfirmationEmail(details);
   const greetingName = customer.name ?? "Client";
-  const estimateDisclaimer =
-    "This estimate is based on your dog's typical size and coat. Final pricing may vary depending on coat condition, matting, and temperament.";
 
   return buildCustomerConfirmedEmail(
     {
@@ -443,7 +406,6 @@ export function buildCustomerAppointmentConfirmedEmail(
       greetingName,
       petName: appointment.petName,
       detailRows: confirmedAppointmentDetailRows(appointment),
-      estimateNote: estimateDisclaimer,
     },
     text,
   );

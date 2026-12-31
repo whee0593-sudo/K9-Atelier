@@ -35,11 +35,11 @@ function appointment(patch: Partial<AppointmentRecord> = {}): AppointmentRecord 
   };
 }
 
-it("shows coloring and its selected option, preserves total, and puts review copy before details", () => {
+it("shows coloring and its selected option, omits the estimated total, and puts review copy before details", () => {
  const email = buildCustomerAddDogEmail({appointment: appointment({addOnIds: ["creative-accent-coloring"], addOnOptions: {"creative-accent-coloring": "Temporary Fun"}}), customer: {email:"test@example.com", name:"Penny"}});
  for (const body of [email.text, email.html]) {
   assert.ok(body.includes("Creative Accent Coloring (Temporary Fun)"));
-  assert.ok(body.includes("$140"));
+  assert.doesNotMatch(body, /estimated total|\$140/i);
   assert.equal(body.split("once the change has been confirmed.").length,2);
   assert.ok(body.indexOf("once the change has been confirmed.") < body.indexOf("Signature Bath"));
  }

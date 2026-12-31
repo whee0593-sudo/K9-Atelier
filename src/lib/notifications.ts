@@ -3,10 +3,6 @@ import { formatMinutesLabel } from "@/lib/appointments/closures";
 import { formatAppointmentTimeRange } from "@/lib/appointments/time-label";
 import { streetNameForSms } from "@/lib/sms/street-name";
 
-/** Disclaimer shown under the estimated total in booking confirmations. */
-export const estimateNote =
-  "Please note: the price listed above is an estimate based on your dog's typical size and coat. Final pricing may vary depending on your dog's condition on the day of service — including coat matting, temperament, and cooperation level — and will always be confirmed with you before we begin.";
-
 export type BookingConfirmationDetails = {
   customerName?: string;
   petName: string;
@@ -22,7 +18,6 @@ export type BookingConfirmationDetails = {
    */
   streetName?: string;
   durationLabel?: string;
-  priceLabel?: string;
   /**
    * Defaults to `true` so first-visit confirmations use welcome wording.
    * Pass `false` for returning clients.
@@ -218,9 +213,6 @@ export function buildBookingConfirmationEmail(
       `Service: ${details.serviceName}`,
       `Location: ${details.addressLabel ?? ""}`,
       `Estimated duration: ${details.durationLabel ?? ""}`,
-      `Estimated total: ${details.priceLabel ?? ""}`,
-      "",
-      "This estimate is based on your dog's typical size and coat. Final pricing may vary depending on coat condition, matting, and temperament.",
       "",
       `Cancellation Policy: ${policyUrl}`,
       "",

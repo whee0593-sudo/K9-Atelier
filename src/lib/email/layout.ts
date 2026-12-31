@@ -187,7 +187,7 @@ export type CustomerLetterEmailContent = {
   greeting?: "Hi" | "Dear";
   introParagraph: string;
   detailRows: CustomerLetterDetailRow[];
-  estimateNote: string;
+  estimateNote?: string;
   closingParagraph: string;
   cta: { href: string; label: string; variant?: "primary" };
 };
@@ -235,7 +235,7 @@ export function buildCustomerLetterEmailHtml(content: CustomerLetterEmailContent
             ${detailsHtml}
           </table>
         </div>
-        <p style="margin:0 0 14px; font-size:12px; color:${STAFF_EMAIL.muted};font-family:${EMAIL_FONT_FAMILY};">${escapeHtml(content.estimateNote)}</p>
+        ${content.estimateNote ? `<p style="margin:0 0 14px; font-size:12px; color:${STAFF_EMAIL.muted};font-family:${EMAIL_FONT_FAMILY};">${escapeHtml(content.estimateNote)}</p>` : ""}
         ${content.closingParagraph ? `<p style="margin:0 0 22px;font-family:${EMAIL_FONT_FAMILY};font-size:16px;">${escapeHtml(content.closingParagraph)}</p>` : ""}
         <div style="text-align:center;font-family:${EMAIL_FONT_FAMILY};">
           <a href="${escapeHtml(content.cta.href)}" style="display:inline-block; ${ctaStyle} padding:10px 28px; text-decoration:none; font-size:11px; letter-spacing:2px;font-family:${EMAIL_FONT_FAMILY};">${escapeHtml(content.cta.label)}</a>
@@ -400,7 +400,6 @@ export type CustomerConfirmedEmailContent = {
   greetingName: string;
   petName: string;
   detailRows: CustomerLetterDetailRow[];
-  estimateNote: string;
   paymentNote?: string | null;
 };
 
@@ -458,7 +457,6 @@ export function buildCustomerConfirmedEmailHtml(content: CustomerConfirmedEmailC
             ${detailsHtml}
           </table>
         </div>
-        <p style="margin:0 0 18px; font-size:12px; color:${STAFF_EMAIL.muted};font-family:${EMAIL_FONT_FAMILY};">${escapeHtml(content.estimateNote)}</p>
         <p style="margin:18px 0;font-family:${EMAIL_FONT_FAMILY};"><a href="${escapeHtml((business.brand.website ?? "https://k9atelier.com").replace(/\/$/, "") + "/faq#cancellations-rescheduling")}" style="display:inline-block;padding:12px 22px;background:#513562;color:#ffffff;text-decoration:none;border-radius:4px;font-family:${EMAIL_FONT_FAMILY};font-size:14px;">Cancellation Policy</a></p>
         ${customerConfirmedSection(
           `<p style="margin:0; font-size:16px; color:#5A5347;font-family:${EMAIL_FONT_FAMILY};">We do our best to arrive at your scheduled time, and every confirmed appointment will be completed. Because this is a mobile service, arrival time may vary due to weather, traffic, and the appointment before yours. We will text you when we are on the way.</p>`,

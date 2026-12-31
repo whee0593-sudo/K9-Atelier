@@ -190,7 +190,7 @@ describe("remove a dog confirmation copy", () => {
     assert.doesNotMatch(updated.text, /with no other changes/);
     assert.match(updated.text, /1:00 PM–3:00 PM/);
     assert.match(updated.text, /Hand Stripping Specialty/);
-    assert.match(updated.text, /\$210\.00/);
+    assert.doesNotMatch(updated.text, /estimated total|\$210\.00/i);
   });
 
   it("keeps long names readable and uses Title Case on the button", () => {
