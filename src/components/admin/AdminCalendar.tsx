@@ -21,6 +21,7 @@ import {
   type AvailabilityBlockDraft,
 } from "@/lib/appointments/availability-blocks";
 import { formatMinutesLabel } from "@/lib/appointments/closures";
+import { adminAttributionLabel } from "@/lib/booking-attribution";
 import type { AdminAppointmentRecord } from "@/lib/appointments/types";
 import type { AdminCalendarDay } from "@/lib/appointments/calendar";
 import {
@@ -908,6 +909,7 @@ export function AdminCalendar({
                     zip: appointment.addressZip,
                   })}
                 </p>
+                {!preview ? <p className="mt-2 text-xs text-text-muted">Booking source: {adminAttributionLabel(appointment.bookingAttribution, appointment.staffCreated)}</p> : null}
                 {group.length === 1 && appointment.estimatedTotal != null ? (
                   <p className="mt-2 text-sm text-text">
                     Estimated · From {formatPrice(appointment.estimatedTotal)}

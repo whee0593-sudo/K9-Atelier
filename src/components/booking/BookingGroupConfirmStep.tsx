@@ -1,5 +1,6 @@
 "use client";
 
+import { captureBookingAttribution, clearBookingAttribution } from "@/lib/booking-attribution-client";
 import { useRef, useState } from "react";
 import { quoteBookingDogs, type BookingDogService } from "@/lib/booking/dogs";
 import type { BookingOwnerDetails } from "@/components/booking/BookingOwnerStep";
@@ -83,6 +84,7 @@ export function BookingGroupConfirmStep(props: Props) {
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          bookingAttribution: captureBookingAttribution(),
           dogs: savedDogs.current.map((dog, index) => ({
             petId: dog.pet.id,
             serviceId: dog.service.id,
@@ -120,6 +122,7 @@ export function BookingGroupConfirmStep(props: Props) {
           body.error ?? "Could not confirm your visit. Please try again.",
         );
       }
+      clearBookingAttribution();
       props.onReserved(body.appointment, savedDogs.current);
     } catch (err) {
       setError(

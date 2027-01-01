@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { attachAdminBookingAttribution } from "@/lib/booking-attribution-server";
 import { mapStaffServiceError, staffJsonError } from "@/lib/staff/api-errors";
 import {
   listAdminAppointmentsOnDate,
@@ -23,7 +24,7 @@ export async function GET(request: Request) {
     );
     return NextResponse.json(
       {
-        appointments: day.appointments,
+        appointments: await attachAdminBookingAttribution(day.appointments),
         paidKinds,
       },
       { headers: { "Cache-Control": "private, no-store" } },
@@ -45,7 +46,7 @@ export async function GET(request: Request) {
   const routing = getRoutingConfig();
 
   return NextResponse.json({
-    today: todayAppointments,
+    today: await attachAdminBookingAttribution(todayAppointments),
     paidKinds,
     schedule: "error" in schedule ? [] : schedule.days,
     zones: [

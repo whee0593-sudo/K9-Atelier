@@ -10,7 +10,7 @@ export const metadata = {
     "How K9 Atelier collects, uses, and protects personal information, including mobile numbers used for appointment texts.",
 };
 
-const lastUpdated = "November 28, 2026";
+const lastUpdated = "January 1, 2027";
 
 function Section({
   title,
@@ -68,13 +68,23 @@ export default function PrivacyPage() {
             the same browser. Drafts without a linked customer account expire
             after 30 days. Passwords and card numbers are kept out of drafts.
           </p>
+          <p>
+            We may save the source of your website visit for up to 30 days in
+            your browser (for example, Google Ads, Google Maps, or a social
+            link). If you submit an appointment, we may associate that source
+            with the booking to understand which channels bring in appointments.
+            We do not store complete referring URLs or raw advertising click
+            identifiers in this booking-source record.
+          </p>
         </Section>
 
         <Section title="How we use information">
           <p>
             We use this information to provide grooming appointments, confirm
             and remind you of visits, communicate about your dog&apos;s care,
-            process payment after service, and respond to questions.
+            process payment after service, and respond to questions. We also use
+            booking-source information to measure how customers discover our
+            services and improve our advertising.
           </p>
         </Section>
 
@@ -127,7 +137,10 @@ export default function PrivacyPage() {
             You may update account information after signing in, opt out of SMS
             by replying STOP, or email us to request access or deletion of
             information we hold, subject to records we must keep for
-            appointments, payment, or legal reasons.
+            appointments, payment, or legal reasons. We respect Global Privacy
+            Control and Do Not Track signals for this first-party booking-source
+            record. You may also clear saved source information in your browser
+            by clearing site data.
           </p>
         </Section>
 

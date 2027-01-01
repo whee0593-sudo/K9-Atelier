@@ -8,6 +8,7 @@ import { AppointmentActionLinks } from "@/components/admin/AppointmentActionLink
 import { VisitFeeControls } from "@/components/admin/VisitFeeControls";
 import { formatStaffVisitTiming } from "@/lib/charges/hourly";
 import { appointmentStatusLabel } from "@/lib/appointments/map";
+import { adminAttributionLabel } from "@/lib/booking-attribution";
 import type { AdminAppointmentRecord } from "@/lib/appointments/types";
 import type { ChargeKind } from "@/lib/charges/types";
 import { formatServiceAddress } from "@/lib/travel";
@@ -294,6 +295,7 @@ export function AppointmentReviewPanel({
                   <p className="mt-2 text-xs font-medium text-gold-dark">
                     {appointmentStatusLabel(appointment.status)}
                   </p>
+                  {!preview ? <p className="mt-1 text-xs text-text-muted">Booking source: {adminAttributionLabel(appointment.bookingAttribution, appointment.staffCreated)}</p> : null}
                   <ul className="mt-3 space-y-1" aria-label="Pets and services">
                     {pets.map(pet => <li key={pet.id} className="text-sm text-text">{pet.petName} — {pet.serviceName}</li>)}
                   </ul>

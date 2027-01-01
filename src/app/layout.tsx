@@ -3,6 +3,7 @@ import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { GoogleTagManager } from "@next/third-parties/google";
 import { SiteShell } from "@/components/SiteShell";
+import { BookingAttributionCapture } from "@/components/BookingAttributionCapture";
 import { LocalBusinessJsonLd } from "@/components/seo/LocalBusinessJsonLd";
 import { bodyFont, displayFont } from "@/lib/fonts";
 import { GOOGLE_ADS_ID } from "@/lib/google-ads";
@@ -77,6 +78,7 @@ export default function RootLayout({
             gtag('config', '${GOOGLE_ADS_ID}');
           `}
         </Script>
+        <BookingAttributionCapture />
         <LocalBusinessJsonLd />
         <SiteShell chrome={getSiteChrome()}>{children}</SiteShell>
         <Analytics />

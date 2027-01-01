@@ -80,6 +80,7 @@ export type AppointmentRecord = {
 };
 
 export type AdminAppointmentRecord = AppointmentRecord & {
+  bookingAttribution?: import("@/lib/booking-attribution").AdminBookingAttribution | null;
   customerEmail: string;
   customerName: string | null;
   customerFirstName: string | null;

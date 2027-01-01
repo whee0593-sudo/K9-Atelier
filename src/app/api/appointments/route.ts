@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { recordBookingAttribution } from "@/lib/booking-attribution-server";
 import {
   handleAppointmentRouteError,
   mapAppointmentServiceError,
@@ -40,6 +41,7 @@ export async function POST(request: Request) {
       );
     }
 
+    await recordBookingAttribution(request, body, result.appointment);
     return NextResponse.json({ appointment: result.appointment }, { status: 201 });
   } catch (error) {
     return handleAppointmentRouteError(error);

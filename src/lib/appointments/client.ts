@@ -1,3 +1,4 @@
+import { captureBookingAttribution, clearBookingAttribution } from "@/lib/booking-attribution-client";
 import type { BookingPriceQuote } from "@/lib/booking-price";
 import type { AppointmentRecord } from "@/lib/appointments/types";
 
@@ -61,11 +62,12 @@ export async function createCustomerAppointment(
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(input),
+    body: JSON.stringify({ ...input, bookingAttribution: captureBookingAttribution() }),
   });
   const body = await readAppointmentResponse<{ appointment: AppointmentRecord }>(
     response,
   );
+  clearBookingAttribution();
   return body.appointment;
 }
 
