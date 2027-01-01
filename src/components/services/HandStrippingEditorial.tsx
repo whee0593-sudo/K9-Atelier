@@ -85,6 +85,22 @@ export function HandStrippingEditorial() {
                 ) : null}
               </div>
             ))}
+            <div>
+              <h2 className="font-display text-3xl leading-[1.15] text-pretty text-ink md:text-4xl">
+                Mobile Hand Stripping in Palm Beach Gardens and Jupiter
+              </h2>
+              <p className="font-body mt-4 text-base leading-relaxed text-ink">
+                Penny brings her hand-stripping expertise to your doorstep in Palm Beach Gardens,
+                Jupiter, Jupiter Island, Tequesta and the surrounding service area. The first step
+                is to evaluate the wire coat, previous grooming and the dog's comfort, then choose
+                an appropriate maintenance plan.
+              </p>
+              <p className="font-body mt-4 text-base leading-relaxed text-ink">
+                See the Norwich Terrier in Penny's <Link href="/gallery" className={inlineLinkClass}>portfolio</Link>,
+                learn more about <Link href="/blog/hand-stripping-for-dogs" className={inlineLinkClass}>hand stripping for dogs</Link>,
+                or check your <Link href="/service-area" className={inlineLinkClass}>service area</Link>.
+              </p>
+            </div>
           </div>
         </Container>
       </section>

@@ -89,6 +89,11 @@ export function HomeSelectedWork() {
               →
             </span>
           </Link>
+          <div className="mt-2">
+            <Link href="/gallery#spa-films" className="font-body inline-flex min-h-12 items-center text-sm text-deep-lavender underline underline-offset-4">
+              Watch Penny's Spa Films
+            </Link>
+          </div>
         </div>
       </Container>
     </section>

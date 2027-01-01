@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { groomingVideos, groomingVideoPath } from "@/lib/grooming-videos";
 import { seoArticles } from "@/lib/seo-articles";
 import { LONG_COAT_CARE_PATH } from "@/lib/long-coat-care-page";
 import {
@@ -13,6 +14,7 @@ const PUBLIC_PATHS = [
   ...SERVICE_CATEGORY_PATHS,
   LONG_COAT_CARE_PATH,
   "/gallery",
+  ...groomingVideos.map(({ slug }) => groomingVideoPath(slug)),
   "/reviews",
   "/about",
   "/faq",
